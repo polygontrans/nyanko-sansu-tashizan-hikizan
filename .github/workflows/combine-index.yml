@@ -1,0 +1,26 @@
+name: Combine index parts
+on:
+  push:
+    paths:
+      - 'part-af'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  combine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Combine parts into index.html
+        run: |
+          set -eux
+          ls -l part-aa part-ab part-ac part-ad part-ae part-af
+          cat part-aa part-ab part-ac part-ad part-ae part-af > index.html.new
+          mv index.html.new index.html
+          wc -c index.html
+          rm part-aa part-ab part-ac part-ad part-ae part-af
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html part-aa part-ab part-ac part-ad part-ae part-af
+          git commit -m 'index.htmlを分割ファイルから結合して置き換え'
+          git push
