@@ -4889,7 +4889,9 @@ img.food-img{display:block;width:100%;height:100%;object-fit:contain;
    too many words, hard to know where to look. The culture box and
    the progress bar are gone too; where the explanation sat there
    is now just the two cats VS and one line (ライバルねこ ○○ /
-   クリアすると、ボスねこ ○○が まってるよ。). The A案 map panel
+   ステージ6は ボスねこ ○○と しょうぶ！ クリアすると 王様が
+   まってるよ。 -- the boss is the stage-6 opponent, the king is
+   who waits after the clear). The A案 map panel
    spans the full width and grows taller, its nodes/castle/hero
    bigger, a play bubble by your cat like the A案 picture, and the
    big red paw つぎへ！ floats at the map's bottom-right.
@@ -8124,7 +8126,7 @@ function countryIntro(c, fromCard){
           <div class="cat run">${HERO_RUN()}</div><span class="vs">VS</span>
           <div class="cat run">${catSVG(c.rivalBody,c.rivalStripe,c.rivalAcc,Object.assign({},c.rivalOpts,{run:true}))}</div>
         </div>
-        <p class="vs-text"><b>${c.rivalName}</b><br>クリアすると、<b>${c.boss}</b>が まってるよ。</p>
+        <p class="vs-text"><b>${c.rivalName}</b><br>ステージ6は <b>${c.boss}</b>と しょうぶ！<br>クリアすると <b>${kingName(c)}</b>が まってるよ。</p>
       </div>
       <div class="country-map">
         ${routeSceneSVG()}
