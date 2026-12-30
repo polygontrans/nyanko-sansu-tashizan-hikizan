@@ -5459,6 +5459,32 @@ img.food-img{display:block;width:100%;height:100%;object-fit:contain;
    ================================================================ */
 .cc-plane-guide::before{display:none}
 
+/* ================================================================
+   FEAST BUTTON CLEAR OF THE DISHES (2026-12-30)
+   User report: the red パスポートに ハンコ！ button overlapped
+   the food (bottom-left dish) on the feast screen. The king
+   column (portrait + speech + replay button) was taller than
+   the space left between title and button, so the feast grid
+   overflowed its flex row and the table slid down under the
+   button. Now the button row is reserved first (flex:none),
+   the main grid can truly shrink (min-height:0 + a minmax(0,1fr)
+   row + overflow hidden on both columns), and the king column
+   is compacted so portrait, speech and the おいしい replay
+   button all fit above the red button with a clear gap.
+   ================================================================ */
+.feast-screen{padding:5.2cqh 3cqw 2.6cqh;gap:1cqh}
+.feast-title{flex:none;line-height:1.15}
+.feast-main{flex:1 1 auto;min-height:0;overflow:hidden;
+  grid-template-rows:minmax(0,1fr)}
+.feast-king{min-height:0;overflow:hidden;gap:.8cqh}
+.feast-king .king-portrait{width:min(24cqw,36cqh);flex:none}
+.feast-king p{margin:0;padding:.8cqh .8cqw;font-size:2.9cqh;line-height:1.35}
+.feast-king .replay-delicious{margin-top:0;padding:.7cqh .6cqw;gap:.2cqh;flex:none}
+.feast-table{min-height:0;height:100%;padding:2.4cqh 1.4cqw 1.4cqh}
+.feast-dish .plate{width:min(22cqh,92%);max-height:74%}
+.feast-next{flex:none;align-self:flex-end;margin-top:0;
+  font-size:4.8cqh;padding:1.8cqh 4.2cqw}
+
 </style>
 </head>
 <body>
