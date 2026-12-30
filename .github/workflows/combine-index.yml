@@ -16,12 +16,13 @@ jobs:
           set -eux
           ls -l part-aa part-ab
           cat part-aa part-ab > index.html.new
-          test "$(wc -c < index.html.new)" = "29014577"
+          test "$(wc -c < index.html.new)" = '29016078'
           mv index.html.new index.html
           wc -c index.html
           rm part-aa part-ab
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add index.html part-aa part-ab
-          git commit -m "Combine parts into index.html (29,014,577 bytes)"
+          if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
+          git commit -m 'Combine split index.html parts'
           git push
