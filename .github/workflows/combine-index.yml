@@ -16,12 +16,12 @@ jobs:
           set -eux
           ls -l part-aa part-ab part-ac
           cat part-aa part-ab part-ac > index.html.new
-          test "$(wc -c < index.html.new)" = "36330458"
+          test "$(wc -c < index.html.new)" = "37379893"
           mv index.html.new index.html
           wc -c index.html
           rm part-aa part-ab part-ac
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add index.html part-aa part-ab part-ac
-          git commit -m '白画面修正36MB版 index.htmlを分割ファイルから結合して置き換え'
+          git commit -m 'index.htmlを分割ファイルから結合して置き換え'
           git push
