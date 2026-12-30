@@ -5485,6 +5485,37 @@ img.food-img{display:block;width:100%;height:100%;object-fit:contain;
 .feast-next{flex:none;align-self:flex-end;margin-top:0;
   font-size:4.8cqh;padding:1.8cqh 4.2cqw}
 
+/* ================================================================
+   PASSPORT STAMP SCREEN — small placement pass (2026-12-31)
+   User: keep the current screen, just nudge the layout. The
+   background becomes the same teal polka dots as the passport
+   screen (#passportScreen), decorated with only a few small
+   flowers, balanced diagonally (bottom-left + top-right, the
+   two empty corners — the old bottom-right cluster would hide
+   behind the moved button). Clouds / flight path / sparkles /
+   paw prints go, so the ground reads as that same dotted bg.
+   The つぎへ🐾 button moves from bottom-centre (it overlapped
+   the passport) to under the character at the right edge.
+   No passport thickness: the stacked page edges peeking out at
+   the bottom and right are removed, leaving a simple spread.
+   ================================================================ */
+.stamp-screen.passport-ceremony{
+  background:radial-gradient(circle,rgba(255,249,238,.35) 1.1cqh,transparent 1.28cqh) 0 0/8cqh 8cqh,
+    linear-gradient(150deg,#35B5C0,#0E7C8C)}
+.pc-cloud,.pc-flight,.pc-spark,.pc-paw{display:none}
+.pc-flora{width:19cqh}
+.pc-flora.fl{left:.6cqw;bottom:.4cqh}
+.pc-flora.fr{right:.8cqw;top:.6cqh;bottom:auto;transform:scale(-1,-1)}
+.pp-open::before,.pp-open::after{display:none}
+.pp-open{box-shadow:0 2.2cqh 3.6cqh rgba(3,38,54,.35),
+  inset 0 0 0 .4cqh rgba(246,196,69,.4)}
+.stamp-next2{left:auto;right:.6cqw;bottom:1.4cqh;transform:none;
+  padding:2.2cqh 4.2cqw}
+@keyframes ppnextin{
+  0%{opacity:0;transform:translateY(6cqh) scale(.7)}
+  100%{opacity:1;transform:translateY(0) scale(1)}}
+.passport-ceremony.done .stamp-next2{transform:none}
+
 </style>
 </head>
 <body>
@@ -8041,14 +8072,17 @@ function switchUser(id){
 /* Simple, stylish passport booklet drawn for this app: dark cover,
    pages peeking out at the top, gold globe mark and PASSPORT lettering. */
 function passportBookletSVG(){
-  /* original drawing: closed passport booklet, navy cover, white globe,
-     PASSPORT lettering, page sheets peeking out at the top */
+  /* original drawing: navy cover, white globe, PASSPORT lettering,
+     booklet slightly open — the pages behind the cover peek out
+     above its top edge, their top edges slanting up from the spine
+     (left) to a rounded corner at the right, like a real passport
+     just beginning to open (2026-12-31, user's reference drawing) */
   return `<svg viewBox="0 0 240 330" role="img" aria-label="パスポートの イラスト">
     <defs><linearGradient id="ppCoverGrad" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#1D4E79"/><stop offset=".55" stop-color="#143A5E"/>
       <stop offset="1" stop-color="#0C2B47"/></linearGradient></defs>
-    <path d="M52 58 L196 22 L206 44 L66 72 Z" fill="#FFF3D6" stroke="#0F3D4D" stroke-width="3.5" stroke-linejoin="round"/>
-    <path d="M44 66 L178 34 L190 54 L58 78 Z" fill="#FFFDF6" stroke="#0F3D4D" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M34 60 L180 34 Q194 31 194 46 L194 304 L34 304 Z" fill="#FFF3D6" stroke="#0F3D4D" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M38 63 L186 42 Q198 40 198 54 L198 310 L38 310 Z" fill="#FFFDF6" stroke="#0F3D4D" stroke-width="3.5" stroke-linejoin="round"/>
     <rect x="30" y="62" width="182" height="252" rx="17" fill="url(#ppCoverGrad)"
       stroke="#0F3D4D" stroke-width="4"/>
     <path d="M48 70v236" stroke="rgba(255,249,238,.22)" stroke-width="5" stroke-linecap="round"/>
