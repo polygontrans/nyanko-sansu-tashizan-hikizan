@@ -2,7 +2,7 @@ name: Combine index parts
 on:
   push:
     paths:
-      - 'part-af'
+      - 'part-ac'
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,13 +14,14 @@ jobs:
       - name: Combine parts into index.html
         run: |
           set -eux
-          ls -l part-aa part-ab part-ac part-ad part-ae part-af
-          cat part-aa part-ab part-ac part-ad part-ae part-af > index.html.new
+          ls -l part-aa part-ab part-ac
+          cat part-aa part-ab part-ac > index.html.new
+          test "$(wc -c < index.html.new)" = "36330458"
           mv index.html.new index.html
           wc -c index.html
-          rm part-aa part-ab part-ac part-ad part-ae part-af
+          rm part-aa part-ab part-ac
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add index.html part-aa part-ab part-ac part-ad part-ae part-af
-          git commit -m 'index.htmlを分割ファイルから結合して置き換え'
+          git add index.html part-aa part-ab part-ac
+          git commit -m '白画面修正36MB版 index.htmlを分割ファイルから結合して置き換え'
           git push
