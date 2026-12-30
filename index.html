@@ -5892,6 +5892,44 @@ img.food-img{display:block;width:100%;height:100%;object-fit:contain;
 .result-side h2{font-size:4cqh;white-space:nowrap}
 /* rival mirrored to face right like the hero (see rivalFaceRight) */
 .cat.face-right .char-wrap{transform:scaleX(-1)}
+
+/* ===== map side menu polish (2026-12-31) =====
+   おみやげ: the wine-red slab clashed with the map, so it now wears
+   the sea itself -- turquoise gradient + the white diamond lattice
+   from the map, a dashed mustard inner frame like the passport's
+   gold frame, and a cream label pill in deep-sea teal. The gift
+   picture keeps its rounded tile with a cream ring.
+   パスポート/カード: the hard ink offset shadow (0 1cqh 0 ink)
+   read as a black slab peeking out under the buttons; replaced
+   with soft translucent shadows in each button's own colour.
+   The compass rose moved in worldMapSVG: it sat at (705,588),
+   under the bottom country bar; now in the open South Atlantic
+   at (78,500), clear of the bar, the title and every pin. */
+.side-btn.souvenirs{
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 7 L57 32 L32 57 L7 32 Z' fill='rgba(255,249,238,0.08)' stroke='rgba(255,249,238,0.45)' stroke-width='2.6' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='2.6' fill='rgba(255,249,238,0.55)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg,#35B5C0,#2FA8B0 52%,#0E7C8C);
+  background-size:5.6cqh 5.6cqh,100% 100%;
+  border:.55cqh solid #0B5563;
+  box-shadow:0 .7cqh 1.6cqh rgba(11,85,99,.35),
+    inset 0 .6cqh 0 rgba(255,255,255,.35)}
+.side-btn.souvenirs::before{content:"";position:absolute;
+  inset:1cqh .8cqw;border:.42cqh dashed rgba(246,196,69,.9);
+  border-radius:2.2cqh;pointer-events:none}
+.side-btn.souvenirs img{border:.5cqh solid var(--cream);
+  border-radius:2.4cqh;
+  box-shadow:0 .6cqh 1.2cqh rgba(11,85,99,.4);filter:none}
+.side-btn.souvenirs span{background:var(--cream);color:#0B5563}
+.side-btn.souvenirs span small{color:var(--berry)}
+#openPassport{border:.55cqh solid #0B5563;
+  box-shadow:.35cqw .35cqh 0 #FFF3D6,
+    0 .7cqh 1.6cqh rgba(11,85,99,.35)}
+.side-btn.cards{background:none;border-color:transparent;
+  box-shadow:none}
+.side-btn.cards::after{
+  box-shadow:0 .7cqh 1.6cqh rgba(193,39,45,.30)}
+.side-btn.cards::before{
+  box-shadow:0 .6cqh 1.4cqh rgba(180,120,0,.30)}
 </style>
 </head>
 <body>
@@ -7006,7 +7044,7 @@ function worldMapSVG(home){
       <path d="M0-34 L14-29 L0-24Z" fill="#D93A2B"/>
     </g>
     ${home?"":plate(760,560,__A("assets/food-america-1.webp"))+plate(585,430,__A("assets/food-japan-1.webp"))}
-    <g transform="translate(${home?705:720} ${home?588:665})" opacity=".92">
+    <g transform="translate(${home?78:720} ${home?500:665})" opacity=".92">
       <circle r="25" fill="#FFF9EE" stroke="#0F3D4D" stroke-width="2.6"/>
       <path d="M0-21 L5.5 0 L0 21 L-5.5 0Z" fill="#D93A2B"/>
       <path d="M-21 0 L0-5.5 L21 0 L0 5.5Z" fill="#2FA8B0"/>
