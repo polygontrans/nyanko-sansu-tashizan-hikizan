@@ -6797,3 +6797,104 @@ html,body,#wrap{background-color:#2FA8B0;
 .word-local.word-long{font-size:3.5cqh}
 .word-kana{font-size:3.2cqh;font-weight:900;line-height:1.2;color:#FFF3D6;
   min-height:3.9cqh}
+
+/* ================================================================
+   FEAST MENU BALANCE + BADGE OUTSIDE THE FRAME (2026-12-31)
+   User report (India / China feast): the mango lassi spilled
+   out of its round plate and over its name pill, and the menu
+   felt cramped against the top because the country badge took
+   a whole lane inside the bottom of the food frame.
+   - The country badge moves OUTSIDE the frame, under its
+     bottom-left corner (same lane as もどる / つぎへ, clear of
+     both), so all six dishes share the whole frame.
+   - つぎへ leaves the flex flow for the bottom-right corner,
+     giving the frame the height the button row used to eat.
+   - The six dishes sit in equal 3x2 cells, centred in each
+     cell, on true round plates; the food painting is held to
+     84% of the plate so even a tall glass (mango lassi) stays
+     inside the circle, and the name pill sits below the plate
+     on its own layer, never underneath the food.
+   Applies to every country's feast (same markup for all 9).
+   ================================================================ */
+.feast-screen{padding:4.8cqh 3cqw 11.8cqh;gap:1cqh}
+.feast-main{overflow:visible}
+.feast-table-wrap{position:relative;min-width:0;min-height:0;height:100%}
+.feast-table{height:100%;grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(0,1fr));gap:1.4cqh 1.4cqw;
+  padding:3.6cqh 1.8cqw 2.2cqh;overflow:hidden}
+.feast-dish{justify-content:center;gap:.7cqh;min-width:0;min-height:0}
+.feast-dish .plate{flex:none;width:auto;height:min(26cqh,16cqw,74%);
+  aspect-ratio:1;border-radius:50%}
+.feast-dish img.food-img{width:84%;height:84%;object-fit:contain;
+  filter:drop-shadow(0 .6cqh .6cqh rgba(60,35,10,.3))}
+.feast-dish b{position:relative;z-index:2;max-width:100%;
+  font-size:min(2.8cqh,1.85cqw);line-height:1.15;text-align:center;
+  white-space:normal;padding:.4cqh 1cqw}
+.feast-dish b.long{font-size:min(2.05cqh,1.35cqw)}
+.feast-dish .steam{top:-1.8cqh;height:3.4cqh}
+.feast-badge{position:absolute;left:0;top:calc(100% + .9cqh);z-index:6}
+.feast-screen .feast-next{position:absolute;right:2.6cqw;bottom:3.2cqh;
+  z-index:7;margin:0}
+
+/* ================================================================
+   FULL-SCREEN SPEECH WITHOUT THE TITLE LINE (2026-12-31)
+   User report (India): the 「おなかいっぱい？」 heading at the
+   top of the speech frame is gone; the space it took goes to
+   the royal's own lines, which are set larger and centred as
+   one balanced block inside the frame -- the question, the
+   local phrase big in red, its kana, the explanation, then
+   the もういちど きく button. Same frame for all 9 countries;
+   Japan (no kana line) keeps the same frame height with the
+   block centred, so the balance does not jump between lands.
+   ================================================================ */
+.king-screen .full-speech{width:46cqw;max-width:46cqw;top:4.2cqh;
+  padding:2.2cqh 2.4cqw;min-height:54cqh;display:flex;
+  flex-direction:column;justify-content:center;text-align:center}
+.full-screen .full-speech .king-intro{margin:0;text-align:center;
+  font-size:3.45cqh;line-height:1.45}
+.full-screen .full-speech .full-local{margin:1.8cqh 0 0;
+  font-size:min(7.8cqh,4.2cqw);line-height:1.2}
+.full-screen .full-speech .full-kana{margin:.7cqh 0 0;
+  font-size:min(4.4cqh,3.2cqw);line-height:1.3}
+.full-screen .full-speech .greet-mean{margin:1.4cqh 0 0;
+  font-size:3.05cqh;line-height:1.5;text-align:center}
+.full-screen .full-speech .replay-row{margin-top:1.8cqh;width:100%}
+.full-screen .replay-full{gap:.6cqh 1.4cqw;padding:1.4cqh 1.2cqw}
+.full-screen .replay-full .replay-jp{font-size:3.8cqh}
+.full-screen .replay-full .replay-local{font-size:3.6cqh}
+.full-screen .replay-full .replay-kana{font-size:3cqh}
+.full-screen .replay-full .replay-again{font-size:3.2cqh;margin-top:0}
+
+/* ================================================================
+   GIFT CLIMAX: CAPTION CLEAR OF もどる (2026-12-31)
+   User report (India): the souvenir caption ran under the
+   もどる🐾 button at bottom-left, hiding its second line.
+   Both gifts rise a little and the souvenir picture gives up
+   a touch of height, so even the longest caption (3 lines)
+   ends well above the button on every country. The sari
+   doll cut-out itself was re-matted the same day: the white
+   halo and the pale ground splotch are gone from
+   souvenir-india-cut.webp (cache-busted as ?v=clean in JS).
+   ================================================================ */
+.climax-gift{bottom:15.8cqh}
+.souvenir-gift img{height:40cqh}
+.souvenir-gift .gift-shadow{top:40.6cqh}
+.souvenir-caption{margin-top:1.2cqh}
+.souvenir-caption b{font-size:3.9cqh}
+.souvenir-caption p{font-size:2.55cqh;line-height:1.4}
+
+/* ================================================================
+   RESULT CATS LOWER + FEAST BADGE HEIGHT (2026-12-31)
+   User report (India result): the rival cat on the left and
+   the round rays behind both cats sat too high, leaving the
+   lower-left of the screen empty. The whole left group (cats
+   + rays together, so the effect stays centred on them)
+   drops 10cqh on every country's result screen; the summary
+   panel and マップへ button do not move.
+   Same pass: the feast country badge kept its old bottom
+   anchor as well as the new top one, which squeezed the pill
+   flat under the food frame -- bottom is released so the
+   badge keeps its full height outside the frame.
+   ================================================================ */
+.result-cats-zone{transform:translateY(10cqh)}
+.feast-badge{bottom:auto}

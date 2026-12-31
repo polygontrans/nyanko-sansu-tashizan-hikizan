@@ -1624,6 +1624,24 @@ let voiceUnlocked = false;
 const voicePreloaded = new Set();
 const voicePreloadQueue = [];
 let voicePreloadActive = 0;
+/* 月餅 is read げっぺい (dictionary reading; checked 2026-12-31).
+   food-china-6 / foodget-china-6 were re-recorded from kana
+   「げっぺい」 so the ぺ is a clear p, not へ. tour-india-3
+   (ぞうさんの まち) and tour-thailand-2 (ぞうさんの もり) were
+   likewise re-recorded from kana so ぞう is a clear zo, not
+   じょう. 天晴れ is あっぱれ, not あまれ: every clip that says
+   it (congrats- / rival-congrats- / congrats-explain- /
+   explain-japan) was re-recorded from kana 「あっぱれ」.
+   The query strings stop phones that cached the old clips
+   from replaying them. */
+function voiceSrc(id){
+  return "assets/voice/" + id + ".mp3" +
+    ((id === "food-china-6" || id === "foodget-china-6") ? "?v=geppei"
+     : (id === "tour-india-3" || id === "tour-thailand-2") ? "?v=zou"
+     : (id === "congrats-japan" || id === "rival-congrats-japan" ||
+        id === "congrats-explain-japan" || id === "explain-japan")
+       ? "?v=appare" : "");
+}
 function voiceAudio(){
   if(!voiceEl){
     voiceEl = document.getElementById("voiceAudio") || new Audio();
@@ -1655,7 +1673,7 @@ function pumpVoicePreload(){
       const a = new Audio(); a.preload = "auto";
       a.addEventListener("canplaythrough", release, {once:true});
       a.addEventListener("error", release, {once:true});
-      a.src = "assets/voice/" + id + ".mp3";
+      a.src = voiceSrc(id);
       a.load();
       setTimeout(release, 6000);
     }catch(e){ release(); }
@@ -1717,7 +1735,7 @@ function playVoiceQueue(token){
     if(voiceWatchdog) clearTimeout(voiceWatchdog);
     voiceWatchdog = setTimeout(()=>advance(30), el.duration*1000 + 4000);
   }, {once:true});
-  el.src = "assets/voice/" + id + ".mp3";
+  el.src = voiceSrc(id);
   const pr = el.play();
   if(pr && pr.catch) pr.catch(()=>advance(30));
 }
@@ -4835,21 +4853,48 @@ function rivalInvite(c, bossPerfect){
 }
 /* one colourful listen-again button per phrase: Japanese meaning,
    the word in the country's own script + kana, and もういちど きく.
-   Tapping plays ONLY that phrase (greet-/thanksword-/congrats-/
-   delicious-<id>), as many times as the child wants to imitate it. */
+   Same tap system as せかいのことば (2026-12-31, user request):
+   the FIRST tap on a button speaks the Japanese meaning first
+   (word-hello / word-thanks / word-congrats / word-delicious /
+   word-full, the narrator clips from the words screen), then the
+   country's word in the royal's voice; tapping the SAME button
+   again speaks only the country's word, as many times as the
+   child wants to imitate it. Tapping a different button starts
+   that one from the Japanese meaning again, and arriving on a
+   new screen resets every button to Japanese-first. Applies to
+   every country's king greeting, feast and おなかいっぱい
+   buttons; Japan's samurai words pair with the same Japanese
+   meanings (こんにちは -> ご機嫌いかがでござる, and so on). */
 const SPEAKER_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5c1.1.9 1.1 6.1 0 7M18.6 6c2.2 1.9 2.2 10.1 0 12" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg>`;
+const REPLAY_JP_CLIP = {"こんにちは":"word-hello", "ありがとう":"word-thanks",
+  "おめでとう":"word-congrats", "おいしい":"word-delicious",
+  "おなかいっぱい":"word-full"};
 function replayBtnHTML(jp, word, kana, clip, cls){
   const bare = t => String(t||"").replace(/[！!]/g,"");
   const showLocal = bare(word) !== bare(jp);
   const showKana = kana && kana !== jp && kana !== word;
-  return `<button type="button" class="replay-btn ${cls}" data-replay="${clip}"
+  const jpClip = REPLAY_JP_CLIP[jp] || "";
+  return `<button type="button" class="replay-btn ${cls}" data-replay="${clip}"${jpClip ? ` data-jpclip="${jpClip}"` : ""}
     aria-label="${[jp, showLocal?word:"", showKana?kana:""].filter(Boolean).join(" ")} もういちど きく">
     <span class="replay-jp">${jp}</span>${showLocal?`<span class="replay-local">${word}</span>`:""}${showKana?`<span class="replay-kana">${kana}</span>`:""}
     <span class="replay-again">${SPEAKER_SVG}もういちど きく</span></button>`;
 }
+let replayLastTap = null;
 function bindReplayButtons(){
-  document.querySelectorAll("[data-replay]").forEach(b=>
-    b.addEventListener("click", ()=>speakClip(b.dataset.replay, {repeat:false})));
+  replayLastTap = null; /* new screen: Japanese meaning first again */
+  const btns = document.querySelectorAll("[data-replay]");
+  preloadVoice(Array.from(btns).map(b=>b.dataset.jpclip).filter(Boolean), true);
+  btns.forEach(b=>
+    b.addEventListener("click", ()=>{
+      const clip = b.dataset.replay, jpClip = b.dataset.jpclip;
+      const tapKey = (jpClip || "") + ":" + clip;
+      const again = replayLastTap === tapKey;
+      replayLastTap = tapKey;
+      if(jpClip && !again)
+        speakClips([jpClip, clip], 220, null, {repeat:false});
+      else
+        speakClip(clip, {repeat:false});
+    }));
 }
 /* the royal's greeting (2026-12-31 line revision), all in the
    royal's own voice: 「はじめまして。私は王様の○○です。」
@@ -4996,12 +5041,12 @@ function feastScreen(c){
       <div class="feast-king">
         ${kingImg(c)}
         <p>「美味しいご馳走、召し上がれ！<br>${c.name}では おいしいを<br><b class="feast-delicious">「${c.delicious[0]}」</b>というんだよ」${isJapan ? "" : `<br><small>${c.delicious[1]}</small>`}</p>
-        ${isJapan
-          ? replayBtnHTML("うまい！", c.delicious[0], "", replayClip, "replay-delicious")
-          : replayBtnHTML("おいしい", c.delicious[0], c.delicious[1], replayClip, "replay-delicious")}
+        ${replayBtnHTML("おいしい", c.delicious[0], isJapan ? "" : c.delicious[1], replayClip, "replay-delicious")}
       </div>
-      <div class="feast-table">${c.foods.map((f,i)=>`
-        <span class="feast-dish" data-food="${i+1}"><span class="plate"><i class="steam"></i><i class="steam s2"></i><i class="steam s3"></i>${foodSVG(f)}</span><b>${f.name}</b></span>`).join("")}
+      <div class="feast-table-wrap">
+        <div class="feast-table">${c.foods.map((f,i)=>`
+          <span class="feast-dish" data-food="${i+1}"><span class="plate"><i class="steam"></i><i class="steam s2"></i><i class="steam s3"></i>${foodSVG(f)}</span><b class="${f.name.length>8?"long":""}">${f.name}</b></span>`).join("")}
+        </div>
         ${countryBadgeHTML(c,"feast-badge")}
       </div>
     </div>
@@ -5175,7 +5220,6 @@ function fullScreen(c){
       <span class="king-nameplate king-room-plate">${c.name}の ${kingName(c)}</span>
     </div>
     <div class="speech king-speech full-speech">
-      <h2>おなかいっぱい？</h2>
       <p class="king-intro">「どうだい、${name ? `<b>${name}</b>、` : ""}おなかいっぱいに なったかな？」</p>
       <p class="full-local">${c.full[0]}</p>
       ${c.full[1] ? `<p class="full-kana">${c.full[1]}</p>` : ""}
@@ -5193,7 +5237,7 @@ function fullScreen(c){
   preloadVoice(call.clips.concat("fullask-"+c.id, "full-"+c.id,
     "fullexplain-"+c.id, "gift-"+c.id, "souvenirget-"+c.id));
   const im = new Image(); im.src = "assets/gift-box-cut.webp";
-  const im2 = new Image(); im2.src = `assets/souvenir-${c.id}-cut.webp`;
+  const im2 = new Image(); im2.src = `assets/souvenir-${c.id}-cut.webp${c.id==="india"?"?v=clean":""}`;
   const fullClips = call.clips.concat("fullask-"+c.id, "full-"+c.id,
     "fullexplain-"+c.id);
   speakClips(fullClips, call.gap);
@@ -5255,7 +5299,7 @@ function giftClimaxHTML(c, settled){
     </div>
     <div class="climax-gift souvenir-gift" id="souvenirGift">
       <span class="gift-glow" aria-hidden="true"></span>
-      <img src="assets/souvenir-${c.id}-cut.webp"
+      <img src="assets/souvenir-${c.id}-cut.webp${c.id==="india"?"?v=clean":""}"
         alt="${c.name}の おみやげ ${c.souvenir.name}" draggable="false">
       <span class="gift-shadow" aria-hidden="true"></span>
       <div class="souvenir-caption">
