@@ -202,13 +202,11 @@ const HERO_CHEW = () => { const id = curHeroId();
 /* rival eating, all 9 countries, same two-frame trick: the
    approved right-facing "aan!" sheet (no food painted in, so it
    fits every dish) then the identical poses mouth-shut chewing.
-   On the boss stage the gold crown rides on the head as usual. */
+   No crown on the stage-6 boss either (user, 2026-12-31). */
 function rivalEatImg(id, boss, name, chew){
-  const crown = boss ? crownSVG : "";
-  const vars = boss ? ` style="--ar:1.111;--iar:.9;--ccx:.69;--cbase:.15;--cw:.19"` : "";
   const alt = chew ? `くちを とじて ほっぺを ふくらませて もぐもぐ たべる ${name}`
                    : `アーンと おおきく くちを あけて かぶりつく ${name}`;
-  return `<span class="char-wrap"${vars}><img class="char-img" src="assets/eat-${id}-${chew ? "chew" : "open"}.webp" alt="${alt}" draggable="false">${crown}</span>`;
+  return `<span class="char-wrap"><img class="char-img" src="assets/eat-${id}-${chew ? "chew" : "open"}.webp" alt="${alt}" draggable="false"></span>`;
 }
 const RIVAL_EAT = (id, boss, name) => rivalEatImg(id, boss, name, false);
 const RIVAL_CHEW = (id, boss, name) => rivalEatImg(id, boss, name, true);
@@ -3708,8 +3706,12 @@ function showStageFlash(main, sub, isLast){
 }
 function rivalSVG(surprised){
   const c = game.country, boss = isBossStage();
+  /* stage 6 rival wears NO crown (user, 2026-12-31, all 9
+     countries): boss:false overrides bossOpts.boss, which is
+     what seated the gold crown on the racing/waa cat. The king
+     at the castle on the route screen keeps his crown. */
   const opts = Object.assign({}, boss ? c.bossOpts : c.rivalOpts,
-    surprised ? {run:true, waa:true} : {run:true});
+    {boss:false}, surprised ? {run:true, waa:true} : {run:true});
   return boss ? catSVG(c.bossBody,c.bossStripe,c.acc,opts)
               : catSVG(c.rivalBody,c.rivalStripe,c.rivalAcc,opts);
 }

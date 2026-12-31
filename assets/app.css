@@ -6934,3 +6934,29 @@ html,body,#wrap{background-color:#2FA8B0;
    ================================================================ */
 .souvenir-gift.souvenir-japan img{margin-top:3.2cqh}
 .souvenir-gift.souvenir-japan .gift-shadow{top:43.8cqh}
+
+/* ================================================================
+   GIFT BOX RAISED INTO THE STAGE CENTRE (2026-12-31)
+   User report (India gift climax, phone): the closed gift box
+   hugged the floor at the very bottom, its lower half hidden
+   behind the red タップして あけよう！ label, with a big empty
+   stage above it. The closed box now sits in the middle of
+   that empty stage (bottom 28cqh, fully clear of the 19cqh
+   floor), and the label hangs just under the box instead of
+   covering it, its bottom edge level with the floor's top.
+   The label stays tappable (it is part of the box button).
+   On opening, the box settles back down to its old floor spot
+   (bottom 9cqh) between the two gifts as they fly out; the
+   gifts' hidden start point and the spark burst rise with the
+   closed box so they still come out of it. Same for all
+   9 countries (shared markup/CSS).
+   ================================================================ */
+.climax-box{bottom:28cqh;transition:bottom .95s cubic-bezier(.2,1.1,.35,1)}
+.gift-climax.opened .climax-box{bottom:9cqh}
+.box-tap-label{bottom:-8.8cqh;pointer-events:auto}
+.gift-climax.opened .box-tap-label{pointer-events:none}
+.souvenir-gift{transform:translate(25.5cqw,3cqh) scale(.07) rotate(-24deg)}
+.royal-gift{transform:translate(-25.5cqw,3cqh) scale(.07) rotate(24deg)}
+.climax-spark{bottom:42cqh}
+@media (prefers-reduced-motion:reduce){
+  .climax-box{transition:none}}
