@@ -6960,3 +6960,19 @@ html,body,#wrap{background-color:#2FA8B0;
 .climax-spark{bottom:42cqh}
 @media (prefers-reduced-motion:reduce){
   .climax-box{transition:none}}
+
+/* ================================================================
+   USER ICONS TRULY ROUND (2026-12-31)
+   User report: the icons still were not round -- probably every
+   one except みるく. Right: the animal assets were oval stickers
+   (320x400) on a cream ground, and object-fit:cover in the round
+   frame only cropped the oval's top and bottom, leaving its side
+   edges and cream crescents visible inside the circle. The assets
+   themselves are now re-baked as square full-bleed crops (zoomed
+   so the coloured ground fills the whole circle, like みるく), so
+   every slot -- user select, register picker, settings, home chip,
+   passport -- shows a true circle with no oval outline. The frame
+   rules are restated here so no earlier block can undo them.
+   ================================================================ */
+.u-icon,.reg-icon,.icon-pick{border-radius:50%;overflow:hidden;aspect-ratio:1}
+.u-icon img,.reg-icon img,.icon-pick img{object-fit:cover}
