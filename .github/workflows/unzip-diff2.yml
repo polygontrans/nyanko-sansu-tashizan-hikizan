@@ -1,0 +1,59 @@
+name: Unzip diff2 (temporary)
+on:
+  push:
+    paths:
+      - '.github/workflows/unzip-diff2.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract diff2.zip and commit
+        run: |
+          set -eux
+          unzip -l diff2.zip
+          python3 - <<'PY'
+          import zipfile
+          from pathlib import Path, PurePosixPath
+          z = zipfile.ZipFile('diff2.zip')
+          names = [n for n in z.namelist() if not n.startswith('__MACOSX/') and '/__MACOSX/' not in n and not n.endswith('/.DS_Store') and n != '.DS_Store']
+          files = [n for n in names if not n.endswith('/')]
+          print('FILES:', files)
+          assert files, 'diff2.zip is empty'
+          for n in files:
+              p = PurePosixPath(n)
+              assert not p.is_absolute() and '..' not in p.parts, n
+          prefix = ''
+          dest = Path('.')
+          if any(n == 'index.html' or n.startswith('assets/') for n in files):
+              pass
+          elif len({n.split('/')[0] for n in files}) == 1 and all('/' in n for n in files) and any(n.split('/',1)[1] == 'index.html' or n.split('/',1)[1].startswith('assets/') or n.split('/',1)[1] in ('app.js','app.css') for n in files):
+              prefix = files[0].split('/')[0] + '/'
+              stripped = [n[len(prefix):] for n in files]
+              if all('/' not in n for n in stripped) and any(n in ('app.js','app.css') for n in stripped):
+                  dest = Path('assets')
+          elif all('/' not in n for n in files) and any(n in ('app.js','app.css') for n in files):
+              dest = Path('assets')
+          for n in files:
+              rel = n[len(prefix):] if prefix else n
+              if not rel or rel in ('diff.zip','diff2.zip'):
+                  continue
+              out = dest / rel
+              out.parent.mkdir(parents=True, exist_ok=True)
+              out.write_bytes(z.read(n))
+              print('EXTRACTED:', out)
+          PY
+          rm -rf __MACOSX assets/__MACOSX
+          test -f index.html
+          test -f assets/app.css
+          test -f assets/app.js
+          rm diff2.zip .github/workflows/unzip-diff2.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Extract diff2.zip and remove temporary workflow (差分反映)"
+          git push
