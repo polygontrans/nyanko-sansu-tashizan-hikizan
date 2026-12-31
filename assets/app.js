@@ -10,6 +10,7 @@
 const CHAR_ART = {
   hero:    ["assets/char-hero.webp",    "あおいケープとパスポートの ねこ"],
   heroine: ["assets/char-heroine.webp", "ピンクのケープとレースとパスポートの しろねこ"],
+  mofumaru:["assets/char-mofumaru.webp","ちゃいろのケープと たんていぼうしの マヌルネコ もふまる"],
   japan:   ["assets/char-japan.webp",   "さくらもようのきものの ライバルねこ むぎ"],
   china:   ["assets/char-china.webp",   "あかいふくとちょうちんの ライバルねこ ランラン"],
   thailand:["assets/char-thailand.webp","むらさきのふくの シャムのライバルねこ マリ"],
@@ -28,14 +29,14 @@ function preloadRun(id){
   if(runPreloaded.has(id)) return;
   runPreloaded.add(id);
   [1,2,3].forEach(n=>{ const i = new Image(); i.src = `assets/run-${id}-${n}.webp`; });
-  if(id === "hero" || id === "heroine")
+  if(id === "hero" || id === "heroine" || id === "mofumaru")
     [`assets/${id}-eat-open.webp`,`assets/${id}-eat-chew.webp`,
      `assets/${id}-waa.webp`,`assets/${id}-lose.webp`]
       .forEach(src=>{ const i = new Image(); i.src = src; });
   else { ["open","chew"].forEach(k=>{ const i = new Image(); i.src = `assets/eat-${id}-${k}.webp`; });
     const w = new Image(); w.src = `assets/waa-${id}.webp`; }
 }
-["hero","heroine","japan","turkey"].forEach(preloadRun); /* + new hero ids */
+["hero","heroine","mofumaru","japan","turkey"].forEach(preloadRun);
 const COSTUME_CHAR = {kimono:"japan", kimono2:"japan", china:"china",
   thai:"thailand", thai2:"thailand", india:"india", turkey:"turkey",
   gondolier:"italy", chef:"italy", france:"france",
@@ -50,6 +51,10 @@ const CHAR_FACE = {
             runAr:1.114, runEyes:[[.658,.204],[.788,.211]], bdur:3.1, bdelay:-0.7},
   heroine: {ar:.977,  eyes:[[.260,.295],[.450,.300]], fur:"#f8e7c8",
             runAr:1.395, runEyes:[[.695,.265],[.790,.260]], bdur:3.4, bdelay:-1.5},
+  /* もふまる: hat sits over the crown line, so the blink lids use
+     the grey cheek fur and the crown lands on the hat */
+  mofumaru:{ar:.884,  eyes:[[.375,.295],[.615,.295]], fur:"#b9b0a2",
+            runAr:1.156, runEyes:[[.700,.330],[.815,.330]], bdur:3.7, bdelay:-2.1},
   japan:   {ar:.886,  eyes:[[.468,.212],[.630,.208]], fur:"#f8c08d",
             runAr:1.053, runEyes:[[.670,.193],[.801,.195]], bdur:2.7, bdelay:-1.9},
   china:   {ar:.896,  eyes:[[.308,.193],[.466,.188]], fur:"#f7b274",
@@ -179,15 +184,19 @@ function catSVG(body, stripe, accessory, opts){
 /* Playable protagonists. Character names are backstage settings
    only and never shown in the game: the player just enters a name
    and picks a user icon as before. Picking the white-cat (milk)
-   icon swaps the protagonist to the pink-cape cat; every other
-   icon plays with the default blue-cape cat. Every hero slot
-   below reads curHeroId(), so the whole game follows the icon. */
+   icon swaps the protagonist to the pink-cape cat, picking the
+   manul icon swaps to もふまる (brown detective cape + hat,
+   2027-01-01, third player character); every other icon plays
+   with the default blue-cape cat. Every hero slot below reads
+   curHeroId(), so the whole game follows the icon. */
 const HEROES = [
   {id:"hero",    alt:"あおいケープとパスポートの ねこ"},
-  {id:"heroine", alt:"ピンクのケープとレースとパスポートの しろねこ"}
+  {id:"heroine", alt:"ピンクのケープとレースとパスポートの しろねこ"},
+  {id:"mofumaru",alt:"ちゃいろのケープと たんていぼうしの マヌルネコ もふまる"}
 ];
 const isHeroId = id => HEROES.some(h=>h.id===id);
-const heroIdOf = u => (u && u.icon === "milk") ? "heroine" : "hero";
+const heroIdOf = u => (u && u.icon === "milk") ? "heroine"
+  : (u && u.icon === "mofumaru") ? "mofumaru" : "hero";
 const curHeroId = () => { try{ return heroIdOf(curUser()); }catch(e){ return "hero"; } };
 const heroMeta = id => HEROES.find(h=>h.id===id) || HEROES[0];
 function heroSVG(crown, cold, noPassport){ return charImg(curHeroId(), !!crown, false); }
@@ -760,15 +769,18 @@ function planeSVG(){
    plane (assets/plane-hero.webp / plane-heroine.webp); follows
    the chosen protagonist, same as the running cat */
 function catPlaneHTML(){
-  const girl = curHeroId() === "heroine";
-  return `<img class="plane-icon" src="assets/plane-${curHeroId()}.webp" alt="${girl ? "みるくちゃん" : "主人公"}が 飛行機に 乗っている" draggable="false">`;
+  const hid = curHeroId();
+  const who = hid === "heroine" ? "みるくちゃん" : hid === "mofumaru" ? "もふまる" : "主人公";
+  return `<img class="plane-icon" src="assets/plane-${hid}.webp" alt="${who}が 飛行機に 乗っている" draggable="false">`;
 }
 /* cat riding a little plane: sits left of the しゅっぱつ！ button;
    follows the chosen protagonist (girl: cream fur, pink cape + lace
    dots, ear ribbon, no stripes) */
 function catPlaneSVG(){
   const girl = curHeroId() === "heroine";
-  const fur = girl ? "#FBEFD8" : "#F59A3C", cape = girl ? "#F28BA8" : "#2456A6";
+  const manu = curHeroId() === "mofumaru";
+  const fur = manu ? "#B9B0A2" : girl ? "#FBEFD8" : "#F59A3C",
+        cape = manu ? "#A66A2E" : girl ? "#F28BA8" : "#2456A6";
   return `<svg viewBox="0 0 150 104" aria-hidden="true">
     <path d="M4 52h18M0 66h16" stroke="#FFF9EE" stroke-width="5" stroke-linecap="round" opacity=".85"/>
     <path d="M20 64 L9 38 q15-5 24 8 l6 18z" fill="#0E7C8C" stroke="#0F3D4D" stroke-width="3" stroke-linejoin="round"/>
@@ -1434,8 +1446,8 @@ const levelInfo = id => LEVELS.find(l=>l.id===id) || (id==="challenge" ? LEVELS[
    (the sheet's stickers were ovals except みるく, so the oval edge and
    cream crescents showed inside the round frame); cache-busted as
    ?v=round so devices holding the old oval files fetch the new ones. */
-const USER_ICONS = ["cat","milk","rabbit","fox","owl","panda","penguin","bear","frog"];
-const USER_ICON_LABELS = {cat:"ねこ", milk:"しろねこ", rabbit:"うさぎ", fox:"キツネ",
+const USER_ICONS = ["cat","milk","mofumaru","rabbit","fox","owl","panda","penguin","bear","frog"];
+const USER_ICON_LABELS = {cat:"ねこ", milk:"しろねこ", mofumaru:"マヌルネコのもふまる", rabbit:"うさぎ", fox:"キツネ",
   owl:"フクロウ", panda:"パンダ", penguin:"ペンギン", bear:"くま", frog:"かえる"};
 /* saved profiles from the old SVG set keep their animal; the two
    non-animal old icons (star / plane) move to the new animals */
@@ -1497,7 +1509,7 @@ function loadProfiles(){
         return {id:id,
           name:sv.name.trim().slice(0,8),
           icon:normalizeUserIcon(sv.icon),
-          hero:normalizeUserIcon(sv.icon)==="milk" ? "heroine" : "hero",
+          hero:heroIdOf({icon:normalizeUserIcon(sv.icon)}),
           level:lv,
           startLevel:LEVELS.slice(0,3).some(l=>l.id===sv.startLevel) ? sv.startLevel : (lv==="lv100" ? "lv20" : lv),
           sound:sv.sound!==false,
@@ -1669,7 +1681,37 @@ let voicePreloadActive = 0;
    matching the natural あいたい accent without the spike.
    Sample sent to the user as
    your_files/にゃんこ算数_サンプル_会いたいって_v3.mp3
-   (identical file to the game clip).
+   (identical file to the game clip). 2027-01-01 the user
+   said that take still had the accent on あ, which is wrong:
+   pitch tracking agreed (あ jumped straight to ~400Hz after
+   the pause). Re-recorded a fourth time in Mugi's voice as
+   「ノブニャガ王が会いたいって。お城に案内するね！」 at
+   speed 90 with NO pause before あいたい, so あ starts low
+   (~210Hz), rises through い, and peaks on たい (~444Hz)
+   before falling through って -- the natural あいた＼い
+   accent, with no accent on あ. Samples:
+   your_files/にゃんこ算数_サンプル_会いたいって_v4.mp3
+   (identical to the game clip) and _v4b.mp3 (same line at
+   speed 95, あ ~246Hz rising to たい ~457Hz) as an
+   alternative for the user to compare. The other eight
+   countries' invite clips were pitch-checked the same day:
+   あ starts low and rises to たい in every one, so only
+   Japan was re-recorded. The user then said v4/v4b were
+   still wrong -- speed fine as is, but the accent belongs
+   on た. Pitch tracking showed why: in every straight take
+   the pitch keeps rising through たい and peaks on って
+   (~460Hz), so the accent lands late. Re-recorded a fifth
+   time in Mugi's voice at the same speed 90 as
+   「ノブニャガ王が会いたいってさ。お城に案内するね！」
+   (the ってさ take peaks on たい and falls through って
+   instead of rising into it), removed the さ, and
+   pitch-lowered the final い+って by 2.5 semitones with a
+   crossfade over い, level-matched. Result: あ ~220Hz
+   rising through い to a ~375Hz peak on た, dropping to
+   ~329Hz on い and falling through って (~296->188Hz) --
+   accent on た, same voice and speed. Sample:
+   your_files/にゃんこ算数_サンプル_会いたいって_v5.mp3
+   (identical to the game clip).
    The same night ピサの斜塔 (ぴさのしゃとう -- Pisa the place,
    not ピザ the food) sounded wrong in every clip that says it:
    souvenirget-italy, souvenirtalk-italy and tour-italy-2 were
@@ -1695,7 +1737,7 @@ const VOICE_RERECORDED_JAPAN = new Set([
 function voiceSrc(id){
   return "assets/voice/" + id + ".mp3" +
     (id === "gift-japan" ? "?v=omiyage"
-     : id === "rival-invite-japan" ? "?v=aitai3"
+     : id === "rival-invite-japan" ? "?v=aitai5"
      : (id === "souvenirget-italy" || id === "souvenirtalk-italy" ||
         id === "tour-italy-2") ? "?v=pisa"
      : (id === "food-china-6" || id === "foodget-china-6") ? "?v=geppei"
@@ -2592,7 +2634,7 @@ function openRegister(){
 function createUser(){
   const name = $("regName").value.trim().slice(0,8);
   if(!name || users.length>=MAX_USERS) return;
-  const u = {id:newUserId(), name:name, icon:regIcon, hero:(regIcon==="milk" ? "heroine" : "hero"), level:regLevel, startLevel:regLevel,
+  const u = {id:newUserId(), name:name, icon:regIcon, hero:heroIdOf({icon:regIcon}), level:regLevel, startLevel:regLevel,
     sound:true, superUnlocked:false, hardCleared:{}, stampDates:{}, kingCards:{}, souvenirs:{}, levelCleared:{lv5:{},lv10:{},lv20:{},lv100:{}}, levelUpDone:{}, cleared:{}, stageProgress:{}, attemptFlaws:{}, rareCards:{}};
   users.push(u);
   currentUserId = u.id; applyUser(); saveState();
@@ -2855,7 +2897,7 @@ function renderSettings(){
     b.addEventListener("click", ()=>{
       const x = curUser();
       x.icon = b.dataset.icon;
-      x.hero = x.icon==="milk" ? "heroine" : "hero";
+      x.hero = heroIdOf(x);
       saveState(); preloadRun(x.hero); sTap();
       renderSettings(); renderUserChip(); renderOpening(); renderHome();
       if(currentScreen==="passportScreen") renderPassport();
@@ -3082,15 +3124,19 @@ function goldenCardHTML(extra, tag){
     <span class="tc-art art">？</span>
     <span class="tc-flags">${flags}</span>
     <span class="tc-ribbon">9か国 クリアで ゲット</span></${t}>`;
-  /* みるくちゃん (heroine icon) gets her own world card art:
-     same golden card, milk in the cockpit (2026-12-31) */
-  const milk = curHeroId() === "heroine";
+  /* each protagonist gets their own world card art: same golden
+     card, that cat in the cockpit (みるく 2026-12-31, もふまる
+     2027-01-01) */
+  const hid = curHeroId();
+  const milk = hid === "heroine";
   /* literal paths (not a template) so the export sanity scan sees
-     both files; the painting must never come up blank */
-  const artSrc = milk ? "assets/card-world-milk.webp" : "assets/card-world.webp";
+     every file; the painting must never come up blank */
+  const artSrc = hid === "mofumaru" ? "assets/card-world-mofumaru.webp"
+    : milk ? "assets/card-world-milk.webp" : "assets/card-world.webp";
+  const pilot = hid === "mofumaru" ? "もふまる" : milk ? "みるくちゃん" : "ねこ";
   return `<${t} class="gcard world-card rare special-kira ${extra||""}" data-card="golden:place"
     aria-label="世界一周カード 9か国ぜんぶ回った金の特別カード！">
-    <img class="tc-full-art" src="${artSrc}" alt="世界一周カード：王冠の下、世界地図の上を飛行機に乗った${milk ? "みるくちゃん" : "ねこ"}が飛び、9か国の国旗と赤いリボン「9か国ぜんぶ回った金の特別カード！」" draggable="false">
+    <img class="tc-full-art" src="${artSrc}" alt="世界一周カード：王冠の下、世界地図の上を飛行機に乗った${pilot}が飛び、9か国の国旗と赤いリボン「9か国ぜんぶ回った金の特別カード！」" draggable="false">
     ${sparklesHTML(14)}</${t}>`;
 }
 function renderCards(){
@@ -4825,7 +4871,8 @@ function renderCelebration(c, bossPerfect, ctx){
   const im2 = new Image(); im2.src = `assets/king-${c.id}.webp`;
   if(clearedCount() === COUNTRIES.length){
     const im3 = new Image();
-    im3.src = curHeroId() === "heroine"
+    im3.src = curHeroId() === "mofumaru" ? "assets/card-world-mofumaru.webp"
+      : curHeroId() === "heroine"
       ? "assets/card-world-milk.webp" : "assets/card-world.webp";
   }
   const celebrationClips = ["country-clear","rival-congrats-"+c.id,
@@ -5725,7 +5772,7 @@ renderOpening(); showScreen("opening");
    phones: plane icons only. Country backgrounds load per chosen
    country in preloadCountryVoice; voice warm-up is deferred below. */
 setTimeout(()=>{
-  ["assets/plane-hero.webp","assets/plane-heroine.webp"].forEach(s=>{ const i = new Image(); i.src = s; }); }, 900);
+  ["assets/plane-hero.webp","assets/plane-heroine.webp","assets/plane-mofumaru.webp"].forEach(s=>{ const i = new Image(); i.src = s; }); }, 900);
 setTimeout(()=>{
   const ids = ["op-add","op-sub","op-wa","last","answer-is","next-try","next",
     "itterasshai","map-guide","depart-call","hint-count","hint-count-slow","hint-ten","hint-again-count",
