@@ -6607,3 +6607,47 @@ html,body,#wrap{background-color:#2FA8B0;
 @media (prefers-reduced-motion:reduce){
   .suitcase-zone.open .get-cards .spin-wrap,
   .suitcase-zone.open .get-cards .spin-inner{animation:none;opacity:1}}
+
+/* ================================================================
+   ロイヤルカード未取得 (2026-12-31, user request): 他のカードと
+   同じグレーっぽい「まだ ないよ」表示。色とりどりのロイヤル
+   フレームは手に入れてから。未取得の きねん/ごはんカードと
+   同じ、国色をグレーで薄めた枠 + 静かな文字色にする。
+   ================================================================ */
+.gcard.locked.king-card,.cardgrid .gcard.locked.king-card:nth-child(n){
+  --pt:25.5;--px:8;
+  background:linear-gradient(160deg,
+    color-mix(in srgb,var(--cf2,#5D8A94) 42%,#9AB4BA),
+    color-mix(in srgb,var(--cf3,#3E646E) 52%,#5D7D88) 60%,
+    color-mix(in srgb,var(--cdeep,#2E4E57) 55%,#425E66));
+  border-color:color-mix(in srgb,var(--cdeep,#2E4E57) 55%,#425E66);
+  box-shadow:inset 0 0 0 .45cqw rgba(185,203,208,.8),
+    inset 0 0 0 .85cqw rgba(255,246,222,.4),
+    0 1.1cqh 0 color-mix(in srgb,var(--cdeep,#2E4E57) 55%,#425E66),
+    0 2.2cqh 3.6cqh rgba(9,46,58,.3)}
+.gcard.locked.king-card::before{display:block;z-index:1;
+  left:6.2%;right:6.2%;top:10.5%;bottom:3.8%;
+  background:linear-gradient(180deg,#F4F1E8,#E3DED0);
+  border-color:#B9CBD0;
+  box-shadow:inset 0 0 0 .45cqw rgba(255,255,255,.9),
+    inset 0 0 4cqw rgba(93,125,136,.25)}
+.gcard.locked.king-card::after{opacity:.13}
+.gcard.locked.king-card .tc-art{
+  background:radial-gradient(ellipse at 50% 34%,#FFFFFF,#E4E9EA 80%);
+  border-color:#B9CBD0;color:#8FA3AB;
+  box-shadow:0 0 0 .55cqw #CFC6AE,0 0 0 1.1cqw rgba(255,255,255,.9),
+    inset 0 0 5cqw rgba(93,125,136,.2)}
+.gcard.locked.king-card .tc-art::before{
+  background:linear-gradient(135deg,#E8E2D2,#B9CBD0);
+  box-shadow:0 .6cqw 1.2cqw rgba(93,125,136,.4),
+    inset 0 0 0 .45cqw rgba(143,163,171,.8)}
+.gcard.locked.king-card .tc-art::after{opacity:.25;filter:grayscale(1)}
+.gcard.locked.king-card .tc-title{color:#5D7D88;
+  text-shadow:.55cqw 0 0 #FFF6DE,-.55cqw 0 0 #FFF6DE,
+    0 .55cqw 0 #FFF6DE,0 -.55cqw 0 #FFF6DE,
+    .55cqw .55cqw 0 #FFF6DE,-.55cqw .55cqw 0 #FFF6DE,
+    .55cqw -.55cqw 0 #FFF6DE,-.55cqw -.55cqw 0 #FFF6DE,
+    0 1.1cqw 0 rgba(93,125,136,.35)}
+.gcard.locked.king-card .tc-desc{color:#5D7D88}
+.gcard.locked.king-card .tc-ribbon{
+  background:linear-gradient(180deg,#E8E2D2,#CFC6AE);color:#5D7D88}

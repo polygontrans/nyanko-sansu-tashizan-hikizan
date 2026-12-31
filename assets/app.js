@@ -2801,6 +2801,15 @@ function kingCardHTML(c, extra, tag, opts){
   opts = opts || {};
   const got = hasKingCard(c);
   const t = tag || "button";
+  /* not yet: same grey 「まだ ないよ」 card as food / memorial
+     (2026-12-31) -- the colourful royal frame only appears
+     once the card is actually got */
+  if(!got) return `<${t} class="gcard locked king-card cc-${c.id} ${extra||""}" data-card="${c.id}:king" style="--acc:${c.color}" aria-label="${c.name}の ロイヤルカード まだ ないよ">
+      <span class="tc-country">${flagSVG(c.id)}<span class="tc-cname">${c.name}</span></span>
+      <span class="tc-art art">？</span>
+      <h4 class="tc-title" style="${titleStyle("まだ ないよ")}">まだ ないよ</h4>
+      <p class="tc-desc">${c.name}を クリアすると もらえるよ</p>
+      <span class="tc-ribbon">${c.name}・ロイヤルカード</span></${t}>`;
   const plate = ROYAL_PLATE[c.id] || [kingName(c), "", c.name, "#7E1F24", "#5C1418"];
   const title = c.name + "の" + royalTitle(c);
   const tfs = title.length >= 8 ? 10.6 : title.length >= 7 ? 11.8 : 13;
@@ -3374,6 +3383,9 @@ function countryIntro(c, fromCard){
      is now the only way in (2026-12-30). */
   preloadCountryVoice(c);
   preloadVoice(["intro-"+c.id], true);
+  /* intro-<id>: re-recorded 2026-12-31 at the narrator's normal
+     speed (the first takes ran about twice as fast as every
+     other narration) */
   speakClip("intro-"+c.id);
   $("introBack").addEventListener("click", ()=>{ sTap(); $("overlayRoot").innerHTML=""; renderHome(); showScreen("home"); });
   bindPawBack(()=>{
