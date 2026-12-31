@@ -1,0 +1,33 @@
+name: Unzip assets (temporary)
+on:
+  push:
+    paths:
+      - '.github/workflows/unzip-assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract assets.zip into assets/
+        run: |
+          set -eux
+          unzip -l assets.zip | head -n 50
+          if unzip -Z1 assets.zip | grep -q '^assets/'; then
+            unzip -o assets.zip -x '__MACOSX/*'
+          else
+            mkdir -p assets
+            unzip -o assets.zip -d assets -x '__MACOSX/*'
+          fi
+          rm -rf __MACOSX assets/__MACOSX
+          test -f assets/app.css
+          test -f assets/app.js
+          rm assets.zip .github/workflows/unzip-assets.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Extract assets.zip into assets/ and remove temporary workflow"
+          git push
