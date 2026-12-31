@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache">
 <!-- GitHub single-file export: inline ONLY assets the code references
@@ -6349,6 +6349,53 @@ img.food-img{display:block;width:100%;height:100%;object-fit:contain;
 .side-btn.souvenirs img{width:12.5cqh;height:12.5cqh}
 .side .side-btns{gap:1.1cqw}
 .side .side-btns .side-btn{min-height:15.5cqh}
+
+/* ================================================================
+   PHONE PORTRAIT FIT + ROUND USER ICONS (2026-12-31)
+   On the user's iPhone the whole game sat ~1.4x too big and was
+   cropped on every side (map labels huge, side menu and the
+   user cards cut off): rapid tapping had pinch/double-tap
+   zoomed the webview, and the stage was sized in vw/dvh, which
+   in the app shell do not match the visible iframe box.
+   - The stage is now sized from #wrap itself (container units),
+     the box that is actually on screen, minus the shell's
+     bottom-bar / safe-area allowances as before.
+   - Zoom is locked (viewport maximum-scale, touch-action, and
+     the gesturestart guard at the end of the body) so tapping
+     fast can never enlarge the game again. Scrollable cards
+     keep panning.
+   - User icons: every animal asset except みるく is an OVAL
+     sticker (320x400) shown with object-fit:contain, so it sat
+     as an oval inside the round frame. object-fit:cover centre-
+     crops the oval to its inscribed circle, so every icon is a
+     true circle with no cream crescents. The register picker
+     becomes round too.
+   - User-select cards get a little more room so the
+     むずかしさ line is never clipped at the card's bottom edge.
+   ================================================================ */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#wrap{container-type:size;touch-action:none}
+#app{width:100cqw;height:calc(100cqh - var(--bp) - var(--tp));
+  touch-action:none}
+@media (orientation:portrait){
+  #app{width:calc(100cqh - var(--bp) - var(--tp));height:100cqw}
+}
+.register-card,.settings-card,.result-side,.cardgrid{
+  touch-action:pan-x pan-y}
+.u-icon,.icon-pick{border-radius:50%;overflow:hidden;aspect-ratio:1}
+.u-icon img,.icon-pick img{object-fit:cover}
+.reg-icon{border-radius:50%;overflow:hidden;aspect-ratio:1;
+  width:min(100%,11cqh);height:auto;margin-inline:auto;padding:0}
+.reg-icon img{object-fit:cover}
+#userselect{padding:7cqh 3cqw}
+#userselect .opening-users{max-height:94cqh}
+#userselect .opening-user{padding:2cqh 1cqw 2.2cqh}
+#userselect .opening-user .u-icon{width:13.5cqh;height:13.5cqh}
+#userselect .opening-user .ou-main{line-height:1.25}
+#userselect .opening-user .ou-main small{line-height:1.4}
+@container (max-aspect-ratio:3/2){
+  #userselect .opening-user .u-icon{width:11.5cqh;height:11.5cqh}
+}
 </style>
 </head>
 <body>
@@ -11627,6 +11674,15 @@ setTimeout(()=>{
   COUNTRIES.forEach(c=>ids.push("country-"+c.id, "localname-"+c.id));
   preloadVoice(ids);
 }, 3000); /* deferred: keep the first seconds light on phones */
+</script>
+<script>
+/* Zoom guard (2026-12-31): on iPhone, rapid tapping / pinching
+   zoomed the whole game ~1.4x so the map and menus were cropped
+   on every side. The viewport meta and touch-action:none do most
+   of the work; this stops iOS Safari's own pinch gesture too. */
+document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, {passive:false});
+document.addEventListener("gesturechange", function(e){ e.preventDefault(); }, {passive:false});
+document.addEventListener("dblclick", function(e){ e.preventDefault(); }, {passive:false});
 </script>
 </body>
 </html>
