@@ -1629,18 +1629,38 @@ let voicePreloadActive = 0;
    「げっぺい」 so the ぺ is a clear p, not へ. tour-india-3
    (ぞうさんの まち) and tour-thailand-2 (ぞうさんの もり) were
    likewise re-recorded from kana so ぞう is a clear zo, not
-   じょう. 天晴れ is あっぱれ, not あまれ: every clip that says
-   it (congrats- / rival-congrats- / congrats-explain- /
-   explain-japan) was re-recorded from kana 「あっぱれ」.
+   じょう. 天晴れ is あっぱれ, not あまれ. 2026-12-31 evening the
+   user reported every line in the Japan stage sounded wrong, so
+   ALL Japan-stage character lines were checked by transcription
+   and re-recorded from kana at a slower speed in clearer voices
+   (Nobunyaga: mid-low gravelly, rival Mugi: young playful):
+   ごきげんいかがでござる / かたじけない (was slurred toward
+   かたづけない) / あっぱれ / うまい / おなかいっぱい, the king's
+   greeting, feast, full and gift lines, his name calls, the
+   rival's congrats / praise / invite / stamp lines, plus the
+   narrator clips that misheard (intro ノブニャガ, やたい,
+   しんめ, えんぎもの, にっぽん). Each new take was transcribed
+   back and only takes heard correctly were kept.
    The query strings stop phones that cached the old clips
    from replaying them. */
+const VOICE_RERECORDED_JAPAN = new Set([
+  "congrats-explain-japan","congrats-japan","delicious-japan",
+  "explain-japan","farewell-japan","feast-call-japan",
+  "feast-explain-japan","fooddesc-japan-4","fooddesc-japan-5",
+  "foodget-japan-4","foodget-japan-5","full-japan","fullask-japan",
+  "fullexplain-japan","gift-japan","greet-japan","intro-japan",
+  "king-praise-japan","kingintro-a-japan","kingintro-b-japan",
+  "kingname-japan-hayato","kingname-japan-mama","kingname-japan-mirei",
+  "kingwelcome-ja-japan","localhello-japan","localname-japan",
+  "localthanks-japan","rival-congrats-japan","rival-invite-japan",
+  "rival-praise-japan","rival-stamp-japan","rival-stamp-unlock-japan",
+  "souvenirget-japan","souvenirtalk-japan","thanksword-japan",
+  "umai-japan","welcome-japan"]);
 function voiceSrc(id){
   return "assets/voice/" + id + ".mp3" +
     ((id === "food-china-6" || id === "foodget-china-6") ? "?v=geppei"
      : (id === "tour-india-3" || id === "tour-thailand-2") ? "?v=zou"
-     : (id === "congrats-japan" || id === "rival-congrats-japan" ||
-        id === "congrats-explain-japan" || id === "explain-japan")
-       ? "?v=appare" : "");
+     : VOICE_RERECORDED_JAPAN.has(id) ? "?v=japan2" : "");
 }
 function voiceAudio(){
   if(!voiceEl){
