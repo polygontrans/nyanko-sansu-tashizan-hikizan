@@ -16,7 +16,7 @@ jobs:
           set -eux
           ls -l part-aa part-ab
           cat part-aa part-ab > index.html.new
-          test "$(wc -c < index.html.new)" = "28805145"
+          test "$(wc -c < index.html.new)" = "29296695"
           mv index.html.new index.html
           wc -c index.html
           rm part-aa part-ab
