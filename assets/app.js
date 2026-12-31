@@ -1731,10 +1731,16 @@ function speakClips(ids, gapMs, onDone, opts){
   playVoiceQueue(token);
 }
 const speakClip = (id, opts) => speakClips([id], null, null, opts);
-const CHAR_TAP = ".cat,.hero-cat,.king-portrait,.feast-king,.actor," +
+/* every character on every non-game screen (2026-12-31): hero,
+   rival, royal (portrait AND the throne-room painting the royal
+   sits in), castle king on the route map, stamp actors, result
+   and level-up cats -- tapping any of them replays the line that
+   screen just spoke, even mid-line */
+const CHAR_TAP = ".cat,.hero-cat,.king-portrait,.king-room,.feast-king,.actor," +
   ".celebration-actors,.invite-actors,.tour-actors,.result-cats," +
   ".levelup-cat,.retry-cat,.intro-vs,.king-wrap,.stamp-actor," +
-  ".rival-stamp-actor,.cm-hero,.rcat";
+  ".rival-stamp-actor,.stamp-hero-cat,.cm-hero,.cm-castle,.cm-king,.rcat," +
+  ".boss-cat,.rival-cat,.hero-result,.rival-result";
 /* the character's speech bubble counts as the character: tapping
    the words themselves replays the line from the start, even
    while it is still playing (2026-12-31). Every square text
@@ -1759,11 +1765,13 @@ document.getElementById("app").addEventListener("click", e=>{
       '.stamp-screen:not(.done),#opening,' +
       '#suitcaseZone:not(.open)')) return;
   const onChar = !!e.target.closest(CHAR_TAP + "," + BUBBLE_TAP);
-  /* in the game only the cats replay (the question); elsewhere a
-     character tap restarts the narration even mid-line, while a
-     plain screen tap still waits for it to finish */
+  /* never during the game itself (2026-12-31): character taps
+     replay the narration on every other screen -- the clear
+     ceremony overlays above the game screen included -- and a
+     character tap restarts it even mid-line, while a plain
+     screen tap still waits for it to finish */
   if(currentScreen === "game" &&
-     !document.querySelector("#overlayRoot > *") && !onChar) return;
+     !document.querySelector("#overlayRoot > *")) return;
   if(voiceIsPlaying() && !onChar) return;
   speakClips(lastNarration.ids, lastNarration.gap);
 });
@@ -1980,6 +1988,40 @@ function crackerConfetti(){
     }
   });
   [880,1175,1568].forEach((f,i)=>tone(f,i*0.07,0.22,"triangle",0.12));
+}
+/* 世界一周の花火＋飛行機演出 (2026-12-31): when the world card is
+   awarded, fireworks burst across the sky in waves and the hero's
+   plane flies a big arc over the card with a dotted trail. Pure
+   DOM/CSS, removes itself, respects reduced motion via CSS. */
+function worldFireworks(){
+  const colors = ["#FFD66B","#F28BB4","#35B5C0","#EE7B21","#7FB069","#B388E8","#FFF3C4"];
+  const burst = (x, y, delay)=>{
+    setTimeout(()=>{
+      const b = document.createElement("span");
+      b.className = "fw-burst";
+      b.style.cssText = `left:${x}cqw;top:${y}cqh`;
+      let sparks = "";
+      for(let i=0;i<22;i++){
+        const ang = i/22*Math.PI*2, dist = rand(11,19);
+        sparks += `<i class="fw-spark" style="background:${colors[i%colors.length]};`+
+          `--dx:${(Math.cos(ang)*dist).toFixed(1)}cqh;--dy:${(Math.sin(ang)*dist).toFixed(1)}cqh;`+
+          `animation-delay:${(i%5)*0.02}s"></i>`;
+      }
+      b.innerHTML = sparks;
+      $("app").appendChild(b);
+      tone(196,0,0.3,"sine",0.16);
+      [1047,1319,1568].forEach((f,i)=>tone(f,0.05+i*0.06,0.28,"triangle",0.1));
+      setTimeout(()=>b.remove(), 1900);
+    }, delay);
+  };
+  burst(18, 22, 0); burst(82, 18, 420); burst(50, 14, 850);
+  burst(28, 34, 1300); burst(72, 32, 1750); burst(50, 24, 2250);
+  const plane = document.createElement("div");
+  plane.className = "world-plane-fly";
+  plane.setAttribute("aria-hidden","true");
+  plane.innerHTML = catPlaneHTML();
+  $("app").appendChild(plane);
+  setTimeout(()=>plane.remove(), 5600);
 }
 
 
@@ -2701,7 +2743,8 @@ function renderPassport(){
   $("ppBack").addEventListener("click", ()=>{ sTap(); renderHome(); showScreen("home"); });
   document.querySelectorAll(".pp-slot").forEach((el,i)=>
     el.addEventListener("click", ()=>speakClips(
-      ["country-"+COUNTRIES[i].id, "localname-"+COUNTRIES[i].id])));
+      ["country-"+COUNTRIES[i].id, "localname-"+COUNTRIES[i].id],
+      null, null, {repeat:false})));
 }
 
 /* ---------- trading cards (63x88) ---------- */
@@ -2830,9 +2873,12 @@ function goldenCardHTML(extra, tag){
   /* みるくちゃん (heroine icon) gets her own world card art:
      same golden card, milk in the cockpit (2026-12-31) */
   const milk = curHeroId() === "heroine";
+  /* literal paths (not a template) so the export sanity scan sees
+     both files; the painting must never come up blank */
+  const artSrc = milk ? "assets/card-world-milk.webp" : "assets/card-world.webp";
   return `<${t} class="gcard world-card rare special-kira ${extra||""}" data-card="golden:place"
     aria-label="世界一周カード 9か国ぜんぶ回った金の特別カード！">
-    <img class="tc-full-art" src="assets/card-world${milk ? "-milk" : ""}.webp" alt="世界一周カード：王冠の下、世界地図の上を飛行機に乗った${milk ? "みるくちゃん" : "ねこ"}が飛び、9か国の国旗と赤いリボン「9か国ぜんぶ回った金の特別カード！」" draggable="false">
+    <img class="tc-full-art" src="${artSrc}" alt="世界一周カード：王冠の下、世界地図の上を飛行機に乗った${milk ? "みるくちゃん" : "ねこ"}が飛び、9か国の国旗と赤いリボン「9か国ぜんぶ回った金の特別カード！」" draggable="false">
     ${sparklesHTML(14)}</${t}>`;
 }
 function renderCards(){
@@ -4224,7 +4270,7 @@ function showStageClear(c, stage, perfect){
                      : ["foodget-"+c.id+"-"+stage], 40);
   const clearCard = document.querySelector(".clear-card-flip .gcard");
   if(clearCard) clearCard.addEventListener("click", ()=>
-    speakClip("foodget-"+c.id+"-"+stage));
+    speakClip("foodget-"+c.id+"-"+stage, {repeat:false}));
   $("clearNextBtn").addEventListener("click", ()=>{
     sTap(); stopVoice();
     countryIntro(c, {stage:stage, perfect:perfect});
@@ -4439,6 +4485,11 @@ function renderCelebration(c, bossPerfect, ctx){
   preloadCountryVoice(c);
   const im = new Image(); im.src = `assets/royal-room-${c.id}.webp`;
   const im2 = new Image(); im2.src = `assets/king-${c.id}.webp`;
+  if(clearedCount() === COUNTRIES.length){
+    const im3 = new Image();
+    im3.src = curHeroId() === "heroine"
+      ? "assets/card-world-milk.webp" : "assets/card-world.webp";
+  }
   speakClips(["country-clear","rival-congrats-"+c.id,"rival-praise-"+c.id,
               "congrats-explain-"+c.id]);
   bindReplayButtons();
@@ -4455,7 +4506,14 @@ function renderCelebration(c, bossPerfect, ctx){
    the child presses つぎへ🐾 to hear the rival's invitation. */
 function cardGetCelebration(c, bossPerfect){
   const rare = !!bossPerfect;
-  confetti(70); sCard(); sApplause();
+  /* 9か国目（beginCountryClear で記録済み）や、9か国クリア済みで
+     もう一度ステージ6をクリアした時は、世界一周カードもここで
+     一緒に渡す。以前は長い式典の最後のスーツケースをタップした
+     時だけ出たので、途中で終わると「もらえなかった」になった
+     （2026-12-31、中国クリアで発生）。最後のスーツケースでも
+     自動で開いてもう一度見せる。 */
+  const worldGet = clearedCount() === COUNTRIES.length;
+  confetti(worldGet ? 110 : 70); sCard(); sApplause();
   [523,659,784,1047,1319].forEach((f,i)=>tone(f,i*0.13,0.36,"triangle",0.15));
   const spinCard = (inner, backLabel, tilt) => `
     <div class="spin-wrap ${tilt}"><div class="spin-inner">
@@ -4463,15 +4521,16 @@ function cardGetCelebration(c, bossPerfect){
       <div class="spin-face">${inner}</div>
     </div></div>`;
   $("overlayRoot").innerHTML = `
-  <div class="tour-screen cardget-screen"><div class="nordic-band">${nordicBandHTML()}</div>
+  <div class="tour-screen cardget-screen${worldGet ? " world-get" : ""}"><div class="nordic-band">${nordicBandHTML()}</div>
     ${tourBgHTML(c,0)}
     <div class="celebration-rays cardget-rays" aria-hidden="true"></div>
     <div class="cardget-title">
-      <span class="celebration-sub">${flagSVG(c.id)}${c.name}の カード</span>
-      <h2>カード2まい ゲット！</h2>
+      <span class="celebration-sub">${flagSVG(c.id)}${worldGet ? "9か国 ぜんぶ クリア！" : c.name+"の カード"}</span>
+      <h2>${worldGet ? "世界一周カード ゲット！" : "カード2まい ゲット！"}</h2>
     </div>
     <div class="spin-cards">
       ${spinCard(cardHTML(c,"place"), "きねんカード", "tilt-l")}
+      ${worldGet ? spinCard(goldenCardHTML(), "世界一周カード", "tilt-c") : ""}
       ${spinCard(stageCardHTML(c,STAGES,rare?"rare":""), "ごはんカード", "tilt-r")}
     </div>
     ${pawBackHTML()}
@@ -4481,17 +4540,22 @@ function cardGetCelebration(c, bossPerfect){
   /* sparkle bursts as each card settles (1.9s, then +0.6s) */
   setTimeout(()=>{ if(stillHere()){ confetti(36); sStamp(); } }, 1850);
   setTimeout(()=>{ if(!stillHere()) return; confetti(44); sStamp();
-    if(rare) crackerConfetti(); }, 2450);
+    if(rare || worldGet) crackerConfetti(); }, worldGet ? 3050 : 2450);
+  if(worldGet) setTimeout(()=>{ if(stillHere()){ confetti(56); sStamp(); } }, 2450);
+  /* world card settles in the middle -> fireworks + plane flyby */
+  if(worldGet) setTimeout(()=>{ if(stillHere()) worldFireworks(); }, 3050);
   /* narration starts as the first card comes round to its front:
-     BOTH cards are explained, memorial first, then the food card */
+     the cards are explained in order, world card last */
   setTimeout(()=>{ if(stillHere())
     speakClips((rare ? ["rare-get"] : [])
-      .concat(memorialCardTalk(c).clips, "foodget-"+c.id+"-"+STAGES), 70); }, 750);
+      .concat(memorialCardTalk(c).clips, "foodget-"+c.id+"-"+STAGES,
+              worldGet ? ["world-card"] : []), 70); }, 750);
   document.querySelectorAll(".spin-cards .gcard").forEach(b=>
     b.addEventListener("click", ()=>{
-      const kind = (b.dataset.card||"").split(":")[1];
-      if(kind === "food") speakClip("foodget-"+c.id+"-"+STAGES);
-      else speakClips(memorialCardTalk(c).clips);
+      const parts = (b.dataset.card||"").split(":");
+      if(parts[0] === "golden") speakClip("world-card", {repeat:false});
+      else if(parts[1] === "food") speakClip("foodget-"+c.id+"-"+STAGES, {repeat:false});
+      else speakClips(memorialCardTalk(c).clips, null, null, {repeat:false});
     }));
   bindPawBack(()=>renderCelebration(c, bossPerfect, clearCtx));
   $("cardGetNext").addEventListener("click", ()=>rivalInvite(c, bossPerfect));
@@ -4693,7 +4757,7 @@ function feastScreen(c){
   document.querySelectorAll(".feast-dish").forEach(el=>
     el.addEventListener("click", ()=>
       speakClips(["food-"+c.id+"-"+el.dataset.food,
-                  "fooddesc-"+c.id+"-"+el.dataset.food])));
+                  "fooddesc-"+c.id+"-"+el.dataset.food], null, null, {repeat:false})));
   bindPawBack(()=>kingWelcome(c, clearCtx ? clearCtx.bossPerfect : false));
   $("feastNext").addEventListener("click", ()=>fullScreen(c));
 }
@@ -4964,10 +5028,10 @@ function renderGiftClimax(c, settled){
   });
   $("kingCardNext").addEventListener("click", ()=>bossGuide(c,1));
   $("souvenirGift").addEventListener("click", ()=>{
-    if(opened) speakClip("souvenirget-"+c.id);
+    if(opened) speakClip("souvenirget-"+c.id, {repeat:false});
   });
   $("royalGift").addEventListener("click", ()=>{
-    if(opened) speakClip("kingcard-"+c.id);
+    if(opened) speakClip("kingcard-"+c.id, {repeat:false});
   });
   if(settled){
     box.disabled = true;
@@ -5110,7 +5174,10 @@ function finishCountry(c, ctx){
       <div class="rays"></div>
       <div class="suitcase" id="suitcase" role="button" aria-label="スーツケースを あける">${suitcaseSVG(c)}</div>
       <div class="get-cards">
-        ${goldenCardHTML()}
+        <div class="spin-wrap tilt-c"><div class="spin-inner">
+          <div class="spin-face spin-back" aria-hidden="true">${pawSVG("#F2B705")}<b>世界一周カード</b></div>
+          <div class="spin-face">${goldenCardHTML()}</div>
+        </div></div>
       </div>
       <div class="tap-label">タップして あけよう！</div>
     </div>` : `<div class="result-cats-zone">
@@ -5165,27 +5232,35 @@ function finishCountry(c, ctx){
   renderHome();
   if(worldDone){
     let opened = false;
-    $("suitcaseZone").addEventListener("click", ()=>{
-      if(opened) return; opened = true;
-      $("suitcaseZone").classList.add("open");
+    const zone = $("suitcaseZone");
+    const openSuitcase = ()=>{
+      if(opened || !zone.isConnected) return; opened = true;
+      zone.classList.add("open");
       $("resultInner").classList.add("opened");
       sCard(); sApplause();
       [262,392,523,659,784,1047].forEach((f,i)=>tone(f,i*0.11,0.34,"triangle",0.15));
       setTimeout(()=>{ confetti(52); sStamp(); shakeScreen(); }, 680);
       setTimeout(()=>{ crackerConfetti(); confetti(30);
         [1047,1319,1568].forEach((f,i)=>tone(f,i*0.12,0.4,"triangle")); }, 1100);
+      setTimeout(()=>{ if(zone.isConnected) worldFireworks(); }, 1250);
       /* the golden world card flies out of the suitcase */
       speakClip("world-card");
-    });
+    };
+    zone.addEventListener("click", openSuitcase);
+    /* タップしなくても自動で開く（2026-12-31）: 世界一周カードは
+       カードゲット画面で既に渡しているが、最後のこの場面でも
+       タップ待ちのまま終わらないようにする */
+    setTimeout(openSuitcase, 2200);
   }
   /* small result cards: tap to hear that card again */
   document.querySelectorAll(".result-card-grid .gcard").forEach(b=>
     b.addEventListener("click", ()=>{
       const [id, kind, stageStr] = (b.dataset.card||"").split(":");
-      if(kind === "food") speakClip("foodget-"+id+"-"+stageStr);
+      if(kind === "food") speakClip("foodget-"+id+"-"+stageStr, {repeat:false});
       else if(kind === "king"){
-        const talk = royalCardTalk(c); speakClips(talk.clips, talk.gap);
-      } else speakClips(memorialCardTalk(c).clips);
+        const talk = royalCardTalk(c);
+        speakClips(talk.clips, talk.gap, null, {repeat:false});
+      } else speakClips(memorialCardTalk(c).clips, null, null, {repeat:false});
     }));
   $("passportBtn").addEventListener("click", ()=>{ renderPassport(); showScreen("passportScreen"); });
   $("cardsBtn").addEventListener("click", ()=>{ renderCards(); showScreen("cardsScreen"); });

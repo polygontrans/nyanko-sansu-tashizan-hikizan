@@ -5663,6 +5663,13 @@ img.food-img{display:block;width:100%;height:100%;object-fit:contain;
   filter:drop-shadow(0 2.2cqh 2.6cqh rgba(9,46,58,.45))}
 .spin-wrap.tilt-l{transform:rotate(-4deg)}
 .spin-wrap.tilt-r{transform:rotate(4deg)}
+/* 9か国目: 世界一周カードが真ん中に加わって3枚。少し小さくして
+   3枚とも画面に収め、真ん中を最後に回して一番目立たせる */
+.cardget-screen.world-get .spin-cards{gap:2.4cqw;top:32cqh}
+.cardget-screen.world-get .spin-wrap{height:47cqh}
+.cardget-screen.world-get .spin-wrap.tilt-c{height:52cqh;z-index:2}
+.cardget-screen.world-get .spin-wrap:nth-child(2) .spin-inner{animation-delay:1.2s}
+.cardget-screen.world-get .spin-wrap:nth-child(3) .spin-inner{animation-delay:.6s}
 .spin-inner{position:relative;width:100%;height:100%;
   transform-style:preserve-3d;
   animation:cardspin 1.9s cubic-bezier(.16,.78,.24,1) both}
@@ -6518,3 +6525,85 @@ html,body,#wrap{background-color:#2FA8B0;
    collapsed to the top half with a blank cream lower half and
    もどる overlapping the progress bar (2026-12-31) */
 .screen.sub{position:absolute;inset:0}
+
+/* ================================================================
+   WORLD CARD / SUITCASE / GIFT POSITION (2026-12-31):
+   - The result lane reserves 19.2cqh at the bottom for the big
+     マップへ button, so the suitcase zone's centre sat well above
+     the screen centre and the world card flew up another 7cqh --
+     the card looked stuck to the top. Shift the whole zone (case,
+     rays, flying card) down to the true centre and land the card
+     level with the case.
+   - The lid tipped back 79deg until it was edge-on and vanished
+     into a sliver. 56deg keeps it visible as a foreshortened lid
+     leaning back behind the case, with a soft overshoot settle.
+   - Gift climax: the two gifts sat high against the title and the
+     present box hugged the floor; bring both toward the middle.
+   - Card-get spin cards sat a touch low under the title.
+   ================================================================ */
+.suitcase-zone{padding-top:13cqh}
+.suitcase-zone .rays{top:calc(50% + 6.5cqh)}
+.get-cards{inset:13cqh 0 0}
+@keyframes cardfly{0%{opacity:0;transform:translateY(18cqh) scale(.45) rotateY(92deg) rotate(0)}
+  58%{opacity:1}
+  100%{opacity:1;transform:translateY(-1cqh) scale(1) rotateY(0) rotate(var(--tilt,0deg))}}
+.suitcase .lid{transition:transform .95s cubic-bezier(.25,1.15,.35,1)}
+.suitcase-zone.open .lid{transform:perspective(720px) rotateX(-56deg)}
+.climax-gift{bottom:10.5cqh}
+.climax-box{bottom:9cqh}
+.climax-spark{bottom:32cqh}
+.spin-cards{top:27.5cqh}
+.cardget-screen.world-get .spin-cards{top:29.5cqh}
+@media (prefers-reduced-motion:reduce){
+  .suitcase .lid{transition:none}}
+
+/* 世界一周の花火＋飛行機 (2026-12-31): bursts of coloured sparks
+   and the hero plane arcing over the world card with a dotted
+   trail. Pointer-transparent, self-removing (see worldFireworks). */
+.fw-burst{position:absolute;z-index:90;width:0;height:0;pointer-events:none}
+.fw-spark{position:absolute;left:-.7cqh;top:-.7cqh;width:1.4cqh;height:1.4cqh;
+  border-radius:50%;opacity:0;
+  box-shadow:0 0 1.6cqh currentColor;
+  animation:fwfly 1.55s cubic-bezier(.16,.7,.3,1) both}
+@keyframes fwfly{
+  0%{opacity:0;transform:translate(0,0) scale(1.25)}
+  12%{opacity:1}
+  70%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 7cqh)) scale(.35)}}
+.world-plane-fly{position:absolute;left:0;top:7cqh;z-index:91;width:36cqh;
+  pointer-events:none;filter:drop-shadow(0 1.6cqh 1.6cqh rgba(9,46,58,.4));
+  animation:worldplanefly 5.2s cubic-bezier(.3,.6,.4,1) both}
+.world-plane-fly img{display:block;width:100%;height:auto}
+.world-plane-fly::before{content:"";position:absolute;right:88%;top:58%;
+  width:34cqh;height:2.2cqh;border-radius:99px;opacity:.85;
+  background:radial-gradient(circle,#FFF9EE 0 .85cqh,transparent 1cqh) 0 50%/3.4cqh 2.2cqh repeat-x}
+@keyframes worldplanefly{
+  0%{transform:translate(-48cqh,10cqh) rotate(7deg)}
+  30%{transform:translate(24cqw,-2cqh) rotate(-3deg)}
+  55%{transform:translate(52cqw,3.5cqh) rotate(3deg)}
+  80%{transform:translate(82cqw,-3cqh) rotate(-4deg)}
+  100%{transform:translate(112cqw,6cqh) rotate(5deg)}}
+@media (prefers-reduced-motion:reduce){
+  .fw-burst,.world-plane-fly{display:none}}
+
+/* 最後の世界一周カードも回転GET (2026-12-31): the suitcase card
+   rises out of the case while spinning round and round (card back,
+   front, back, front -- same cardspin as the card-get screen) and
+   settles big in the centre, instead of a single flip. */
+.get-cards .spin-wrap{height:54cqh;opacity:0;flex:none}
+.get-cards .spin-inner{animation:none}
+.get-cards .gcard{opacity:1;transform:none}
+.suitcase-zone.open .get-cards .spin-wrap{
+  animation:worldcardfly 2.5s cubic-bezier(.16,.78,.24,1) .4s both}
+.suitcase-zone.open .get-cards .spin-inner{
+  animation:cardspin 2.15s cubic-bezier(.16,.78,.24,1) .55s both}
+.suitcase-zone.open .get-cards .gcard{animation:none}
+@keyframes worldcardfly{
+  0%{opacity:0;transform:translateY(17cqh) scale(.45)}
+  14%{opacity:1}
+  72%{opacity:1;transform:translateY(-3.4cqh) scale(1.05)}
+  86%{transform:translateY(.4cqh) scale(.99)}
+  100%{opacity:1;transform:translateY(-1cqh) scale(1)}}
+@media (prefers-reduced-motion:reduce){
+  .suitcase-zone.open .get-cards .spin-wrap,
+  .suitcase-zone.open .get-cards .spin-inner{animation:none;opacity:1}}
