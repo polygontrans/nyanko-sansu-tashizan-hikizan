@@ -1659,6 +1659,17 @@ let voicePreloadActive = 0;
    sounded wrong to the user, so it was re-recorded again in
    Mugi's voice from kana with a pause and slightly slower
    (「ノブニャガ王が、あいたいって！お城に案内するね！」).
+   That take still sounded wrong: pitch tracking showed
+   あいたいって spiking from ~240Hz to ~590Hz, a steep
+   exclamatory rise. It was re-recorded a third time in
+   Mugi's voice as 「ノブニャガ王が会いたいって。お城に
+   案内するね！」 (period after って, no pause before
+   あいたい); of several takes the one kept peaks at
+   ~400Hz on あいたい and falls smoothly through って,
+   matching the natural あいたい accent without the spike.
+   Sample sent to the user as
+   your_files/にゃんこ算数_サンプル_会いたいって_v3.mp3
+   (identical file to the game clip).
    The same night ピサの斜塔 (ぴさのしゃとう -- Pisa the place,
    not ピザ the food) sounded wrong in every clip that says it:
    souvenirget-italy, souvenirtalk-italy and tour-italy-2 were
@@ -1684,7 +1695,7 @@ const VOICE_RERECORDED_JAPAN = new Set([
 function voiceSrc(id){
   return "assets/voice/" + id + ".mp3" +
     (id === "gift-japan" ? "?v=omiyage"
-     : id === "rival-invite-japan" ? "?v=aitai2"
+     : id === "rival-invite-japan" ? "?v=aitai3"
      : (id === "souvenirget-italy" || id === "souvenirtalk-italy" ||
         id === "tour-italy-2") ? "?v=pisa"
      : (id === "food-china-6" || id === "foodget-china-6") ? "?v=geppei"
