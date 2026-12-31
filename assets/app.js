@@ -1400,7 +1400,9 @@ let soundOn = true;
 let demoMode = false;   /* demo: 1 correct answer clears any stage */
 let cleared = {};          // id -> best stars (session only)
 let planeAt = {x:50, y:31.2};
-let planeCountry = COUNTRIES[0]; /* where the plane is parked: stays at the last tapped country */
+let planeCountry = null; /* null = home beside the しゅっぱつ！ button (the
+   default); a country only once departure is decided and the plane
+   parks there. Returning to the map menu resets it to null. */
 let travelFrom = COUNTRIES[0]; /* flight departure: starts at Japan */
 let game = null;           // active run state
 let timerId = null;
@@ -2173,9 +2175,8 @@ function renderMap(){
   const holder = document.createElement("div");
   holder.innerHTML = worldMapSVG(true).replace("<svg",'<svg class="world"');
   $("mapStage").insertBefore(holder.firstChild, $("mapPins"));
-  /* the plane parks at the last tapped country and stays there
-     (2026-12-31 user request: it used to fly straight back to the
-     しゅっぱつ！ button every time) */
+  /* the plane's home is beside the しゅっぱつ！ button; it is only
+     parked on the map after departure is decided (planeCountry) */
   $("mapPins").innerHTML = COUNTRIES.map(c=>{
     const leaderX=50+c.fx/15*100, leaderY=50+c.fy/15*100;
     /* optional dx/dy shifts only the dot (Japan: off Mt Fuji);
@@ -2195,14 +2196,14 @@ function renderMap(){
       <span class="pin-dot"></span>
     </button>`;
   }).join("") +
-    `<div class="map-plane parked" id="parkedPlane" style="${planeStyle(planeCountry)}" aria-hidden="true">${catPlaneHTML()}</div>`;
+    `<div class="map-plane parked" id="parkedPlane" style="${planeStyle(planeCountry||selected)};visibility:${planeCountry?"visible":"hidden"}" aria-hidden="true">${catPlaneHTML()}</div>`;
   document.querySelectorAll(".pin").forEach(p=>
     p.addEventListener("click", ()=>{
       const c = countryById(p.dataset.id);
       const now = performance.now();
       /* double-tap a country to depart straight away
          (2026-12-31 user request); a single tap only selects
-         it and flies the plane there to park */
+         it: the plane flies there and back to the button */
       if(lastPinTap.id === c.id && now - lastPinTap.at < 1500){
         lastPinTap = {id:null, at:0};
         travelTo(c); return;
@@ -2220,7 +2221,7 @@ function renderChip(){
     <span class="cc-flag">${flagSVG(c.id)}</span>
     <span class="cc-main"><b><span data-say="country-${c.id} localname-${c.id}">${c.name}</span>${cleared[c.id]?`<span class="cc-clear">★ クリアずみ</span>`:""}</b>
     <span class="stage-dots">${dots}</span></span>
-    <button class="cc-plane-guide" id="planeGuideBtn" aria-label="アナウンスを もういちど きく">${catPlaneHTML()}</button>
+    <button class="cc-plane-guide" id="planeGuideBtn" style="visibility:${planeCountry?"hidden":"visible"}" aria-label="アナウンスを もういちど きく">${catPlaneHTML()}</button>
     <button class="start-btn shuppatsu" id="startBtn" aria-label="${c.name}へ しゅっぱつ！"><span class="shup-paw">${pawSVG("#FFFFFF")}</span><span>しゅっぱつ！</span></button>`;
   $("planeGuideBtn").addEventListener("click", ()=>speakClip("map-guide"));
   $("startBtn").addEventListener("click", ()=>travelTo(c));
@@ -2243,42 +2244,63 @@ function centerInMap(el, root){
   const s = rr.width / root.offsetWidth;
   return {x: (cx-rr.left)/s, y: (cy-rr.top)/s};
 }
-/* Fly the plane from where it is parked (the last tapped country)
-   to country c's dot on this map, then park there and stay --
-   it no longer returns to the しゅっぱつ！ button (2026-12-31).
-   Returns false when the map is not on screen. */
+/* Fly the one plane to country c's dot on this map.
+   - Selecting a country (roundTrip): from beside the しゅっぱつ！
+     button (its home) to the country, land, then fly back home.
+   - Departure decided (departing): one-way, and the plane parks
+     at that country and stays there.
+   Returning to the map menu (renderHome) puts it back home.
+   The flight layer sits on #home at the top z-index so the plane
+   is never hidden behind a flag. Returns false when the map is
+   not on screen. */
 function flyPlaneTo(c, opts){
   const o = opts || {};
   const root = $("mapArea"), guide = $("planeGuideBtn");
   const pin = document.querySelector('.pin[data-id="'+c.id+'"] .pin-dot');
   if(!root || !guide || !pin || !root.offsetWidth || $("home").classList.contains("hidden"))
     return false;
+  /* start from wherever the plane visibly is: mid-flight (a quick
+     second tap / double-tap decision), parked at a country, or
+     home beside the button. Home is always beside the button. */
+  const prevPlane = document.querySelector(".plane-flight .depart-plane");
+  const prevSize = prevPlane ? {w:prevPlane.offsetWidth, h:prevPlane.offsetHeight} : null;
+  const start = prevPlane ? centerInMap(prevPlane, root) : null;
   if(planeFlightCancel) planeFlightCancel();
   const parked = $("parkedPlane");
-  const start = centerInMap(parked || guide, root), dest = centerInMap(pin, root);
+  const home = centerInMap(guide, root), dest = centerInMap(pin, root);
+  const from = start || ((planeCountry && parked) ? centerInMap(parked, root) : home);
   const W = root.offsetWidth, H = root.offsetHeight;
-  const dist = Math.hypot(dest.x-start.x, dest.y-start.y);
-  const ctrl = {x:(start.x+dest.x)/2,
-                y:Math.max(H*0.07, Math.min(start.y,dest.y) - Math.max(H*0.16, dist*0.30))};
+  const arc = (a,b)=>{ const d = Math.hypot(b.x-a.x, b.y-a.y);
+    return {x:(a.x+b.x)/2,
+            y:Math.max(H*0.07, Math.min(a.y,b.y) - Math.max(H*0.16, d*0.30))}; };
+  const ctrl = arc(from, dest), backCtrl = arc(dest, home);
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const total = reduced ? 450 : (o.duration || 2100);
   const layer = document.createElement("div");
   layer.className = "plane-flight" + (o.departing ? " departing" : "");
   layer.setAttribute("aria-hidden", "true");
-  const routeD = "M"+start.x.toFixed(1)+" "+start.y.toFixed(1)+
+  const routeD = "M"+from.x.toFixed(1)+" "+from.y.toFixed(1)+
     " Q"+ctrl.x.toFixed(1)+" "+ctrl.y.toFixed(1)+
     " "+dest.x.toFixed(1)+" "+dest.y.toFixed(1);
+  const backD = "M"+dest.x.toFixed(1)+" "+dest.y.toFixed(1)+
+    " Q"+backCtrl.x.toFixed(1)+" "+backCtrl.y.toFixed(1)+
+    " "+home.x.toFixed(1)+" "+home.y.toFixed(1);
+  const routePaths = d =>
+    '<path d="'+d+'" fill="none" stroke="#0F3D4D" stroke-width="6" stroke-dasharray="0.1 17" stroke-linecap="round" opacity=".35"/>' +
+    '<path d="'+d+'" fill="none" stroke="#FFF9EE" stroke-width="5.2" stroke-dasharray="0.1 17" stroke-linecap="round"/>';
   layer.innerHTML =
     '<svg class="flight-route" viewBox="0 0 '+W+" "+H+'" preserveAspectRatio="none">' +
-      '<path d="'+routeD+'" fill="none" stroke="#0F3D4D" stroke-width="6" stroke-dasharray="0.1 17" stroke-linecap="round" opacity=".35"/>' +
-      '<path d="'+routeD+'" fill="none" stroke="#FFF9EE" stroke-width="5.2" stroke-dasharray="0.1 17" stroke-linecap="round"/>' +
+      routePaths(routeD) + (o.roundTrip ? routePaths(backD) : "") +
     "</svg>" +
     (o.bubble || "") +
     '<div class="depart-plane" id="departPlane">'+catPlaneHTML()+"</div>";
-  root.appendChild(layer);
+  /* on #home (top layer, above flags / title / bar / もどる), sized
+     to the map area so map-local coordinates still line up */
+  layer.style.width = W+"px"; layer.style.height = H+"px";
+  $("home").appendChild(layer);
   const plane = layer.querySelector(".depart-plane");
-  const pw = (parked && parked.offsetWidth) || guide.offsetWidth || 90,
-        ph = (parked && parked.offsetHeight) || guide.offsetHeight || 85;
+  const pw = (prevSize && prevSize.w) || guide.offsetWidth || 90,
+        ph = (prevSize && prevSize.h) || guide.offsetHeight || 85;
   plane.style.width = pw+"px"; plane.style.height = ph+"px";
   guide.style.visibility = "hidden";
   if(parked) parked.style.visibility = "hidden";
@@ -2286,11 +2308,13 @@ function flyPlaneTo(c, opts){
   let raf = 0, done = false, rang = false;
   const t0 = performance.now();
   const ease = t => t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
-  const pointAt = e => ({
-    x:(1-e)*(1-e)*start.x + 2*(1-e)*e*ctrl.x + e*e*dest.x,
-    y:(1-e)*(1-e)*start.y + 2*(1-e)*e*ctrl.y + e*e*dest.y,
-    dx:2*(1-e)*(ctrl.x-start.x) + 2*e*(dest.x-ctrl.x),
-    dy:2*(1-e)*(ctrl.y-start.y) + 2*e*(dest.y-ctrl.y)});
+  const curveAt = (a,c,b,e) => ({
+    x:(1-e)*(1-e)*a.x + 2*(1-e)*e*c.x + e*e*b.x,
+    y:(1-e)*(1-e)*a.y + 2*(1-e)*e*c.y + e*e*b.y,
+    dx:2*(1-e)*(c.x-a.x) + 2*e*(b.x-c.x),
+    dy:2*(1-e)*(c.y-a.y) + 2*e*(b.y-c.y)});
+  const pointAt = e => curveAt(from, ctrl, dest, e);
+  const backAt = e => curveAt(dest, backCtrl, home, e);
   const place = (p, scale, flip)=>{
     let ang = Math.atan2(p.dy, Math.abs(p.dx)) * 180/Math.PI;
     ang = Math.max(-30, Math.min(30, ang)) * (flip ? -1 : 1);
@@ -2304,18 +2328,25 @@ function flyPlaneTo(c, opts){
     r.className = "flight-ring";
     r.style.left = dest.x+"px"; r.style.top = dest.y+"px";
     layer.appendChild(r);
-    [880,1175].forEach((f,i)=>tone(f,i*0.09,0.22,"triangle",0.10));
+    if(!o.quiet) [880,1175].forEach((f,i)=>tone(f,i*0.09,0.22,"triangle",0.10));
   };
   const park = ()=>{
     planeCountry = c; planeAt = {x:c.x, y:c.y};
     const pp = $("parkedPlane");
-    if(pp){ pp.setAttribute("style", planeStyle(c)); pp.style.visibility = ""; }
+    if(pp){ pp.setAttribute("style", planeStyle(c)); pp.style.visibility = "visible"; }
+    guide.style.visibility = "hidden";
+  };
+  const goHome = ()=>{
+    planeCountry = null;
+    const pp = $("parkedPlane");
+    if(pp) pp.style.visibility = "hidden";
+    guide.style.visibility = "visible";
   };
   const finish = ()=>{
     if(done) return; done = true;
     cancelAnimationFrame(raf);
     layer.remove();
-    park();
+    if(o.roundTrip) goHome(); else park();
     $("home").classList.remove("plane-departing");
     if(planeFlightCancel === cancel) planeFlightCancel = null;
     if(o.onDone) o.onDone();
@@ -2324,8 +2355,11 @@ function flyPlaneTo(c, opts){
     if(done) return; done = true;
     cancelAnimationFrame(raf);
     layer.remove();
+    /* restore whichever resting place the state says (a following
+       flight hides it again in the same tick) */
     const pp = $("parkedPlane");
-    if(pp) pp.style.visibility = "";
+    if(pp) pp.style.visibility = planeCountry ? "visible" : "hidden";
+    guide.style.visibility = planeCountry ? "hidden" : "visible";
     $("home").classList.remove("plane-departing");
     if(planeFlightCancel === cancel) planeFlightCancel = null;
   };
@@ -2343,10 +2377,9 @@ function flyPlaneTo(c, opts){
         ring();
         const p = pointAt(1);
         p.y -= Math.sin((t-.42)/.16*Math.PI) * H*0.012;
-        place(p, .74, dest.x<start.x);
+        place(p, .74, dest.x<from.x);
       } else {
-        const e = ease((t-.58)/.42), p = pointAt(1-e);
-        p.dx = -p.dx; p.dy = -p.dy;
+        const e = ease((t-.58)/.42), p = backAt(e);
         place(p, .74 + .26*e + .12*Math.sin(e*Math.PI), p.dx<0);
       }
     } else {
@@ -2357,7 +2390,7 @@ function flyPlaneTo(c, opts){
         ring();
         const settle = Math.min(1, (t-.62)/.38);
         p.y -= Math.abs(Math.sin((now-t0)/260)) * H*0.016 * (1-settle*.6);
-        place(p, .78, dest.x<start.x);
+        place(p, .78, dest.x<from.x);
       } else {
         place(p, 1 + .14*Math.sin(e*Math.PI) - .22*e, p.dx<0);
       }
@@ -2365,7 +2398,7 @@ function flyPlaneTo(c, opts){
     if(t < 1) raf = requestAnimationFrame(frame);
     else finish();
   };
-  place(pointAt(0), 1, dest.x<start.x);
+  place(pointAt(0), 1, dest.x<from.x);
   raf = requestAnimationFrame(frame);
   return true;
 }
@@ -2377,24 +2410,26 @@ function selectCountry(c, extraClips, opts){
   $("heroCat").innerHTML = HERO(c);
   planeAt = {x:c.x, y:c.y};
   document.querySelectorAll(".pin").forEach(p=>p.classList.toggle("sel", p.dataset.id===c.id));
+  /* selecting is not deciding: the plane flies from beside the
+     しゅっぱつ！ button to the tapped country and back home to
+     the button (2026-12-31). It only parks at a country once
+     departure is decided. Silent (クリア！ ribbon) stays silent.
+     (planeCountry is cleared when the round trip lands back home,
+     so a plane parked from an earlier departure takes off from
+     where it visibly is instead of jumping to the button.) */
   renderChip();
-  /* the plane flies from the country it was parked at to the
-     tapped country and stays there (2026-12-31) */
-  if(silent){
-    planeCountry = c;
-    const pp = $("parkedPlane");
-    if(pp) pp.setAttribute("style", planeStyle(c));
-  } else if(c.id !== planeCountry.id){
-    flyPlaneTo(c, {duration:1500});
-  } else {
-    const pp = $("parkedPlane");
-    if(pp){ pp.classList.remove("hop"); void pp.offsetWidth; pp.classList.add("hop"); }
-  }
+  flyPlaneTo(c, {roundTrip:true, duration:2000, quiet:silent});
   /* Japanese country name, then the name in its own language */
   if(!silent) speakClips(["country-"+c.id, "localname-"+c.id].concat(extraClips||[]));
   preloadCountryVoice(c);
 }
-function renderHome(){ $("heroCat").innerHTML = HERO(selected); renderBadges(); renderMap(); renderUserChip(); }
+function renderHome(){
+  /* back on the map menu: the plane is home beside the しゅっぱつ！
+     button again, wherever it had parked for a departure */
+  if(planeFlightCancel) planeFlightCancel();
+  planeCountry = null;
+  $("heroCat").innerHTML = HERO(selected); renderBadges(); renderMap(); renderUserChip();
+}
 
 /* ---------- settings screen (gear) ---------- */
 function escapeHTML(str){
@@ -3209,9 +3244,10 @@ function travelTo(c){
   const prompt = document.querySelector(".next-country-banner");
   if(prompt) prompt.remove();
   /* destination decided: the plane beside しゅっぱつ！ takes off
-     from the button and flies to that country's place on this
-     map; the game starts when it lands. The old full-screen
-     travel map below stays only as a fallback. */
+     from the button, flies to that country's place on this map
+     and parks there; the game starts when it lands. Coming back
+     to the map menu (renderHome) returns it beside the button.
+     The old full-screen travel map below stays only as a fallback. */
   document.querySelectorAll(".pin").forEach(p=>p.classList.toggle("sel", p.dataset.id===c.id));
   renderChip();
   const voiceMs0 = soundOn ? (c.id==="japan" ? 2850 : 5200) : 1700;

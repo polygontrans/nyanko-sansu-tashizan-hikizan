@@ -6686,3 +6686,21 @@ html,body,#wrap{background-color:#2FA8B0;
 .map-plane.parked.hop{animation:planehop .55s ease-out,planebob 1.6s ease-in-out .55s infinite}
 @keyframes planehop{0%{margin-top:0}40%{margin-top:-3.2cqh}100%{margin-top:0}}
 @media (prefers-reduced-motion:reduce){.map-plane.parked{animation:none}}
+
+/* ================================================================
+   PLANE HOME BESIDE しゅっぱつ！ AGAIN (2026-12-31, user request,
+   superseding "PLANE PARKS AT THE TAPPED COUNTRY" above):
+   - Default: the plane sits left of the しゅっぱつ！ button.
+   - Tapping a country: it flies there and back to the button.
+   - Only when departure is decided (しゅっぱつ！ / double-tap)
+     does it park at that country and stay there.
+   - Back on the map menu, it is beside the button again.
+   Visibility of the guide / parked plane is set inline from JS
+   (visibility, so the bar never reflows). The flying plane is
+   on the top layer (#home, z-index 80: above flags, title, the
+   country bar and もどる) and the parked plane above every pin,
+   so it is never hidden behind a flag.
+   ================================================================ */
+.cc-plane-guide{display:block}
+.map-plane.parked{z-index:40}
+.plane-flight{z-index:80}
