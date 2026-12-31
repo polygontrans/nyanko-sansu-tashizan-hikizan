@@ -949,8 +949,10 @@ function worldMapSVG(home){
   ];
   const land=[NORTH_AMERICA,SOUTH_AMERICA,AFRICA,EURASIA,AUSTRALIA].concat(ISLANDS);
   const landPaths=land.map(p=>`<path d="${polyPath(p)}"/>`).join("");
-  /* top-down picture-map decorations: trees, mountains, clouds,
-     waves, a sailboat and the opening's food plates on the sea */
+  /* top-down picture-map decorations: trees, clouds, waves, a
+     sailboat and the opening's food plates on the sea. No
+     snow-capped mountain icons outside Japan (2026-12-31: they
+     read as extra Mt Fujis) -- the one blue Fuji below stays. */
   const pine=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k||1})">
     <rect x="-1.6" y="6" width="3.2" height="6" fill="#8A5A33"/>
     <path d="M0-16 L8 2 L3.5 2 L10 12 L-10 12 L-3.5 2 L-8 2Z" fill="#1E7A46" stroke="#14532D" stroke-width="1.4" stroke-linejoin="round"/></g>`;
@@ -958,9 +960,6 @@ function worldMapSVG(home){
     <rect x="-1.6" y="4" width="3.2" height="8" fill="#8A5A33"/>
     <circle cx="-6" cy="-2" r="7.5" fill="#2E9E5B"/><circle cx="6" cy="-2" r="7.5" fill="#35B558"/>
     <circle cx="0" cy="-9" r="8.5" fill="#43C465"/></g>`;
-  const mountain=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k||1})">
-    <path d="M-15 11 L0-14 L15 11Z" fill="#7FA8A0" stroke="#4E7A72" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M-5.5-5 L0-14 L5.5-5 L2.5-2.5 L0-5 L-2.5-2.5Z" fill="#FFF9EE"/></g>`;
   const cloud=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k||1})">
     <g fill="rgba(11,85,99,.20)"><ellipse cx="4" cy="13" rx="46" ry="13"/><ellipse cx="-26" cy="10" rx="28" ry="10"/><ellipse cx="32" cy="10" rx="30" ry="11"/></g>
     <g fill="#ffffff" opacity=".94"><ellipse cx="0" cy="4" rx="46" ry="16"/><ellipse cx="-30" cy="0" rx="29" ry="14"/>
@@ -974,8 +973,6 @@ function worldMapSVG(home){
     [125,405],[175,475],[145,545],[165,225],[235,220],[320,175],[455,185],[575,205],
     [325,365],[400,405],[455,520],[510,545]].map((t,i)=>
     i%3===1 ? roundTree(t[0],t[1],.95) : pine(t[0],t[1],.95)).join("");
-  const mountains=[[735,270,1.15],[905,545,1],[158,238,.9],[360,305,1.05],[525,525,.85]]
-    .map(m=>mountain(m[0],m[1],m[2])).join("");
   /* Mt Fuji on Honshu + sakura dots in the sea around Japan */
   const fuji=`<g transform="translate(503 270) scale(.7)">
     <path d="M-22 14 L0-18 L22 14Z" fill="#4A90C2" stroke="#0F3D4D" stroke-width="2.6" stroke-linejoin="round"/>
@@ -1034,7 +1031,7 @@ function worldMapSVG(home){
         </g>
       </g>`).join("")}
     </g>
-    ${mountains}${trees}${sakura}${fuji}
+    ${trees}${sakura}${fuji}
     ${label(930,485,"南アメリカ")}${label(175,505,"アフリカ")}${label(480,600,"オーストラリア")}
     ${label(645,390,"太平洋",16,1)}${label(38,380,"大西洋",16,1)}${label(315,568,"インド洋",16,1)}
     <g transform="translate(670 480)">
@@ -1768,8 +1765,9 @@ const speakClip = (id, opts) => speakClips([id], null, null, opts);
 /* explicit tap-to-replay on the character / speech itself
    (2026-12-31, asked screen by screen: the country-clear
    おめでとう celebration, the king's greeting, the king's
-   feast): the global handler below depends on the remembered
-   narration still matching the screen, so these screens also
+   feast, the king's おなかいっぱい): the global handler below
+   depends on the remembered narration still matching the
+   screen, so these screens also
    bind the replay directly to their actors and speech frames.
    Tapping either restarts the screen's WHOLE talk from the
    first line, even mid-line, in every country; buttons inside
@@ -5010,7 +5008,14 @@ function fullScreen(c){
     "fullexplain-"+c.id, "gift-"+c.id, "souvenirget-"+c.id));
   const im = new Image(); im.src = "assets/gift-box-cut.webp";
   const im2 = new Image(); im2.src = `assets/souvenir-${c.id}-cut.webp`;
-  speakClips(call.clips.concat("fullask-"+c.id, "full-"+c.id, "fullexplain-"+c.id), call.gap);
+  const fullClips = call.clips.concat("fullask-"+c.id, "full-"+c.id,
+    "fullexplain-"+c.id);
+  speakClips(fullClips, call.gap);
+  /* tapping the royal (the throne-room painting) or the square
+     speech frame replays the whole talk again from the start,
+     every country (2026-12-31, same as the greeting and feast
+     screens; the もういちど きく button keeps its single phrase) */
+  bindTapReplay(".full-screen .king-room,.full-speech", fullClips, call.gap);
   bindReplayButtons();
   bindPawBack(()=>feastScreen(c));
   $("fullNext").addEventListener("click", ()=>giftScreen(c));
