@@ -6704,3 +6704,96 @@ html,body,#wrap{background-color:#2FA8B0;
 .cc-plane-guide{display:block}
 .map-plane.parked{z-index:40}
 .plane-flight{z-index:80}
+
+/* ================================================================
+   SEKAI NO KOTOBA (2026-12-31): 「せかいのことば」 menu left of
+   おみやげ on the map, and its review screen. The two buttons
+   share the old full-width おみやげ row, half each, picture on
+   top + label pill below like パスポート/カード. On the screen,
+   a flag rail picks the country and six big word cards pair
+   the Japanese meaning (picture icon + own colour, always the
+   same place) with the country's word + kana below it.
+   ================================================================ */
+.side .side-btns-top{margin-top:auto}
+.side-btns-top .side-btn{flex-direction:column;min-height:13.6cqh;
+  gap:.6cqh;padding:1.1cqh .3cqw}
+.side-btns-top .side-btn span{font-size:2.65cqh;padding:.6cqh .8cqw}
+.side-btn.words{background:linear-gradient(180deg,#6C5BB5,#4B3A8F 62%,#3A2C73);
+  border:.55cqh solid #2A1F57;color:#fff;position:relative;
+  box-shadow:0 .7cqh 1.6cqh rgba(58,44,115,.4),
+    inset 0 .6cqh 0 rgba(255,255,255,.3)}
+.side-btn.words::before{content:"";position:absolute;inset:1cqh .8cqw;
+  border:.42cqh dashed rgba(255,214,107,.85);border-radius:2.2cqh;
+  pointer-events:none}
+.side-btn.words .words-menu-icon{position:relative;z-index:2;line-height:0;
+  filter:drop-shadow(0 .6cqh .6cqh rgba(20,12,60,.45))}
+.side-btn.words .words-menu-icon svg{width:9.6cqh;height:9.6cqh}
+.side-btn.words span[data-say]{background:#FFF6DE;color:#3A2C73}
+.side-btns-top .side-btn.souvenirs{flex-direction:column;margin-top:0;
+  min-height:13.6cqh;gap:.6cqh;padding:1.1cqh .3cqw}
+.side-btns-top .side-btn.souvenirs img{width:8.6cqh;height:8.6cqh}
+.side-btns-top .side-btn.souvenirs span{font-size:2.9cqh;padding:.6cqh 1cqw}
+
+#wordsScreen{position:absolute;inset:0}
+.words-hint{margin-left:auto;background:#4B3A8F;color:#FFF6DE;
+  border:.55cqh solid var(--ink);border-radius:99px;
+  padding:1cqh 2.2cqw;font-size:3.2cqh;font-weight:900;
+  box-shadow:0 .7cqh 0 var(--ink);white-space:nowrap}
+.words-body{flex:1;display:flex;gap:1.6cqw;min-height:0}
+.words-countries{flex:none;width:15.5cqw;display:flex;flex-direction:column;
+  gap:.9cqh;min-height:0;padding-bottom:15.5cqh} /* lane for もどる🐾 */
+.words-country{flex:1;min-height:0;font:inherit;cursor:pointer;
+  display:flex;align-items:center;gap:.9cqw;padding:.5cqh 1cqw;
+  background:rgba(255,249,238,.92);border:.5cqh solid var(--ink);
+  border-radius:2.4cqh;box-shadow:0 .6cqh 0 var(--ink);
+  font-size:3cqh;font-weight:900;color:var(--ink);white-space:nowrap}
+.words-country .flag{width:6.8cqh;height:4.6cqh}
+.words-country:active{transform:scale(.96)}
+.words-country.on{background:linear-gradient(180deg,#FFD66B,#F4B400);
+  box-shadow:0 .6cqh 0 var(--ink),0 0 0 .45cqh #FFF6DE inset}
+.words-main{flex:1;display:flex;flex-direction:column;gap:1.4cqh;min-width:0}
+.words-country-head{flex:none;display:flex;align-items:center;gap:1.2cqw;
+  background:rgba(255,249,238,.94);border:.55cqh solid var(--ink);
+  border-radius:2.8cqh;box-shadow:0 .7cqh 0 var(--ink);
+  padding:.8cqh 1.6cqw}
+.wch-flag{line-height:0}
+.wch-flag .flag{width:10.5cqh;height:7cqh}
+.wch-name{display:flex;flex-direction:column;line-height:1.15}
+.wch-name b{font-size:4.6cqh;font-weight:900;color:var(--ink)}
+.wch-name small{font-size:2.7cqh;font-weight:800;color:#B03A5B}
+.wch-cat{height:8.6cqh;width:auto;margin-left:auto;object-fit:contain;
+  filter:drop-shadow(0 .5cqh .5cqh rgba(15,61,77,.3))}
+.wch-rival{font-size:2.9cqh;font-weight:900;color:#35626E;white-space:nowrap}
+.words-grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);
+  grid-template-rows:1fr 1fr;gap:1.8cqh 1.2cqw;min-height:0}
+.word-card{font:inherit;cursor:pointer;position:relative;min-height:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.4cqh;padding:1.2cqh .8cqw;color:#fff;
+  border:.6cqh solid var(--ink);border-radius:3.2cqh;
+  box-shadow:0 .9cqh 0 var(--ink);text-align:center}
+.word-card:active{transform:scale(.96)}
+.word-card.playing{animation:wordpulse .55s ease-in-out infinite alternate}
+@keyframes wordpulse{from{filter:brightness(1)}to{filter:brightness(1.22)}}
+@media (prefers-reduced-motion:reduce){.word-card.playing{animation:none;
+  outline:.6cqh solid #FFD66B;outline-offset:-1.4cqh}}
+.wc-hello{background:linear-gradient(180deg,#F59A3C,#EE7B21 62%,#D96C00)}
+.wc-thanks{background:linear-gradient(180deg,#F0568A,#E6396B 62%,#C2184F)}
+.wc-congrats{background:linear-gradient(180deg,#9378C4,#7B5EA7 62%,#62478C)}
+.wc-delicious{background:linear-gradient(180deg,#3FB573,#2E9E5B 62%,#1F7A43)}
+.wc-full{background:linear-gradient(180deg,#8E2A3C,#6E1B2E 62%,#571426)}
+.wc-depart{background:linear-gradient(180deg,#35B5C0,#0E7C8C 62%,#0B5563)}
+.word-top{display:flex;align-items:center;gap:.8cqw;max-width:100%}
+.word-icon{flex:none;line-height:0;background:rgba(255,255,255,.22);
+  border-radius:50%;padding:.7cqh}
+.word-icon svg{width:6.4cqh;height:6.4cqh;display:block}
+.word-jp{font-size:3.9cqh;font-weight:900;line-height:1.1;white-space:nowrap;
+  text-shadow:0 .35cqh 0 rgba(15,61,77,.35)}
+.word-speaker{flex:none;line-height:0;background:#FFF6DE;color:#0B5563;
+  border:.42cqh solid var(--ink);border-radius:50%;padding:.8cqh}
+.word-speaker svg{width:3.6cqh;height:3.6cqh;display:block}
+.word-local{font-size:5.6cqh;font-weight:900;line-height:1.18;
+  overflow-wrap:anywhere;text-shadow:0 .4cqh 0 rgba(15,61,77,.35)}
+.word-local.word-mid{font-size:4.4cqh}
+.word-local.word-long{font-size:3.5cqh}
+.word-kana{font-size:3.2cqh;font-weight:900;line-height:1.2;color:#FFF3D6;
+  min-height:3.9cqh}

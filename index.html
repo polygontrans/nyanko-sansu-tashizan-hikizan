@@ -29,7 +29,7 @@
      slow font fetch leaves a white page on phones (2026-12-30) -->
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Zen+Maru+Gothic:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Zen+Maru+Gothic:wght@700;900&family=Shippori+Mincho+B1:wght@700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="assets/app.css?v=a939c5c0">
+<link rel="stylesheet" href="assets/app.css?v=e78083bb">
 </head>
 <body>
 <div id="wrap"><div id="app">
@@ -104,7 +104,10 @@
         <p data-say="say-howto-2">ライバルねこと はしって<br>グルメを さきに たべよう！</p>
         <p data-say="say-howto-3">まちがいと じかんぎれは<br>あわせて 3かいまで！</p>
       </div>
-      <button class="side-btn souvenirs" id="openSouvenirs"></button>
+      <div class="side-btns side-btns-top">
+        <button class="side-btn words" id="openWords" aria-label="せかいのことば"></button>
+        <button class="side-btn souvenirs" id="openSouvenirs"></button>
+      </div>
       <div class="side-btns">
         <button class="side-btn" id="openPassport"></button>
         <button class="side-btn cards" id="openCards"></button>
@@ -147,6 +150,30 @@
     <div id="souvenirDetail"></div>
   </section>
 
+  <!-- SEKAI NO KOTOBA: review every country's words anytime.
+       Country rail = big flag + name (tap speaks the country);
+       word cards pair the Japanese meaning (top, with a picture
+       icon + its own colour, same in every country) with the
+       country's word + kana below, so a child who cannot read
+       yet still knows which card is which. Tap = Japanese meaning
+       then the country's word; tap the same card again = the
+       country's word only, for imitating. -->
+  <section id="wordsScreen" class="screen sub hidden">
+    <div class="sub-head">
+      <button class="back-btn" data-back>‹ マップへ</button>
+      <h2>せかいのことば</h2>
+      <span class="words-hint">おすと こえが でるよ</span>
+    </div>
+    <div class="words-body">
+      <div class="words-countries" id="wordsCountries" role="group" aria-label="くにを えらぶ"></div>
+      <div class="words-main">
+        <div class="words-country-head" id="wordsCountryHead"></div>
+        <div class="words-grid" id="wordsGrid"></div>
+      </div>
+    </div>
+    <button type="button" class="paw-back" data-back aria-label="もどる"><span class="btn-paw" aria-hidden="true"><svg viewBox="0 0 100 100"><g fill="#0E7C8C"><ellipse cx="50" cy="66" rx="24" ry="19"/><ellipse cx="20" cy="44" rx="10" ry="13" transform="rotate(-18 20 44)"/><ellipse cx="40" cy="30" rx="10.5" ry="14" transform="rotate(-6 40 30)"/><ellipse cx="61" cy="30" rx="10.5" ry="14" transform="rotate(6 61 30)"/><ellipse cx="81" cy="44" rx="10" ry="13" transform="rotate(18 81 44)"/></g></svg></span><span>もどる</span></button>
+  </section>
+
   <!-- GAME -->
   <section id="game" class="screen hidden"></section>
 
@@ -160,6 +187,6 @@
 
   <audio id="voiceAudio" preload="auto" hidden></audio>
 </div></div>
-<script src="assets/app.js?v=67905d58"></script>
+<script src="assets/app.js?v=70e759b9"></script>
 </body>
 </html>

@@ -2122,13 +2122,13 @@ function showScreen(id){
   /* the map greeting banner must not linger over other screens */
   if(id !== "home") document.querySelectorAll("#app > .name-banner").forEach(b=>b.remove());
   $("app").dataset.screen = id;
-  ["opening","userselect","register","home","passportScreen","cardsScreen","souvenirScreen","game","result"].forEach(s=>
+  ["opening","userselect","register","home","passportScreen","cardsScreen","souvenirScreen","wordsScreen","game","result"].forEach(s=>
     $(s).classList.toggle("hidden", s!==id));
   /* gear: always at the right edge of the start screen; on user
      select / map / passport / cards once a user exists */
   $("gearBtn").classList.toggle("hidden",
     !(id==="opening" || (users.length &&
-      (id==="userselect" || id==="home" || id==="passportScreen" || id==="cardsScreen" || id==="souvenirScreen"))));
+      (id==="userselect" || id==="home" || id==="passportScreen" || id==="cardsScreen" || id==="souvenirScreen" || id==="wordsScreen"))));
 }
 function isRare(c, kind, stage){ return kind==="food" && hasRareCard(c, stage||STAGES); }
 function sparklesHTML(n){
@@ -3235,6 +3235,106 @@ function showSouvenirDetail(id){
   });
   preloadVoice(["souvenirtalk-"+c.id], true);
   speakClip("souvenirtalk-"+c.id);
+}
+
+/* ---------- せかいのことば (2026-12-31) ----------
+   Review screen for the words each country teaches, opened from
+   the menu left of おみやげ. For a child who cannot read yet,
+   every word keeps the SAME picture icon, colour and place in
+   every country (こんにちは is always the orange speech bubbles
+   at top-left), the Japanese meaning sits on top and the
+   country's word + kana below it. First tap on a card speaks
+   the Japanese meaning, then the country's word in the royal's
+   recorded voice (the same greet-/thanksword-/congrats-/
+   delicious-/full-/bonvoyage- clips as the lessons); tapping
+   the same card again speaks only the country's word, as many
+   times as the child wants to imitate it. The country rail is
+   big flags + names; tapping one speaks the country in
+   Japanese, then in its own language. */
+const WORD_ICONS = {
+  hello:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 10h34a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H22l-10 9v-9H6a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z" fill="#fff" transform="translate(4 2)"/><circle cx="18" cy="26" r="3.4" fill="#EE7B21"/><circle cx="29" cy="26" r="3.4" fill="#EE7B21"/><circle cx="40" cy="26" r="3.4" fill="#EE7B21"/><path d="M34 34h20a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5h-3v7l-9-7h-8a5 5 0 0 1-5-5V39a5 5 0 0 1 5-5z" fill="#FFE3AC"/></svg>`,
+  thanks:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 56S8 41 8 24.5C8 15 15 9 22.5 9c4.6 0 8 2.4 9.5 5.6C33.5 11.4 36.9 9 41.5 9 49 9 56 15 56 24.5 56 41 32 56 32 56z" fill="#fff"/><path d="M20 20c-2.6 1.6-4 4.4-3.6 7.4" stroke="#E6396B" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+  congrats:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6l6.2 14.6L54 22l-11.8 10.4L45.6 48 32 39.8 18.4 48l3.4-15.6L10 22l15.8-1.4z" fill="#fff"/><circle cx="10" cy="48" r="3.6" fill="#FFD66B"/><circle cx="54" cy="48" r="3.6" fill="#FFD66B"/><circle cx="32" cy="57" r="3.6" fill="#FFD66B"/><path d="M8 34l-3 6M56 34l3 6" stroke="#FFD66B" stroke-width="4" stroke-linecap="round"/></svg>`,
+  delicious:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 42a20 15 0 0 1 40 0z" fill="#fff"/><circle cx="32" cy="24" r="4.4" fill="#fff"/><rect x="6" y="44" width="52" height="6" rx="3" fill="#fff"/><path d="M22 16c-2-3 2-4 0-7M34 16c-2-3 2-4 0-7M46 16c-2-3 2-4 0-7" stroke="#CDEEEC" stroke-width="3.6" fill="none" stroke-linecap="round" transform="translate(-2 2)"/></svg>`,
+  full:`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="24" fill="#fff"/><path d="M18 30c2.4-3 6.6-3 9 0M37 30c2.4-3 6.6-3 9 0" stroke="#6E1B2E" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M23 41c3 4.4 15 4.4 18 0" stroke="#6E1B2E" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="16" cy="39" r="4" fill="#F2A7BB"/><circle cx="48" cy="39" r="4" fill="#F2A7BB"/><path d="M24 12c2.6-3.4 13.4-3.4 16 0" stroke="#fff" stroke-width="4.4" fill="none" stroke-linecap="round"/></svg>`,
+  depart:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M58 8L8 30l18 7 6 18 9-15 17 6z" fill="#fff"/><path d="M26 37L58 8" stroke="#0E7C8C" stroke-width="3.4" stroke-linecap="round"/></svg>`
+};
+const WORD_DEFS = [
+  {key:"hello",     jp:"こんにちは",     jpClip:"word-hello",
+   word:c=>c.hello,     clip:c=>"greet-"+c.id},
+  {key:"thanks",    jp:"ありがとう",     jpClip:"word-thanks",
+   word:c=>c.thanks,    clip:c=>"thanksword-"+c.id},
+  {key:"congrats",  jp:"おめでとう",     jpClip:"word-congrats",
+   word:c=>c.congrats,  clip:c=>"congrats-"+c.id},
+  {key:"delicious", jp:"おいしい",       jpClip:"word-delicious",
+   word:c=>c.delicious, clip:c=>c.id==="japan" ? "umai-japan" : "delicious-"+c.id},
+  {key:"full",      jp:"おなかいっぱい", jpClip:"word-full",
+   word:c=>c.full,      clip:c=>"full-"+c.id},
+  {key:"depart",    jp:"いってらっしゃい", jpClip:"word-depart",
+   word:c=>c.departure, clip:c=>c.id==="japan" ? "depart-call" : "bonvoyage-"+c.id}
+];
+let wordsCountryId = null, wordsLastTap = null, wordsGuideDone = false;
+function renderWords(id){
+  const c = countryById(id) || selected;
+  wordsCountryId = c.id; wordsLastTap = null;
+  $("wordsCountries").innerHTML = COUNTRIES.map(x=>
+    `<button type="button" class="words-country${x.id===c.id ? " on" : ""}"
+       data-words-country="${x.id}" aria-label="${x.name}"
+       aria-pressed="${x.id===c.id}">${flagSVG(x.id)}<span>${x.name}</span></button>`).join("");
+  $("wordsCountryHead").innerHTML =
+    `<span class="wch-flag">${flagSVG(c.id)}</span>
+     <span class="wch-name"><b>${c.name}</b><small>${c.localName[0]}（${c.localName[1]}）</small></span>
+     <img class="wch-cat" src="assets/char-${c.id}.webp" alt="${c.rivalName}" draggable="false">
+     <span class="wch-rival">${c.rivalName}</span>`;
+  $("wordsGrid").innerHTML = WORD_DEFS.map(d=>{
+    const [word, kana] = d.word(c);
+    const long = word.length > 14 ? " word-long" : word.length > 9 ? " word-mid" : "";
+    return `<button type="button" class="word-card wc-${d.key}" data-word="${d.key}"
+      aria-label="${d.jp}、${c.name}では ${word}${kana ? "（"+kana+"）" : ""}">
+      <span class="word-top"><span class="word-icon">${WORD_ICONS[d.key]}</span>
+        <span class="word-jp">${d.jp}</span>
+        <span class="word-speaker">${SPEAKER_SVG}</span></span>
+      <span class="word-local${long}">${word}</span>
+      ${kana && kana !== word ? `<span class="word-kana">${kana}</span>` : `<span class="word-kana word-kana-empty"></span>`}
+    </button>`;
+  }).join("");
+  document.querySelectorAll("[data-words-country]").forEach(b=>
+    b.addEventListener("click", ()=>{
+      const x = countryById(b.dataset.wordsCountry);
+      if(!x) return;
+      sTap(); renderWords(x.id);
+      preloadVoice(WORD_DEFS.map(d=>d.clip(x)), true);
+      speakClips(["country-"+x.id, "localname-"+x.id], 60, null, {repeat:false});
+    }));
+  document.querySelectorAll(".word-card").forEach(b=>
+    b.addEventListener("click", ()=>{
+      const d = WORD_DEFS.find(w=>w.key===b.dataset.word);
+      if(!d) return;
+      const tapKey = c.id + ":" + d.key;
+      const again = wordsLastTap === tapKey;
+      wordsLastTap = tapKey;
+      document.querySelectorAll(".word-card.playing")
+        .forEach(x=>x.classList.remove("playing"));
+      b.classList.add("playing");
+      const done = ()=>b.classList.remove("playing");
+      if(again) speakClips([d.clip(c)], null, done, {repeat:false});
+      else speakClips([d.jpClip, d.clip(c)], 220, done, {repeat:false});
+      if(!soundOn) setTimeout(done, 600);
+    }));
+  preloadVoice(WORD_DEFS.map(d=>d.jpClip)
+    .concat(WORD_DEFS.map(d=>d.clip(c))), true);
+}
+function openWords(){
+  sTap();
+  renderWords(selected.id);
+  showScreen("wordsScreen");
+  if(!wordsGuideDone){
+    wordsGuideDone = true;
+    speakClips(["words-guide"], null, null, {repeat:false});
+  } else {
+    speakClips(["country-"+selected.id, "localname-"+selected.id],
+               60, null, {repeat:false});
+  }
 }
 
 /* ---------- travel ---------- */
@@ -5442,6 +5542,10 @@ $("openSouvenirs").innerHTML =
 $("openPassport").addEventListener("click", ()=>{ sTap(); renderPassport(); showScreen("passportScreen"); });
 $("openCards").addEventListener("click", ()=>{ sTap(); renderCards(); showScreen("cardsScreen"); });
 $("openSouvenirs").addEventListener("click", ()=>{ sTap(); renderSouvenirs(); showScreen("souvenirScreen"); });
+$("openWords").innerHTML =
+  '<span class="words-menu-icon" aria-hidden="true">' + WORD_ICONS.hello + '</span>' +
+  '<span data-say="say-sekai-kotoba">せかいのことば</span>';
+$("openWords").addEventListener("click", openWords);
 document.querySelectorAll("[data-back]").forEach(b=>
   b.addEventListener("click", ()=>{ sTap(); stopVoice(); $("cardDetail").innerHTML=""; $("souvenirDetail").innerHTML=""; renderHome(); showScreen("home"); speakClip("map-guide"); }));
 $("homePawBack").addEventListener("click", ()=>{
@@ -5503,7 +5607,9 @@ setTimeout(()=>{
     "next-country","result-clear","world-card",
     "say-title","say-clear","say-clear-zumi","say-shuppatsu","say-modoru",
     "say-hoshi","say-ko","say-hanko","say-kyuukakoku","say-ima-user",
-    "say-howto-1","say-howto-2","say-howto-3","say-omiyage","say-passport",
+    "say-howto-1","say-howto-2","say-howto-3","say-omiyage","say-sekai-kotoba","say-passport",
+    "words-guide","word-hello","word-thanks","word-congrats",
+    "word-delicious","word-full","word-depart",
     "say-card","say-demo","say-south-america","say-africa","say-australia",
     "say-pacific","say-atlantic","say-indian-ocean","say-north",
     "say-level-lv5","say-level-lv10","say-level-lv20","say-level-lv100"];
