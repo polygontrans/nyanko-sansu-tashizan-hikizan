@@ -617,7 +617,7 @@ body{color:var(--ink)}
 
 /* ===== 6 stages per country / gourmet race ===== */
 .flag{display:inline-block;flex:none;line-height:0}
-.flag svg{width:100%;height:100%;display:block;filter:drop-shadow(0 .5cqh .5cqh rgba(15,61,77,.25))}
+.flag svg{width:100%;height:100%;display:block;border-radius:10%/15%;overflow:hidden;filter:drop-shadow(0 .5cqh .5cqh rgba(15,61,77,.25))}
 .cc-flag{width:9.5cqh;height:6.4cqh}
 .stage-dots{display:flex;gap:.45cqw;margin-top:.5cqh}
 .stage-dots i{width:2.6cqh;height:2.6cqh;border-radius:50%;background:#fff;border:.42cqh solid var(--ink);display:block}
@@ -6651,3 +6651,17 @@ html,body,#wrap{background-color:#2FA8B0;
 .gcard.locked.king-card .tc-desc{color:#5D7D88}
 .gcard.locked.king-card .tc-ribbon{
   background:linear-gradient(180deg,#E8E2D2,#CFC6AE);color:#5D7D88}
+
+/* ================================================================
+   RESULT CATS CENTRED (2026-12-31, all 9 countries): the cats sat
+   in the upper half because .result-inner reserves 19.2cqh at the
+   bottom for the next button under the right-hand panel, and the
+   cats' zone was centred inside that shortened row (centre at
+   ~43cqh instead of 50cqh). Extend the zone down through that
+   reserved space so the pair is centred on the full screen, and
+   centre the rays on them too (the shared .rays margin put the
+   ray centre 5cqh above the zone centre).
+   ================================================================ */
+.result-cats-zone{align-items:center;height:calc(100% + 14.6cqh)}
+.result-cats{padding-bottom:0}
+.result-cats-zone .rays{margin-top:-44cqh}

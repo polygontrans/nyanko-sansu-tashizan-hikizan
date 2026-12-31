@@ -350,20 +350,54 @@ function foodIconSVG(icon, a, b){
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${I[icon]||I.donut}</svg>`;
 }
 function flagSVG(id){
+  /* National flags drawn to their real construction (2026-12-31):
+     official colours, stripe ratios, star counts/positions, and for
+     Spain the coat of arms (crown, Pillars of Hercules, quartered
+     shield) offset toward the hoist -- not a plain red square.
+     This one function feeds every flag in the app: map pins, cards,
+     passport, route, HUD, badges, world card. */
+  const star=(cx,cy,r,rot)=>{let d="";for(let i=0;i<10;i++){const a=(rot||-90)*Math.PI/180+i*Math.PI/5,rr=i%2?r*0.382:r;d+=(i?"L":"M")+(cx+rr*Math.cos(a)).toFixed(2)+" "+(cy+rr*Math.sin(a)).toFixed(2);}return d+"Z";};
+  const toward=(cx,cy)=>Math.atan2(10-cy,10-cx)*180/Math.PI; /* China small stars point at the big star */
+  let usStars="";for(let row=0;row<9;row++){const n=row%2?5:6;for(let i=0;i<n;i++){const x=row%2?4.8+i*3.85:2.9+i*3.85,y=2.4+row*2.1;usStars+=`<path d="${star(x,y,1.05)}" fill="#fff"/>`;}}
+  let usStripes="";for(let i=0;i<13;i+=2)usStripes+=`<rect y="${(i*40/13).toFixed(2)}" width="60" height="${(40/13).toFixed(2)}" fill="#B22234"/>`;
+  let spokes="";for(let i=0;i<24;i++){const a=i*Math.PI/12;spokes+=`<line x1="30" y1="20" x2="${(30+5.4*Math.cos(a)).toFixed(2)}" y2="${(20+5.4*Math.sin(a)).toFixed(2)}"/>`;}
+  const spainCoat=`
+    <g>
+      <rect x="11.6" y="14.6" width="2.3" height="12.6" fill="#E8E4DA" stroke="#8A6D2F" stroke-width=".45"/>
+      <rect x="26.1" y="14.6" width="2.3" height="12.6" fill="#E8E4DA" stroke="#8A6D2F" stroke-width=".45"/>
+      <rect x="11.2" y="13.4" width="3.1" height="1.5" fill="#F1BF00" stroke="#8A6D2F" stroke-width=".4"/>
+      <rect x="25.7" y="13.4" width="3.1" height="1.5" fill="#F1BF00" stroke="#8A6D2F" stroke-width=".4"/>
+      <path d="M11 17.5 q2.6 1.6 3.4 4.2 l-1.7.8 q-.8-2.4-2.6-3.6z" fill="#AA151B"/>
+      <path d="M29 17.5 q-2.6 1.6-3.4 4.2 l1.7.8 q.8-2.4 2.6-3.6z" fill="#AA151B"/>
+      <path d="M15.4 15.6 h9.2 v7.6 q0 4.6-4.6 5.9 q-4.6-1.3-4.6-5.9z" fill="#fff" stroke="#8A6D2F" stroke-width=".55"/>
+      <path d="M15.4 15.6 h4.6 v5.6 h-4.6z" fill="#AA151B"/>
+      <path d="M16.4 20.4 v-3.2 h.9 v-1h.9 v1h.9v-1h.9v1h.9v3.2z" fill="#F1BF00"/>
+      <path d="M22.1 16.6 q1.9-.4 2 1.3 q.9.5.2 1.6 l-.8.4 q.7 1-.1 1.9 l-1 .1 q-.2-1.1-1-1.5 q-.9.3-1.1-.7 q.8-.6.5-1.5 q-.6-1.2 1.3-1.6z" fill="#C65B8F"/>
+      <path d="M15.4 21.2 h4.6 v2 q0 4.2 0 4.2 q-2.3-.7-3.4-2.4 q-1.2-1.6-1.2-3.8z" fill="#F1BF00"/>
+      <path d="M16.7 21.2 h1.1 v5.2 h-1.1zM18.9 21.2 h1.1 v4.6 h-1.1z" fill="#AA151B"/>
+      <path d="M20 21.2 h4.6 v2 q0 3.2-2.2 4.8 q-1.4.9-2.4 1.1z" fill="#AA151B"/>
+      <path d="M20.5 21.7 l3.6 4.4 M24.1 21.7 l-3.6 4.4 M22.3 21.4 v5.6 M20.3 24 h4" stroke="#F1BF00" stroke-width=".55" fill="none"/>
+      <ellipse cx="20" cy="21.2" rx="1.75" ry="2.1" fill="#1B3A8C" stroke="#F1BF00" stroke-width=".4"/>
+      <circle cx="20" cy="20.3" r=".55" fill="#F1BF00"/><circle cx="19.1" cy="21.8" r=".5" fill="#F1BF00"/><circle cx="20.9" cy="21.8" r=".5" fill="#F1BF00"/>
+      <circle cx="20" cy="28.6" r=".85" fill="#C65B8F"/><path d="M19.4 27.9 q.6-.8 1.2 0" stroke="#2E7D4F" stroke-width=".6" fill="none"/>
+      <path d="M15.9 15.4 l.5-3.1 1.6 1.9 2-2.7 2 2.7 1.6-1.9.5 3.1z" fill="#F1BF00" stroke="#8A6D2F" stroke-width=".45"/>
+      <path d="M16.6 14.6 q3.4-2.3 6.8 0 l-.5 1 q-2.9-1.7-5.8 0z" fill="#AA151B"/>
+      <circle cx="20" cy="11" r=".7" fill="#F1BF00" stroke="#8A6D2F" stroke-width=".35"/>
+    </g>`;
   const F = {
-    japan:`<rect width="60" height="40" rx="6" fill="#fff"/><circle cx="30" cy="20" r="11" fill="#D93A2B"/>`,
-    china:`<rect width="60" height="40" rx="6" fill="#D93A2B"/><path d="M14 6 l2.4 5.2 5.7.6-4.2 3.9 1.2 5.6L14 18.4l-5.1 2.9 1.2-5.6-4.2-3.9 5.7-.6z" fill="#F2B705"/><g fill="#F2B705"><path d="M27 5 l1 2.2 2.4.3-1.8 1.6.5 2.4L27 10.3l-2.1 1.2.5-2.4-1.8-1.6 2.4-.3z"/><path d="M31 11 l1 2.2 2.4.3-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.6 2.4-.3z"/><path d="M31 19 l1 2.2 2.4.3-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.6 2.4-.3z"/><path d="M27 25 l1 2.2 2.4.3-1.8 1.6.5 2.4-2.1-1.2-2.1 1.2.5-2.4-1.8-1.6 2.4-.3z"/></g>`,
-    india:`<rect width="60" height="40" rx="6" fill="#fff"/><path d="M0 6 a6 6 0 0 1 6-6 h48 a6 6 0 0 1 6 6 v7.3 H0z" fill="#EE7B21"/><path d="M0 26.7 h60 V34 a6 6 0 0 1-6 6 H6 a6 6 0 0 1-6-6z" fill="#2E7D4F"/><circle cx="30" cy="20" r="6" fill="none" stroke="#0E4D8C" stroke-width="2.4"/><path d="M30 14v12M24 20h12M26 16l8 8M34 16l-8 8" stroke="#0E4D8C" stroke-width="1.6"/>`,
-    turkey:`<rect width="60" height="40" rx="6" fill="#D93A2B"/><circle cx="25" cy="20" r="10.5" fill="#fff"/><circle cx="28.5" cy="20" r="8.6" fill="#D93A2B"/><path d="M43 13.4 l2 4.4 4.8.5-3.6 3.2 1 4.7-4.2-2.4-4.2 2.4 1-4.7-3.6-3.2 4.8-.5z" fill="#fff"/>`,
-    italy:`<rect width="60" height="40" rx="6" fill="#fff"/><path d="M0 6 a6 6 0 0 1 6-6 h14 v40 H6 a6 6 0 0 1-6-6z" fill="#2E7D4F"/><path d="M40 0 h14 a6 6 0 0 1 6 6 v28 a6 6 0 0 1-6 6 H40z" fill="#D93A2B"/>`,
-    france:`<rect width="60" height="40" rx="6" fill="#fff"/><path d="M0 6 a6 6 0 0 1 6-6 h14 v40 H6 a6 6 0 0 1-6-6z" fill="#0E4D8C"/><path d="M40 0 h14 a6 6 0 0 1 6 6 v28 a6 6 0 0 1-6 6 H40z" fill="#D93A2B"/>`,
-    america:`<rect width="60" height="40" rx="6" fill="#fff"/><g fill="#D93A2B"><rect y="0.0" width="60" height="3.08"/><rect y="6.15" width="60" height="3.08"/><rect y="12.31" width="60" height="3.08"/><rect y="18.46" width="60" height="3.08"/><rect y="24.62" width="60" height="3.08"/><rect y="30.77" width="60" height="3.08"/><rect y="36.92" width="60" height="3.08"/></g><path d="M0 6 a6 6 0 0 1 6-6 h19 v21.5 H0z" fill="#0E4D8C"/><g fill="#fff"><circle cx="5" cy="4.5" r="1.7"/><circle cx="11" cy="4.5" r="1.7"/><circle cx="17" cy="4.5" r="1.7"/><circle cx="22" cy="4.5" r="1.7"/><circle cx="5" cy="9.5" r="1.7"/><circle cx="11" cy="9.5" r="1.7"/><circle cx="17" cy="9.5" r="1.7"/><circle cx="22" cy="9.5" r="1.7"/><circle cx="5" cy="14.5" r="1.7"/><circle cx="11" cy="14.5" r="1.7"/><circle cx="17" cy="14.5" r="1.7"/><circle cx="22" cy="14.5" r="1.7"/><circle cx="5" cy="19" r="1.7"/><circle cx="11" cy="19" r="1.7"/><circle cx="17" cy="19" r="1.7"/><circle cx="22" cy="19" r="1.7"/></g>`,
-    thailand:`<rect width="60" height="40" rx="6" fill="#fff"/><path d="M0 6 a6 6 0 0 1 6-6 h48 a6 6 0 0 1 6 6 v.7 H0z" fill="#C1272D"/><rect y="6.7" width="60" height="6.6" fill="#fff"/><rect y="13.3" width="60" height="13.4" fill="#1B2A6B"/><rect y="26.7" width="60" height="6.6" fill="#fff"/><path d="M0 33.3 h60 V34 a6 6 0 0 1-6 6 H6 a6 6 0 0 1-6-6z" fill="#C1272D"/>`,
-    spain:`<rect width="60" height="40" rx="6" fill="#F2B705"/><path d="M0 6 a6 6 0 0 1 6-6 h48 a6 6 0 0 1 6 6 v4 H0z" fill="#C1272D"/><path d="M0 30 h60 v4 a6 6 0 0 1-6 6 H6 a6 6 0 0 1-6-6z" fill="#C1272D"/><rect x="14" y="15" width="9" height="11" rx="2" fill="#C1272D"/><rect x="16.4" y="17.4" width="4.2" height="6.2" fill="#F2B705"/>`
+    japan:`<rect width="60" height="40" fill="#fff"/><circle cx="30" cy="20" r="12" fill="#BC002D"/>`,
+    china:`<rect width="60" height="40" fill="#DE2910"/><path d="${star(10,10,6)}" fill="#FFDE00"/>`+
+      [[20,4],[24,8],[24,14],[20,18]].map(([x,y])=>`<path d="${star(x,y,2,toward(x,y))}" fill="#FFDE00"/>`).join(""),
+    thailand:`<rect width="60" height="40" fill="#fff"/><rect width="60" height="6.67" fill="#A51931"/><rect y="13.33" width="60" height="13.33" fill="#2D2A4A"/><rect y="33.33" width="60" height="6.67" fill="#A51931"/>`,
+    india:`<rect width="60" height="40" fill="#fff"/><rect width="60" height="13.33" fill="#FF9932"/><rect y="26.67" width="60" height="13.33" fill="#138808"/><circle cx="30" cy="20" r="5.7" fill="none" stroke="#000080" stroke-width="1.5"/><g stroke="#000080" stroke-width=".5">${spokes}</g><circle cx="30" cy="20" r="1.25" fill="#000080"/>`,
+    turkey:`<rect width="60" height="40" fill="#E30A17"/><circle cx="21.5" cy="20" r="10" fill="#fff"/><circle cx="24" cy="20" r="8" fill="#E30A17"/><path d="${star(35.5,20,5,180)}" fill="#fff"/>`,
+    italy:`<rect width="60" height="40" fill="#F4F5F0"/><rect width="20" height="40" fill="#008C45"/><rect x="40" width="20" height="40" fill="#CD212A"/>`,
+    france:`<rect width="60" height="40" fill="#fff"/><rect width="20" height="40" fill="#0055A4"/><rect x="40" width="20" height="40" fill="#EF4135"/>`,
+    spain:`<rect width="60" height="40" fill="#F1BF00"/><rect width="60" height="10" fill="#AA151B"/><rect y="30" width="60" height="10" fill="#AA151B"/>${spainCoat}`,
+    america:`<rect width="60" height="40" fill="#fff"/>${usStripes}<rect width="24" height="21.54" fill="#3C3B6E"/>${usStars}`
   };
   return `<span class="flag" aria-hidden="true"><svg viewBox="0 0 60 40">${F[id]||""}<rect width="60" height="40" rx="6" fill="none" stroke="#0F3D4D" stroke-width="2.4"/></svg></span>`;
 }
-
 function countryBadgeHTML(c, cls){
   return `<span class="country-badge ${cls||""}">${flagSVG(c.id)}<span>${c.name}</span>${c.localName[0]===c.name?"":`<small>${c.localName[0]}</small>`}</span>`;
 }
