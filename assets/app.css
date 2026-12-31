@@ -6665,3 +6665,7 @@ html,body,#wrap{background-color:#2FA8B0;
 .result-cats-zone{align-items:center;height:calc(100% + 14.6cqh)}
 .result-cats{padding-bottom:0}
 .result-cats-zone .rays{margin-top:-44cqh}
+
+/* tap the character / speech to hear the whole talk again
+   (2026-12-31): country-clear celebration, king greeting, feast */
+.celebration-actors,.rival-praise,.king-room,.king-speech,.feast-king{cursor:pointer}

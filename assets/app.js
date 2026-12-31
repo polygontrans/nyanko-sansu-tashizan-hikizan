@@ -1765,6 +1765,23 @@ function speakClips(ids, gapMs, onDone, opts){
   playVoiceQueue(token);
 }
 const speakClip = (id, opts) => speakClips([id], null, null, opts);
+/* explicit tap-to-replay on the character / speech itself
+   (2026-12-31, asked screen by screen: the country-clear
+   おめでとう celebration, the king's greeting, the king's
+   feast): the global handler below depends on the remembered
+   narration still matching the screen, so these screens also
+   bind the replay directly to their actors and speech frames.
+   Tapping either restarts the screen's WHOLE talk from the
+   first line, even mid-line, in every country; buttons inside
+   the frame (もういちど きく, つぎへ) keep their own action. */
+function bindTapReplay(selector, clips, gapMs){
+  document.querySelectorAll(selector).forEach(el=>
+    el.addEventListener("click", e=>{
+      if(e.target.closest("button")) return;
+      e.stopPropagation();
+      speakClips(clips, gapMs);
+    }));
+}
 /* every character on every non-game screen (2026-12-31): hero,
    rival, royal (portrait AND the throne-room painting the royal
    sits in), castle king on the route map, stamp actors, result
@@ -4536,8 +4553,12 @@ function renderCelebration(c, bossPerfect, ctx){
     im3.src = curHeroId() === "heroine"
       ? "assets/card-world-milk.webp" : "assets/card-world.webp";
   }
-  speakClips(["country-clear","rival-congrats-"+c.id,"rival-praise-"+c.id,
-              "congrats-explain-"+c.id]);
+  const celebrationClips = ["country-clear","rival-congrats-"+c.id,
+    "rival-praise-"+c.id, "congrats-explain-"+c.id];
+  speakClips(celebrationClips);
+  /* tapping either cat or the rival's speech bubble says the
+     whole thing again from the start, every country */
+  bindTapReplay(".celebration-actors,.rival-praise", celebrationClips);
   bindReplayButtons();
   $("celebrationNext").addEventListener("click", ()=>cardGetCelebration(c, bossPerfect));
 }
@@ -4655,7 +4676,11 @@ function bindReplayButtons(){
    (name + kingwelcome-ja-<id>), then 「きみは世界の食べ歩きを
    しているんだね！我が国の誇るごちそうを、思う存分食べて
    いってくれたまえ。」 (kingintro-b-<id>), then explain-<id>
-   explains the greeting words. Japan skips the foreign-language
+   explains the greeting words -- in the royal's own voice in
+   every country (2026-12-31: it used to switch to the narrator
+   for Italy/France/America; greet-/thanksword-/congrats-<id>
+   on the もういちど きく buttons are the royal's voice too,
+   kana-reading the word). Japan skips the foreign-language
    welcome (Japanese only) and its greeting words are samurai
    words spoken by Nobunyaga himself: こんにちは→ご機嫌いかがで
    ござる, ありがとう→かたじけない, おめでとう→天晴れ
@@ -4709,6 +4734,9 @@ function kingWelcome(c, bossPerfect){
         "localthanks-"+c.id, call.clips,
         "kingwelcome-ja-"+c.id, "kingintro-b-"+c.id, "name-pause", "explain-"+c.id);
   speakClips(clips, call.gap);
+  /* tapping the king (the throne-room painting) or his speech
+     frame replays the whole greeting from the start */
+  bindTapReplay(".king-room,.king-speech", clips, call.gap);
   bindReplayButtons();
   bindPawBack(()=>rivalInvite(c, bossPerfect));
   $("kingNext").addEventListener("click", ()=>feastScreen(c));
@@ -4798,7 +4826,12 @@ function feastScreen(c){
   </div>`;
   const call = kingNameCall(c);
   preloadVoice(call.clips.concat("feast-call-"+c.id, "feast-explain-"+c.id, replayClip));
-  speakClips(call.clips.concat("feast-call-"+c.id, "feast-explain-"+c.id), call.gap);
+  const feastClips = call.clips.concat("feast-call-"+c.id, "feast-explain-"+c.id);
+  speakClips(feastClips, call.gap);
+  /* tapping the king or his speech replays the same talk again
+     from the start, every country (the dishes keep their own
+     tap-to-hear, the もういちど きく button its single word) */
+  bindTapReplay(".feast-king", feastClips, call.gap);
   bindReplayButtons();
   document.querySelectorAll(".feast-dish").forEach(el=>
     el.addEventListener("click", ()=>
