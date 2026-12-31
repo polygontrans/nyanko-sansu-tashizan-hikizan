@@ -1642,7 +1642,18 @@ let voicePreloadActive = 0;
    しんめ, えんぎもの, にっぽん). Each new take was transcribed
    back and only takes heard correctly were kept.
    The query strings stop phones that cached the old clips
-   from replaying them. */
+   from replaying them. Later that evening the user flagged
+   おみやげ in gift-japan: the slow kana take peaked hard on
+   や and fell away, so the line was re-recorded from kanji
+   「最後に、お土産があるんだ。開けてみてごらん！」 at normal
+   speed in the same Nobunyaga voice (gentle rise, no sharp
+   fall after や; checked by pitch track + transcription).
+   say-omiyage (narrator) already had the flat, natural accent
+   and was left as is. The user then flagged 会いたいって in
+   rival-invite-japan the same way, so that line was likewise
+   re-recorded from kanji at normal speed in Mugi's voice
+   (「ノブニャガ王が会いたいって！お城に案内するね！」,
+   transcription-checked). */
 const VOICE_RERECORDED_JAPAN = new Set([
   "congrats-explain-japan","congrats-japan","delicious-japan",
   "explain-japan","farewell-japan","feast-call-japan",
@@ -1658,7 +1669,9 @@ const VOICE_RERECORDED_JAPAN = new Set([
   "umai-japan","welcome-japan"]);
 function voiceSrc(id){
   return "assets/voice/" + id + ".mp3" +
-    ((id === "food-china-6" || id === "foodget-china-6") ? "?v=geppei"
+    (id === "gift-japan" ? "?v=omiyage"
+     : id === "rival-invite-japan" ? "?v=aitai"
+     : (id === "food-china-6" || id === "foodget-china-6") ? "?v=geppei"
      : (id === "tour-india-3" || id === "tour-thailand-2") ? "?v=zou"
      : VOICE_RERECORDED_JAPAN.has(id) ? "?v=japan2" : "");
 }
@@ -1722,7 +1735,8 @@ function preloadCountryVoice(c){
      9 countries' backgrounds at startup stalled/crashed phones) */
   const bgNames = c.id==="america" ? ["bg-america","bg-america-2","bg-america-3"]
     : ["bg-"+c.id];
-  bgNames.forEach(n=>{ const i = new Image(); i.src = `assets/${n}.webp`;
+  bgNames.forEach(n=>{ const i = new Image();
+    i.src = `assets/${n}.webp${n==="bg-japan"?"?v=noroof":""}`;
     if(i.decode) i.decode().catch(()=>{}); });
 }
 let voiceWatchdog = null;
@@ -4033,7 +4047,13 @@ function stageHTML(){
      single Fuji + torii painting like the other countries.
      America alone keeps the 3-panel layout because its Statue
      of Liberty sits at the painting's left edge and a mirror
-     pair showed two statues side by side. */
+     pair showed two statues side by side.
+     2026-12-31: the user spotted a roof fragment floating in
+     the sky at bg-japan's top-right edge; it was painted out
+     with cloned sky/cloud, and a stray bamboo/sky strip along
+     the painting's bottom edge was replaced by mirrored stone
+     pavement. Cache-busted as ?v=noroof wherever bg-japan is
+     loaded (preload, race track, tour fallback). */
   const long3Panels = {
     america: ["bg-america-3","bg-america","bg-america-2"]
   }[c.id];
@@ -4046,7 +4066,8 @@ function stageHTML(){
   const bgImgs = long3
     ? [[0,false],[1,true],[2,false],[0,true],[1,false],[2,true],[0,false]]
         .map(([i,m])=>({src:`assets/${long3Panels[i]}.webp`, mirror:m}))
-    : [0,1,0,1].map(m=>({src:`assets/bg-${c.id}.webp`, mirror:!!m}));
+    : [0,1,0,1].map(m=>({src:`assets/bg-${c.id}.webp${c.id==="japan"?"?v=noroof":""}`,
+        mirror:!!m}));
   const petals = PETALS[c.id];
   return `
   <div class="scene">
@@ -4670,7 +4691,8 @@ function tourBgHTML(c, step){
     const sc = .7 + (i%4)*.28;
     parts += `<i class="fx-${fx}" style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;transform:scale(${sc})"></i>`;
   }
-  const src = step>=1 && step<=3 ? `assets/tour-${c.id}-${step}.webp` : `assets/bg-${c.id}.webp`;
+  const src = step>=1 && step<=3 ? `assets/tour-${c.id}-${step}.webp`
+    : `assets/bg-${c.id}.webp${c.id==="japan"?"?v=noroof":""}`;
   return `<div class="tour-bg spot-${step||0}" aria-hidden="true"><img src="${src}" alt="" draggable="false"></div><div class="tour-fx" aria-hidden="true">${parts}</div>`;
 }
 const rivalRunCat = c => charImg(c.id, false, false, true);
@@ -5257,7 +5279,7 @@ function fullScreen(c){
   preloadVoice(call.clips.concat("fullask-"+c.id, "full-"+c.id,
     "fullexplain-"+c.id, "gift-"+c.id, "souvenirget-"+c.id));
   const im = new Image(); im.src = "assets/gift-box-cut.webp";
-  const im2 = new Image(); im2.src = `assets/souvenir-${c.id}-cut.webp${c.id==="india"?"?v=clean":""}`;
+  const im2 = new Image(); im2.src = `assets/souvenir-${c.id}-cut.webp${c.id==="india"||c.id==="japan"?"?v=clean":""}`;
   const fullClips = call.clips.concat("fullask-"+c.id, "full-"+c.id,
     "fullexplain-"+c.id);
   speakClips(fullClips, call.gap);
@@ -5317,9 +5339,9 @@ function giftClimaxHTML(c, settled){
       <h2>おみやげと ロイヤルカード ゲット！</h2>
       <p>「${rival}が かんこう あんないするから 行ってらっしゃい！」</p>
     </div>
-    <div class="climax-gift souvenir-gift" id="souvenirGift">
+    <div class="climax-gift souvenir-gift souvenir-${c.id}" id="souvenirGift">
       <span class="gift-glow" aria-hidden="true"></span>
-      <img src="assets/souvenir-${c.id}-cut.webp${c.id==="india"?"?v=clean":""}"
+      <img src="assets/souvenir-${c.id}-cut.webp${c.id==="india"||c.id==="japan"?"?v=clean":""}"
         alt="${c.name}の おみやげ ${c.souvenir.name}" draggable="false">
       <span class="gift-shadow" aria-hidden="true"></span>
       <div class="souvenir-caption">

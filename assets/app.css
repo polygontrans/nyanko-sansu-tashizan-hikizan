@@ -6917,3 +6917,20 @@ html,body,#wrap{background-color:#2FA8B0;
 #wordsScreen .paw-back{left:3cqw;width:15.5cqw;justify-content:center;
   padding-left:0;padding-right:0}
 .words-countries{padding-bottom:10.8cqh}
+
+/* ================================================================
+   MANEKI-NEKO CUT-OUT + POSITION (2026-12-31)
+   User report (Japan gift climax): the maneki-neko souvenir had
+   a dirty leftover background around it (white halo, stray
+   sparkles, pale floor shadow) and sat a little too high,
+   overlapping the speech pill under the title. The cut-out was
+   re-matted from souvenir-japan.webp (border flood-fill,
+   largest component only, shadow trimmed under the cushion,
+   white fringe decontaminated; cache-busted as ?v=clean in JS,
+   same as India). Japan's souvenir picture also drops 3.2cqh
+   so its ears clear the pill even at the top of the float
+   animation; the caption moves with it and stays well above
+   the もどる button. Other countries are unchanged.
+   ================================================================ */
+.souvenir-gift.souvenir-japan img{margin-top:3.2cqh}
+.souvenir-gift.souvenir-japan .gift-shadow{top:43.8cqh}
