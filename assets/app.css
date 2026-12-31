@@ -849,7 +849,7 @@ body{color:var(--ink)}
 .pin.sel{transform:translate(-50%,-50%);z-index:8}
 .pin-leader{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .pin-leader line{stroke:#FFF9EE;stroke-width:3.6;stroke-linecap:round;filter:drop-shadow(0 .35cqh .3cqh rgba(15,61,77,.45))}
-.pin-dot{position:absolute;left:50%;top:50%;width:1.8cqh;height:1.8cqh;transform:translate(-50%,-50%);
+.pin-dot{position:absolute;left:calc(50% + var(--dx,0cqh));top:calc(50% + var(--dy,0cqh));width:1.8cqh;height:1.8cqh;transform:translate(-50%,-50%);
   background:var(--red);border:.45cqh solid #FFF9EE;border-radius:50%;
   box-shadow:0 0 0 .38cqh var(--ink),0 .6cqh .8cqh rgba(15,61,77,.35);z-index:3}
 .pin.sel .pin-dot{width:2.3cqh;height:2.3cqh;background:var(--mustard)}

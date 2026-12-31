@@ -1132,7 +1132,7 @@ const COUNTRIES = [
   {id:"japan", name:"日本", place:"ふじさん", food:"sushi", foodName:"おすし",
    royal:"王様", royalName:"ノブニャガ王", boss:"ノブニャガ王", bossBody:"#FFF7E0", bossStripe:"#C1272D", acc:"headband",
    bossOpts:{boss:true,shortTail:true,patch:"#EE7B21",patch2:"#1c1c28",eye:"#2E7D4F",costume:"kimono2"},
-   color:"#D93A2B", bg:"#ffcf00", x:50, y:31.2, fx:13, fy:-8, greet:"いらっしゃい！"},
+   color:"#D93A2B", bg:"#ffcf00", x:50, y:31.2, fx:13, fy:-8, dx:1.6, dy:-2.7, greet:"いらっしゃい！"}, /* dx/dy: dot shifted NE to northern Honshu so it no longer covers Mt Fuji (2026-12-31) */
   {id:"china", name:"中国", place:"ばんりの ちょうじょう", food:"gyoza", foodName:"ぎょうざ",
    royal:"王様", royalName:"シコウテイ王", boss:"シコウテイ王", bossBody:"#F0B27A", bossStripe:"#B85C1E", acc:"lantern",
    bossOpts:{boss:true,eye:"#2E7D4F",costume:"china"},
@@ -1176,6 +1176,9 @@ const EXTRA = {
   tour:[["ふじさん","にっぽんで いちばん たかい やまだよ。あたまに ゆきの ぼうし！"],
         ["さくらの まち","はるに なると ピンクの はなが いっぱい さくよ。"],
         ["おまつり","たいこの おとと やたいの いい におい！"]],
+  /* voice note (2026-12-31): すし clips (food/foodget/result-japan)
+     are recorded from kana 「すしの舟盛り」 -- from kanji 寿司 the
+     narrator starts す high (wrong accent); kana gives す low -> し high */
   foods:[["寿司の舟盛り","寿司の舟盛り","すしのふなもり","sushiboat","#C1272D","#F2B705"],
          ["ラーメン","ラーメン","らーめん","ramen","#D93A2B","#F2B705"],
          ["天ぷら","てんぷら","てんぷら","tempura","#F2B705","#EE7B21"],
@@ -2160,7 +2163,9 @@ const PLANE_OFF = {japan:[7,2], china:[5,-5], thailand:[5,2], india:[5,2],
 function homeTop(y){ return ((y*8.21-25)/670*100).toFixed(2); }
 function planeStyle(c){
   const o = PLANE_OFF[c.id] || [3.5,-1.5];
-  return `left:calc(${c.x}% + ${o[0]}cqh);top:calc(${homeTop(c.y)}% + ${o[1]}cqh)`;
+  /* PLANE_OFF is measured from the dot, so a shifted dot
+     (Japan's, off Mt Fuji) carries the parking spot with it */
+  return `left:calc(${c.x}% + ${o[0]+(c.dx||0)}cqh);top:calc(${homeTop(c.y)}% + ${o[1]+(c.dy||0)}cqh)`;
 }
 function renderMap(){
   const area = $("mapArea");
@@ -2173,12 +2178,15 @@ function renderMap(){
      しゅっぱつ！ button every time) */
   $("mapPins").innerHTML = COUNTRIES.map(c=>{
     const leaderX=50+c.fx/15*100, leaderY=50+c.fy/15*100;
+    /* optional dx/dy shifts only the dot (Japan: off Mt Fuji);
+       the flag unit and leader target stay where they were */
+    const dotX=50+(c.dx||0)/15*100, dotY=50+(c.dy||0)/15*100;
     return `
     <button class="pin ${c.id===selected.id?"sel":""}${cleared[c.id]?" cleared":""}" data-id="${c.id}"
-      style="left:${c.x}%;top:${homeTop(c.y)}%;--fx:${c.fx}cqh;--fy:${c.fy}cqh"
+      style="left:${c.x}%;top:${homeTop(c.y)}%;--fx:${c.fx}cqh;--fy:${c.fy}cqh;--dx:${c.dx||0}cqh;--dy:${c.dy||0}cqh"
       aria-label="${c.name}${cleared[c.id]?" クリアずみ":""}の 国旗を えらぶ">
       <svg class="pin-leader" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <line x1="50" y1="50" x2="${leaderX.toFixed(1)}" y2="${leaderY.toFixed(1)}"/></svg>
+        <line x1="${dotX.toFixed(1)}" y1="${dotY.toFixed(1)}" x2="${leaderX.toFixed(1)}" y2="${leaderY.toFixed(1)}"/></svg>
       <span class="pin-unit">
         <span class="pin-flag ${c.fx<0?"pole-r":""}">${flagSVG(c.id)}</span>
         <span class="pin-label" data-say="country-${c.id} localname-${c.id}">${c.name}</span>
