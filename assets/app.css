@@ -6976,3 +6976,31 @@ html,body,#wrap{background-color:#2FA8B0;
    ================================================================ */
 .u-icon,.reg-icon,.icon-pick{border-radius:50%;overflow:hidden;aspect-ratio:1}
 .u-icon img,.reg-icon img,.icon-pick img{object-fit:cover}
+
+/* ================================================================
+   SMALLER もどる + FOOD CARDS NOT CLIPPED (2026-12-31)
+   User report (card collection, tablet): the もどる button was
+   big, overlapping and tight against the cards, and on the
+   ごはんカード tab the bottom of the second row of cards was
+   cut off. The button shrinks everywhere (font 4.1 -> 3.2cqh,
+   paw 4.7 -> 3.6cqh, tighter padding, tucked closer to the
+   corner), so the collection screens need a much shorter lane
+   under the grid (13.6 -> 9.8cqh). The food grid's rows also
+   drop 37 -> 34cqh with a 1.8cqh gap: two full rows plus their
+   shadows now fit above the fold with room to spare, and the
+   third row peeks in to show the grid scrolls. The words
+   screen keeps its column width/alignment, only shorter.
+   ================================================================ */
+.paw-back{left:1.9cqw;bottom:2.4cqh;gap:.6cqw;
+  padding:1cqh 1.9cqw;font-size:3.2cqh;border-width:.5cqh;
+  box-shadow:0 .65cqh 0 #0F3D4D,0 1.1cqh 2cqh rgba(9,46,58,.32)}
+.paw-back .btn-paw{width:3.6cqh;height:3.6cqh}
+.paw-back.inline{padding:.9cqh 1.7cqw;font-size:3cqh}
+.paw-back.inline .btn-paw{width:3.3cqh;height:3.3cqh}
+#passportScreen .paw-back{left:1.6cqw;bottom:1.6cqh;
+  padding:.9cqh 1.7cqw;font-size:3cqh}
+#passportScreen .paw-back .btn-paw{width:3.3cqh;height:3.3cqh}
+#cardsScreen,#souvenirScreen{padding-bottom:9.8cqh}
+.cardgrid.food-grid{grid-auto-rows:34cqh;row-gap:1.8cqh;
+  padding:.6cqh 1.2cqw 3cqh .2cqw}
+.words-countries{padding-bottom:8.6cqh}

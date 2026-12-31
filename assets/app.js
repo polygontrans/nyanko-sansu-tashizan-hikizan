@@ -1655,7 +1655,19 @@ let voicePreloadActive = 0;
    rival-invite-japan the same way, so that line was likewise
    re-recorded from kanji at normal speed in Mugi's voice
    (「ノブニャガ王が会いたいって！お城に案内するね！」,
-   transcription-checked). */
+   transcription-checked). Later that night 会いたい still
+   sounded wrong to the user, so it was re-recorded again in
+   Mugi's voice from kana with a pause and slightly slower
+   (「ノブニャガ王が、あいたいって！お城に案内するね！」).
+   The same night ピサの斜塔 (ぴさのしゃとう -- Pisa the place,
+   not ピザ the food) sounded wrong in every clip that says it:
+   souvenirget-italy, souvenirtalk-italy and tour-italy-2 were
+   all re-recorded in the narrator's voice from
+   「ぴさのシャトウ」 (katakana シャトウ keeps the しゃ clear;
+   plain kana/kanji takes slurred toward さとう/なとう in
+   transcription), slower, and only takes transcribed back as
+   ピサのシャトウ were kept. All other Italy clips were
+   transcribed and none of them says ピサの斜塔. */
 const VOICE_RERECORDED_JAPAN = new Set([
   "congrats-explain-japan","congrats-japan","delicious-japan",
   "explain-japan","farewell-japan","feast-call-japan",
@@ -1672,7 +1684,9 @@ const VOICE_RERECORDED_JAPAN = new Set([
 function voiceSrc(id){
   return "assets/voice/" + id + ".mp3" +
     (id === "gift-japan" ? "?v=omiyage"
-     : id === "rival-invite-japan" ? "?v=aitai"
+     : id === "rival-invite-japan" ? "?v=aitai2"
+     : (id === "souvenirget-italy" || id === "souvenirtalk-italy" ||
+        id === "tour-italy-2") ? "?v=pisa"
      : (id === "food-china-6" || id === "foodget-china-6") ? "?v=geppei"
      : (id === "tour-india-3" || id === "tour-thailand-2") ? "?v=zou"
      : VOICE_RERECORDED_JAPAN.has(id) ? "?v=japan2" : "");
