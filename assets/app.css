@@ -6898,3 +6898,22 @@ html,body,#wrap{background-color:#2FA8B0;
    ================================================================ */
 .result-cats-zone{transform:translateY(10cqh)}
 .feast-badge{bottom:auto}
+
+/* ================================================================
+   WORDS SCREEN: もどる IN LINE WITH THE COUNTRY BUTTONS
+   (2026-12-31)
+   User report (せかいのことば): the もどる button sat a little
+   in from the left and narrower than the country buttons above
+   it, with a much bigger gap under アメリカ than between the
+   country buttons. It now shares the column exactly -- same
+   left edge (the sub-screen 3cqw padding), same 15.5cqw width,
+   paw + label centred (中揃え) -- and the column's bottom lane
+   shrinks so the gap above もどる matches the .9cqh gap between
+   country buttons (もどる is 9cqh tall, its top 12.9cqh from the
+   bottom; the last country button now ends 13.8cqh from the
+   bottom). The nine country buttons grow a touch taller to
+   fill the lane that was empty.
+   ================================================================ */
+#wordsScreen .paw-back{left:3cqw;width:15.5cqw;justify-content:center;
+  padding-left:0;padding-right:0}
+.words-countries{padding-bottom:10.8cqh}
