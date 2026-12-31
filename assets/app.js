@@ -4639,9 +4639,19 @@ const rivalRunCat = c => charImg(c.id, false, false, true);
 /* rivals painted facing/moving left (tail trailing right) are mirrored
    on the clear/invite/result screens so every rival faces right,
    the same way as the hero: thailand, india, france, spain, america.
-   japan, china, italy and turkey already face right. */
+   japan, italy and turkey already face right. china faces left too
+   (user spotted it on the clear screen, 2026-12-31), but a CSS mirror
+   would reverse the 福 on its lantern, so china uses a pre-flipped
+   cutout with the lantern pasted back unmirrored
+   (assets/char-china-right.webp); its eye geometry below is the
+   mirror of CHAR_FACE.china so the blinking lids still land right. */
 const rivalFaceRight = c =>
   ["thailand","india","france","spain","america"].includes(c.id) ? " face-right" : "";
+const rivalCelebrateCat = c => c.id === "china"
+  ? `<span class="char-wrap" style="${faceVars({...CHAR_FACE.china,
+      eyes:[[.534,.188],[.692,.193]]}, false)}"><img class="char-img" src="assets/char-china-right.webp" alt="${CHAR_ART.china[1]}" draggable="false">${lidsHTML}</span>`
+  : charImg(c.id,false,false);
+(new Image()).src = "assets/char-china-right.webp";
 /* the royal welcome, spoken first in the country's own language:
    "こんにちは、（名前）！○○の国に来てくれてありがとう" as
    localhello-<id> + name clips + localthanks-<id>, then explain-<id>
@@ -4709,7 +4719,7 @@ function renderCelebration(c, bossPerfect, ctx){
       <button type="button" class="replay-btn replay-congrats praise-replay" data-replay="rival-congrats-${c.id}"
         aria-label="${c.congrats[0]} もういちど きく"><span class="replay-again">${SPEAKER_SVG}もういちど きく</span></button></div>
     <div class="celebration-actors">
-      <div class="cat rival-cat celebrate${rivalFaceRight(c)}">${charImg(c.id,false,false)}</div>
+      <div class="cat rival-cat celebrate${rivalFaceRight(c)}">${rivalCelebrateCat(c)}</div>
       <div class="cat celebrate">${HERO()}</div>
     </div>
     <!-- no もどる on this screen (2026-12-31): it used to jump
@@ -4813,7 +4823,7 @@ function rivalInvite(c, bossPerfect){
     <div class="celebration-rays" aria-hidden="true"></div>
     <p class="invite-bubble"><b>${kingName(c)}</b>が<br>会いたいって！<br><span class="invite-place">${invitePlace(c)}</span>に 案内するね！</p>
     <div class="invite-actors">
-      <div class="cat rival-cat celebrate${rivalFaceRight(c)}">${charImg(c.id,false,false)}</div>
+      <div class="cat rival-cat celebrate${rivalFaceRight(c)}">${rivalCelebrateCat(c)}</div>
       <div class="cat celebrate">${HERO()}</div>
     </div>
     ${pawBackHTML()}
@@ -5443,7 +5453,7 @@ function finishCountry(c, ctx){
     </div>` : `<div class="result-cats-zone">
       <div class="rays"></div>
       <div class="result-cats">
-        <div class="cat rival-result celebrate${rivalFaceRight(c)}">${charImg(c.id,false,false)}</div>
+        <div class="cat rival-result celebrate${rivalFaceRight(c)}">${rivalCelebrateCat(c)}</div>
         <div class="cat hero-result celebrate">${HERO()}</div>
       </div>
     </div>`}
