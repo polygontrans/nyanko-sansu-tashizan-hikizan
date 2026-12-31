@@ -6669,3 +6669,20 @@ html,body,#wrap{background-color:#2FA8B0;
 /* tap the character / speech to hear the whole talk again
    (2026-12-31): country-clear celebration, king greeting, feast */
 .celebration-actors,.rival-praise,.king-room,.king-speech,.feast-king{cursor:pointer}
+
+/* ================================================================
+   PLANE PARKS AT THE TAPPED COUNTRY (2026-12-31, user request):
+   the plane used to fly to the tapped country and immediately
+   return to the しゅっぱつ！ button. Now it stays parked beside
+   that country, and the next flight departs from there. The
+   guide plane beside the button is hidden (layout kept) so
+   there is only ever one plane on the map. Double-tapping a
+   country departs straight away.
+   ================================================================ */
+.cc-plane-guide{display:none}
+.map-plane.parked{display:block!important;width:13.5cqh;height:12.7cqh;z-index:7;
+  pointer-events:none;transform:translate(-50%,-58%);
+  transition:none;animation:planebob 1.6s ease-in-out infinite}
+.map-plane.parked.hop{animation:planehop .55s ease-out,planebob 1.6s ease-in-out .55s infinite}
+@keyframes planehop{0%{margin-top:0}40%{margin-top:-3.2cqh}100%{margin-top:0}}
+@media (prefers-reduced-motion:reduce){.map-plane.parked{animation:none}}

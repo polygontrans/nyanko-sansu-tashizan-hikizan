@@ -969,8 +969,10 @@ function worldMapSVG(home){
   const plate=(x,y,src)=>`<g><ellipse cx="${x}" cy="${y+16}" rx="50" ry="30" fill="#FFF9EE" stroke="#0F3D4D" stroke-width="2.6"/>
     <ellipse cx="${x}" cy="${y+15}" rx="40" ry="22" fill="none" stroke="#D9A441" stroke-width="2.4" stroke-dasharray="5 5"/>
     <image href="${src}" x="${x-39}" y="${y-54}" width="78" height="78" preserveAspectRatio="xMidYMid meet"/></g>`;
-  const trees=[[720,215],[790,200],[850,225],[705,300],[770,315],[925,455],[945,535],
-    [125,405],[175,475],[145,545],[165,225],[235,220],[320,175],[455,185],[575,205],
+  /* trees only on land -- none standing in the sea
+     (2026-12-31: Pacific / Gulf of Guinea / Okhotsk ones removed) */
+  const trees=[[790,200],[850,225],[925,455],[945,535],
+    [175,475],[145,545],[165,225],[235,220],[320,175],[455,185],
     [325,365],[400,405],[455,520],[510,545]].map((t,i)=>
     i%3===1 ? roundTree(t[0],t[1],.95) : pine(t[0],t[1],.95)).join("");
   /* Mt Fuji on Honshu + sakura dots in the sea around Japan */
@@ -1395,6 +1397,7 @@ let soundOn = true;
 let demoMode = false;   /* demo: 1 correct answer clears any stage */
 let cleared = {};          // id -> best stars (session only)
 let planeAt = {x:50, y:31.2};
+let planeCountry = COUNTRIES[0]; /* where the plane is parked: stays at the last tapped country */
 let travelFrom = COUNTRIES[0]; /* flight departure: starts at Japan */
 let game = null;           // active run state
 let timerId = null;
@@ -2165,8 +2168,9 @@ function renderMap(){
   const holder = document.createElement("div");
   holder.innerHTML = worldMapSVG(true).replace("<svg",'<svg class="world"');
   $("mapStage").insertBefore(holder.firstChild, $("mapPins"));
-  /* no plane parked on the map: the only plane sits beside
-     しゅっぱつ！ and flies to the chosen country (flyPlaneTo) */
+  /* the plane parks at the last tapped country and stays there
+     (2026-12-31 user request: it used to fly straight back to the
+     しゅっぱつ！ button every time) */
   $("mapPins").innerHTML = COUNTRIES.map(c=>{
     const leaderX=50+c.fx/15*100, leaderY=50+c.fy/15*100;
     return `
@@ -2182,11 +2186,20 @@ function renderMap(){
       </span>
       <span class="pin-dot"></span>
     </button>`;
-  }).join("");
+  }).join("") +
+    `<div class="map-plane parked" id="parkedPlane" style="${planeStyle(planeCountry)}" aria-hidden="true">${catPlaneHTML()}</div>`;
   document.querySelectorAll(".pin").forEach(p=>
     p.addEventListener("click", ()=>{
       const c = countryById(p.dataset.id);
-      if(c.id === selected.id){ travelTo(c); return; }
+      const now = performance.now();
+      /* double-tap a country to depart straight away
+         (2026-12-31 user request); a single tap only selects
+         it and flies the plane there to park */
+      if(lastPinTap.id === c.id && now - lastPinTap.at < 1500){
+        lastPinTap = {id:null, at:0};
+        travelTo(c); return;
+      }
+      lastPinTap = {id:c.id, at:now};
       selectCountry(c);
     }));
   renderChip();
@@ -2209,6 +2222,7 @@ function renderChip(){
    90deg on portrait phones, so screen rects are converted back
    into map-local pixels). */
 let planeFlightCancel = null;
+let lastPinTap = {id:null, at:0};
 function centerInMap(el, root){
   const r = el.getBoundingClientRect(), rr = root.getBoundingClientRect();
   const cx = r.left + r.width/2, cy = r.top + r.height/2;
@@ -2221,10 +2235,10 @@ function centerInMap(el, root){
   const s = rr.width / root.offsetWidth;
   return {x: (cx-rr.left)/s, y: (cy-rr.top)/s};
 }
-/* Fly the plane beside しゅっぱつ！ to country c's dot on this map.
-   roundTrip: land briefly, then fly back to the button (country
-   tap). One-way: stay at the country, bobbing, until onDone
-   (しゅっぱつ！). Returns false when the map is not on screen. */
+/* Fly the plane from where it is parked (the last tapped country)
+   to country c's dot on this map, then park there and stay --
+   it no longer returns to the しゅっぱつ！ button (2026-12-31).
+   Returns false when the map is not on screen. */
 function flyPlaneTo(c, opts){
   const o = opts || {};
   const root = $("mapArea"), guide = $("planeGuideBtn");
@@ -2232,7 +2246,8 @@ function flyPlaneTo(c, opts){
   if(!root || !guide || !pin || !root.offsetWidth || $("home").classList.contains("hidden"))
     return false;
   if(planeFlightCancel) planeFlightCancel();
-  const start = centerInMap(guide, root), dest = centerInMap(pin, root);
+  const parked = $("parkedPlane");
+  const start = centerInMap(parked || guide, root), dest = centerInMap(pin, root);
   const W = root.offsetWidth, H = root.offsetHeight;
   const dist = Math.hypot(dest.x-start.x, dest.y-start.y);
   const ctrl = {x:(start.x+dest.x)/2,
@@ -2254,9 +2269,11 @@ function flyPlaneTo(c, opts){
     '<div class="depart-plane" id="departPlane">'+catPlaneHTML()+"</div>";
   root.appendChild(layer);
   const plane = layer.querySelector(".depart-plane");
-  const pw = guide.offsetWidth, ph = guide.offsetHeight;
+  const pw = (parked && parked.offsetWidth) || guide.offsetWidth || 90,
+        ph = (parked && parked.offsetHeight) || guide.offsetHeight || 85;
   plane.style.width = pw+"px"; plane.style.height = ph+"px";
   guide.style.visibility = "hidden";
+  if(parked) parked.style.visibility = "hidden";
   if(o.departing) $("home").classList.add("plane-departing");
   let raf = 0, done = false, rang = false;
   const t0 = performance.now();
@@ -2281,11 +2298,16 @@ function flyPlaneTo(c, opts){
     layer.appendChild(r);
     [880,1175].forEach((f,i)=>tone(f,i*0.09,0.22,"triangle",0.10));
   };
+  const park = ()=>{
+    planeCountry = c; planeAt = {x:c.x, y:c.y};
+    const pp = $("parkedPlane");
+    if(pp){ pp.setAttribute("style", planeStyle(c)); pp.style.visibility = ""; }
+  };
   const finish = ()=>{
     if(done) return; done = true;
     cancelAnimationFrame(raf);
     layer.remove();
-    guide.style.visibility = "";
+    park();
     $("home").classList.remove("plane-departing");
     if(planeFlightCancel === cancel) planeFlightCancel = null;
     if(o.onDone) o.onDone();
@@ -2294,7 +2316,8 @@ function flyPlaneTo(c, opts){
     if(done) return; done = true;
     cancelAnimationFrame(raf);
     layer.remove();
-    guide.style.visibility = "";
+    const pp = $("parkedPlane");
+    if(pp) pp.style.visibility = "";
     $("home").classList.remove("plane-departing");
     if(planeFlightCancel === cancel) planeFlightCancel = null;
   };
@@ -2347,9 +2370,18 @@ function selectCountry(c, extraClips, opts){
   planeAt = {x:c.x, y:c.y};
   document.querySelectorAll(".pin").forEach(p=>p.classList.toggle("sel", p.dataset.id===c.id));
   renderChip();
-  /* the plane beside しゅっぱつ！ flies to the tapped country
-     and back, so its place on the map is easy to remember */
-  if(!silent) flyPlaneTo(c, {roundTrip:true, duration:2100});
+  /* the plane flies from the country it was parked at to the
+     tapped country and stays there (2026-12-31) */
+  if(silent){
+    planeCountry = c;
+    const pp = $("parkedPlane");
+    if(pp) pp.setAttribute("style", planeStyle(c));
+  } else if(c.id !== planeCountry.id){
+    flyPlaneTo(c, {duration:1500});
+  } else {
+    const pp = $("parkedPlane");
+    if(pp){ pp.classList.remove("hop"); void pp.offsetWidth; pp.classList.add("hop"); }
+  }
   /* Japanese country name, then the name in its own language */
   if(!silent) speakClips(["country-"+c.id, "localname-"+c.id].concat(extraClips||[]));
   preloadCountryVoice(c);
@@ -3195,7 +3227,7 @@ function travelTo(c){
       "</div>",
     onDone:()=>{ flightDone = true; maybeStartDepart(); }});
   if(flew){
-    travelFrom = c;
+    travelFrom = c; planeCountry = c;
     planeAt = {x:c.x, y:c.y};
     /* 「さあ、出発！よい旅を！」 in Japanese, then the same line in
        the destination's own language (Japan: Japanese only, once).
@@ -3213,7 +3245,7 @@ function travelTo(c){
     return;
   }
   const from = travelFrom || COUNTRIES[0];
-  travelFrom = c;
+  travelFrom = c; planeCountry = c;
   planeAt = {x:c.x, y:c.y};
   const same = from.id === c.id;
   const route = same
