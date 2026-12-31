@@ -16,12 +16,12 @@ jobs:
           set -eux
           ls -l part-aa part-ab
           cat part-aa part-ab > index.html.new
-          test "$(wc -c < index.html.new)" = "28037937"
+          test "$(wc -c < index.html.new)" = "28805145"
           mv index.html.new index.html
           wc -c index.html
           rm part-aa part-ab
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html part-aa part-ab
-          git commit -m "Update index.html (28037937 bytes)"
+          git commit -m "Update index.html (28805145 bytes)"
           git push
