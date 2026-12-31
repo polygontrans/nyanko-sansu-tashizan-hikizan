@@ -5384,6 +5384,17 @@ img.food-img{display:block;width:100%;height:100%;object-fit:contain;
 .gcard.king-card .king-flag{top:4.8%;right:5.8%}
 .gcard.king-card .royal-title{bottom:15.6%}
 .gcard.king-card .royal-plate{left:9%;right:9%;bottom:3.4%}
+/* ROYAL CARD TEXT BALANCE (2026-12-31, user request): on every
+   royal card the 「○○の王様」 title sat too low — a wide empty
+   band under the arched painting, then title and name plate
+   crowded into the bottom edge (the plate even overlapped the
+   title's line box). Anchor both by their TOP instead of the
+   bottom, so all nine cards share the same rhythm regardless of
+   title/name length (longer names use smaller type): painting
+   ends at 65.4%, title starts at 69%, plate starts at 81.2%,
+   leaving a like-sized margin under the plate above the paws. */
+.gcard.king-card .royal-title{top:69%;bottom:auto}
+.gcard.king-card .royal-plate{top:81.2%;bottom:auto}
 .cc-plane-guide{width:16.5cqh;height:15.5cqh;margin:-3.9cqh -.1cqw -3.9cqh 0}
 .cc-plane-guide img.plane-icon{position:relative;z-index:1;width:100%;height:100%;
   display:block;object-fit:contain;pointer-events:none;
@@ -6477,6 +6488,23 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* speech bubbles are tappable: tap the words to hear the line again */
 .king-praise,.invite-bubble,.speech,.tour-caption,.depart-bubble,
 .full-panel,.souvenir-reward-panel,.kingcard-farewell{cursor:pointer}
+/* opening margins (2026-12-31): the plain light-blue gradient around
+   the 16:9 opening artwork becomes the map's Nordic sea — turquoise
+   with the white diamond lattice, same recipe as .map-area — so the
+   letterbox bars read as part of the picture's world. The outer
+   page background matches, in case any margin shows beyond #app. */
+#opening{background-color:#2FA8B0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 7 L57 32 L32 57 L7 32 Z' fill='rgba(255,249,238,0.07)' stroke='rgba(255,249,238,0.52)' stroke-width='2.6' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='2.6' fill='rgba(255,249,238,0.6)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 40cqh 15cqh at 10% 4%,rgba(255,255,255,.32),transparent 70%),
+    radial-gradient(ellipse 42cqh 16cqh at 94% 6%,rgba(255,255,255,.28),transparent 70%),
+    linear-gradient(180deg,#35B5C0 0%,#2FA8B0 52%,#279FB2 100%);
+  background-size:6.4cqh 6.4cqh,100% 100%,100% 100%,100% 100%}
+html,body,#wrap{background-color:#2FA8B0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 7 L57 32 L32 57 L7 32 Z' fill='rgba(255,249,238,0.07)' stroke='rgba(255,249,238,0.52)' stroke-width='2.6' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='2.6' fill='rgba(255,249,238,0.6)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg,#35B5C0 0%,#2FA8B0 52%,#279FB2 100%);
+  background-size:6.4vmin 6.4vmin,100% 100%}
 </style>
 </head>
 <body>
