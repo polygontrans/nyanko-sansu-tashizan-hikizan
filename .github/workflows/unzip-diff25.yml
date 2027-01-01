@@ -1,0 +1,53 @@
+name: unzip-diff25
+
+on:
+  push:
+    branches: [main]
+    paths: ['diff25.zip']
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract diff25.zip and commit
+        run: |
+          set -eux
+          unzip -l diff25.zip
+          python3 - <<'PY'
+          import zipfile, pathlib, sys
+          z = zipfile.ZipFile('diff25.zip')
+          entries = [i for i in z.infolist() if not i.is_dir()]
+          names = []
+          for i in entries:
+            n = i.filename.replace('\\', '/')
+            parts = [p for p in n.split('/') if p not in ('', '.')]
+            if n.startswith('/') or '..' in parts:
+              sys.exit('unsafe path: ' + n)
+            if '__MACOSX' in parts or parts[-1] == '.DS_Store':
+              continue
+            names.append((i, parts))
+          if not names:
+            sys.exit('zip has no files')
+          tops = {p[0] for _, p in names}
+          strip = 0
+          if len(tops) == 1 and all(len(p) > 1 for _, p in names):
+            inner = [p[1:] for _, p in names]
+            if any(p == ['index.html'] or p[0] == 'assets' for p in inner):
+              strip = 1
+          for i, parts in names:
+            rel = pathlib.Path(*parts[strip:])
+            print('extract:', rel)
+            rel.parent.mkdir(parents=True, exist_ok=True)
+            rel.write_bytes(z.read(i))
+          PY
+          rm diff25.zip .github/workflows/unzip-diff25.yml
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Extract diff25.zip and remove temporary workflow (差分反映)'
+          git push
