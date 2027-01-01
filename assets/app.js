@@ -1731,6 +1731,16 @@ function sApplause(){
            another app and supplied 2027-01-02 as a 30 s mp3.
    italy:  the user's own track "Vespa Run", made in another
            app and supplied 2027-01-02 as a 30 s mp3.
+   india:  the user's own track "Jaipur Rush", made in another
+           app and supplied 2027-01-02 as a 30 s mp3.
+   america: the user's own track "Prairie Dash (Kids) v2",
+           made in another app and supplied 2027-01-02 as a
+           30 s mp3.
+   spain:  the user's own track "Sevilla Sprint", made in
+           another app and supplied 2027-01-02 as a 30 s mp3.
+   china:  the user's own track "Lantern Sprint (Kids) v3",
+           made in another app and supplied 2027-01-02 as a
+           30 s mp3. With this, all 9 countries have a track.
    The supplied tracks already loop on the beat (30 s = exact
    bars, phrase returns to the head, no fade or silence), but
    the waveform was hard-cut mid-swing at the seam, which can
@@ -1743,7 +1753,11 @@ const BGM_TRACKS = {
   thailand: {src:"assets/bgm-thailand.mp3?v=loop1", seconds:29.96},
   turkey:   {src:"assets/bgm-turkey.mp3?v=loop1", seconds:29.96},
   france:   {src:"assets/bgm-france.mp3?v=loop1", seconds:29.96},
-  italy:    {src:"assets/bgm-italy.mp3?v=loop1", seconds:29.96}
+  italy:    {src:"assets/bgm-italy.mp3?v=loop1", seconds:29.96},
+  india:    {src:"assets/bgm-india.mp3?v=loop1", seconds:29.96},
+  america:  {src:"assets/bgm-america.mp3?v=loop1", seconds:29.96},
+  spain:    {src:"assets/bgm-spain.mp3?v=loop1", seconds:29.96},
+  china:    {src:"assets/bgm-china.mp3?v=loop1", seconds:29.96}
 };
 const BGM_VOL = 0.34, BGM_DUCK_VOL = 0.13;
 let bgmTimer = null, bgmStep = 0;
@@ -3201,6 +3215,30 @@ function renderSettings(){
             <div><b>BGMサンプル</b><small>イタリアステージの 曲（ループ）</small></div>
             <div class="sound-btns">
               <button class="sound-btn ${bgmPreviewPlaying("italy")?"on":""}" data-bgm-sample="italy" aria-pressed="${bgmPreviewPlaying("italy")}">${bgmPreviewPlaying("italy")?"■ とめる":"▶ きいてみる"}</button>
+            </div>
+          </div>
+          <div class="sound-row bgm-sample-row">
+            <div><b>BGMサンプル</b><small>インドステージの 曲（ループ）</small></div>
+            <div class="sound-btns">
+              <button class="sound-btn ${bgmPreviewPlaying("india")?"on":""}" data-bgm-sample="india" aria-pressed="${bgmPreviewPlaying("india")}">${bgmPreviewPlaying("india")?"■ とめる":"▶ きいてみる"}</button>
+            </div>
+          </div>
+          <div class="sound-row bgm-sample-row">
+            <div><b>BGMサンプル</b><small>アメリカステージの 曲（ループ）</small></div>
+            <div class="sound-btns">
+              <button class="sound-btn ${bgmPreviewPlaying("america")?"on":""}" data-bgm-sample="america" aria-pressed="${bgmPreviewPlaying("america")}">${bgmPreviewPlaying("america")?"■ とめる":"▶ きいてみる"}</button>
+            </div>
+          </div>
+          <div class="sound-row bgm-sample-row">
+            <div><b>BGMサンプル</b><small>スペインステージの 曲（ループ）</small></div>
+            <div class="sound-btns">
+              <button class="sound-btn ${bgmPreviewPlaying("spain")?"on":""}" data-bgm-sample="spain" aria-pressed="${bgmPreviewPlaying("spain")}">${bgmPreviewPlaying("spain")?"■ とめる":"▶ きいてみる"}</button>
+            </div>
+          </div>
+          <div class="sound-row bgm-sample-row">
+            <div><b>BGMサンプル</b><small>中国ステージの 曲（ループ）</small></div>
+            <div class="sound-btns">
+              <button class="sound-btn ${bgmPreviewPlaying("china")?"on":""}" data-bgm-sample="china" aria-pressed="${bgmPreviewPlaying("china")}">${bgmPreviewPlaying("china")?"■ とめる":"▶ きいてみる"}</button>
             </div>
           </div>
           <p class="set-note">たしざん・ひきざんの もんだいだよ。かえた むずかしさは つぎの もんだいから つかわれるよ。</p>
