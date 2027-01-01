@@ -7200,3 +7200,31 @@ html,body,#wrap{background-color:#2FA8B0;
 .king-actors .boss-cat{width:38cqh;height:38cqh}
 .king-actors .cat:not(.boss-cat){width:27cqh;height:27cqh}
 .actor.boss{width:32cqh;height:32cqh}
+
+/* ================================================================
+   つづきから (2027-01-01): a half-finished stage is bookmarked
+   per user. Its country pin wears a teal 「つづき」 ribbon, the
+   bottom bar names the stage and questions left beside the
+   stage dots, and the big red button becomes 「つづきから！」
+   (a touch smaller so the longer word fits the bar).
+   ================================================================ */
+.pin-resume-ribbon{background:#0E7C8C;color:#fff;font-size:2.35cqh;
+  font-weight:900;line-height:1;padding:.5cqh 1.5cqh;border-radius:99px;
+  border:.4cqh solid #FFF9EE;transform:rotate(3deg);margin-top:-.5cqh;
+  box-shadow:0 .5cqh 1.2cqh rgba(14,80,90,.4);white-space:nowrap}
+.stage-row{display:flex;align-items:center;gap:1cqw;flex-wrap:wrap}
+.cc-resume{font-size:2.35cqh;font-weight:900;color:var(--red);
+  background:#FFF3D6;border:.35cqh solid var(--ink);border-radius:99px;
+  padding:.3cqh 1.2cqh;white-space:nowrap;line-height:1.15}
+.start-btn.shuppatsu.resume{font-size:4.7cqh;padding:1.7cqh 2.2cqw 1.85cqh 1.5cqw}
+.country-chip.has-resume{padding-top:.65cqh;padding-bottom:.65cqh}
+.country-chip.has-resume .cc-main{gap:.3cqh}
+.country-chip.has-resume b{font-size:3.4cqh}
+.country-chip.has-resume .stage-row{flex-wrap:nowrap;gap:.7cqw}
+.country-chip.has-resume .stage-dots i{width:2.2cqh;height:2.2cqh}
+.country-chip.has-resume .cc-resume{font-size:2.2cqh;padding:.25cqh 1cqh}
+#home:has(.country-chip.has-resume) .paw-back{bottom:19.5cqh}
+.country-chip.has-resume .cc-resume{font-size:2cqh;flex:none}
+.country-chip.has-resume .stage-dots{flex:none}
+.country-chip.has-resume .stage-dots i{width:2cqh;height:2cqh}
+.country-chip.has-resume .cc-plane-guide{width:16cqh}

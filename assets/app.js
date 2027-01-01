@@ -33,10 +33,11 @@ function preloadRun(id){
   if(runPreloaded.has(id)) return;
   runPreloaded.add(id);
   [1,2,3].forEach(n=>{ const i = new Image(); i.src = `assets/run-${id}-${n}.webp`; });
-  [`assets/blink-${id}.webp`,`assets/blink-run-${id}.webp`]
+  [`assets/blink-${id}.webp${id==="mofumaru"?"?v=mofu2":""}`,
+   `assets/blink-run-${id}.webp${id==="mofumaru"?"?v=mofu2":""}`]
     .forEach(src=>{ const i = new Image(); i.src = src; });
   if(id === "mofumaru")
-    ["assets/char-mofumaru-sit.webp","assets/blink-mofumaru-sit.webp"]
+    ["assets/char-mofumaru-sit.webp","assets/blink-mofumaru-sit.webp?v=mofu2"]
       .forEach(src=>{ const i = new Image(); i.src = src; });
   if(id === "hero" || id === "heroine" || id === "mofumaru")
     [`assets/${id}-eat-open.webp`,`assets/${id}-eat-chew.webp`,
@@ -179,7 +180,7 @@ const crownSVG = `<svg class="char-crown" viewBox="0 0 140 92" aria-hidden="true
    おかしい", 2027-01-01): they sat off the eyes on several cats
    and the iris peeked out around the soft oval edge. */
 const blinkImg = (id, run) =>
-  `<img class="blink-img" src="assets/blink-${run ? "run-" : ""}${id}.webp${id==="spain"&&!run?"?v=2":""}" alt="" aria-hidden="true" draggable="false">`;
+  `<img class="blink-img" src="assets/blink-${run ? "run-" : ""}${id}.webp${id==="spain"&&!run?"?v=2":id.indexOf("mofumaru")===0?"?v=mofu2":""}" alt="" aria-hidden="true" draggable="false">`;
 const sadFaceHTML = `<span class="sad-face" aria-hidden="true"><i class="brow b1"></i><i class="brow b2"></i><i class="sad-mouth"></i><i class="sad-tear"></i></span>`;
 /* rival "aa, taberarechatta!" painted sprites (assets/waa-<id>.webp):
    squeezed >< eyes, small round mouth, blush and sweat drops, leaning
@@ -1415,6 +1416,63 @@ function hasRareCard(c, stage){
   return !!((rareCards[c.id]||0) & rareBit(stage)) || cleared[c.id]===3;
 }
 const nextStageOf = c=>Math.min(progressOf(c)+1, STAGES);
+/* ===== つづきから (2027-01-01) =====
+   A stage left half-way -- the child tapped ‹マップ by mistake,
+   switched user, or closed the app -- is remembered per user:
+   country, stage, how many questions are done, plates won/lost
+   and hearts lost. The map then selects that country, its pin
+   wears a 「つづき」 ribbon, and the big button reads
+   「つづきから！」 with the stage and questions left, so one tap
+   resumes the very same stage where it stopped (a fresh
+   question, full clock) instead of restarting it. Saved after
+   every answer, so even closing the app mid-question keeps the
+   place. Clearing a stage moves the bookmark to the next stage,
+   losing keeps it on the same stage, clearing the country
+   removes it. */
+function cleanResume(o){
+  if(!o || typeof o!=="object") return null;
+  if(!COUNTRIES.some(c=>c.id===o.country)) return null;
+  const stage = Math.floor(Number(o.stage));
+  if(!(stage>=1 && stage<=STAGES)) return null;
+  const total = demoMode ? 1 : stage+2;
+  const num = (v,max)=>Math.max(0, Math.min(max, Math.floor(Number(v))||0));
+  const qIndex = num(o.qIndex, total-1);
+  const plates = num(o.plates, qIndex);
+  return {country:o.country, stage:stage, qIndex:qIndex, plates:plates,
+    rivalPlates:num(o.rivalPlates, qIndex-plates),
+    mistakes:num(o.mistakes, 2), /* hearts: 3 lost ends the stage */
+    timeouts:num(o.timeouts, 99), combo:num(o.combo, 99),
+    bestCombo:num(o.bestCombo, 99)};
+}
+function resumeOf(c){
+  const u = curUser();
+  if(!u || !u.resume) return null;
+  const r = cleanResume(u.resume);
+  if(!r){ u.resume = null; return null; }
+  return (!c || r.country===c.id) ? r : null;
+}
+function setResume(r){
+  const u = curUser(); if(!u) return;
+  u.resume = r ? cleanResume(r) : null;
+  saveState();
+}
+/* snapshot the live run; a run that is already decided (last
+   question answered / third heart gone, celebration still
+   playing) keeps the previous bookmark, so closing the app in
+   that second replays just the last question */
+function saveResume(){
+  if(!game || game.forceLose) return;
+  if(game.qIndex >= questionsForStage(game.stage)) return;
+  setResume({country:game.country.id, stage:game.stage,
+    qIndex:game.qIndex, plates:game.plates,
+    rivalPlates:game.rivalPlates||0, mistakes:game.mistakes,
+    timeouts:game.timeouts||0, combo:game.combo||0,
+    bestCombo:game.bestCombo||0});
+}
+function selectResumeCountry(){
+  const r = resumeOf(null);
+  if(r) selected = COUNTRIES.find(c=>c.id===r.country) || selected;
+}
 
 const LANDMARK = {japan:"fuji",china:"wall",thailand:"thaitemple",india:"taj",turkey:"mosque",italy:"colosseum",france:"eiffel",spain:"sagrada",america:"liberty"};
 const SCENERY = {
@@ -1493,8 +1551,8 @@ const levelInfo = id => LEVELS.find(l=>l.id===id) || (id==="challenge" ? LEVELS[
    cream crescents showed inside the round frame); cache-busted as
    ?v=round so devices holding the old oval files fetch the new ones.
    2027-01-01: the icon background itself is recoloured per character
-   (みるく pink / もふまる brown, hero cat unchanged turquoise) so
-   whose icon it is reads from across the room; ?v=charbg. */
+   (みるく pink / もふまる vivid flat yellow, hero cat unchanged turquoise) so
+   whose icon it is reads from across the room; ?v=vividyellow. */
 const USER_ICONS = ["cat","milk","mofumaru","rabbit","fox","owl","panda","penguin","bear","frog"];
 const USER_ICON_LABELS = {cat:"ねこ", milk:"しろねこ", mofumaru:"マヌルネコのもふまる", rabbit:"うさぎ", fox:"キツネ",
   owl:"フクロウ", panda:"パンダ", penguin:"ペンギン", bear:"くま", frog:"かえる"};
@@ -1508,7 +1566,7 @@ function normalizeUserIcon(id){
 const userIconLabel = id => USER_ICON_LABELS[normalizeUserIcon(id)];
 function userIconHTML(id){
   const ic = normalizeUserIcon(id);
-  return `<img src="assets/user-icon-${ic}.webp?v=charbg" alt="" draggable="false">`;
+  return `<img src="assets/user-icon-${ic}.webp?v=vividyellow" alt="" draggable="false">`;
 }
 /* First run starts with NO users: register on the opening screen.
    v2 key: earlier test records (はやと etc.) are intentionally not carried. */
@@ -1572,7 +1630,8 @@ function loadProfiles(){
           cleared:cleanMap(sv.cleared,3),
           stageProgress:cleanMap(sv.stageProgress,STAGES),
           attemptFlaws:cleanMap(sv.attemptFlaws,99),
-          rareCards:cleanMap(sv.rareCards,63)};
+          rareCards:cleanMap(sv.rareCards,63),
+          resume:cleanResume(sv.resume)};
       });
     currentUserId = users.some(u=>u.id===data.currentUserId)
       ? data.currentUserId : (users[0] ? users[0].id : null);
@@ -2402,13 +2461,14 @@ function renderMap(){
     return `
     <button class="pin ${c.id===selected.id?"sel":""}${cleared[c.id]?" cleared":""}" data-id="${c.id}"
       style="left:${c.x}%;top:${homeTop(c.y)}%;--fx:${c.fx}cqh;--fy:${c.fy}cqh;--dx:${c.dx||0}cqh;--dy:${c.dy||0}cqh"
-      aria-label="${c.name}${cleared[c.id]?" クリアずみ":""}の 国旗を えらぶ">
+      aria-label="${c.name}${cleared[c.id]?" クリアずみ":""}${resumeOf(c)?" つづきから あそべる":""}の 国旗を えらぶ">
       <svg class="pin-leader" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <line x1="${dotX.toFixed(1)}" y1="${dotY.toFixed(1)}" x2="${leaderX.toFixed(1)}" y2="${leaderY.toFixed(1)}"/></svg>
       <span class="pin-unit">
         <span class="pin-flag ${c.fx<0?"pole-r":""}">${flagSVG(c.id)}</span>
         <span class="pin-label" data-say="country-${c.id} localname-${c.id}">${c.name}</span>
         ${cleared[c.id] ? `<span class="pin-clear-ribbon" data-clear-ribbon>クリア！</span>` : ""}
+        ${resumeOf(c) ? `<span class="pin-resume-ribbon">つづき</span>` : ""}
       </span>
       <span class="pin-dot"></span>
     </button>`;
@@ -2423,14 +2483,17 @@ function renderMap(){
 }
 function renderChip(){
   const c = selected, prog = progressOf(c);
+  const res = resumeOf(c);
   const dots = Array.from({length:STAGES},(_,i)=>
     `<i class="${i<prog?"done":i===prog&&prog<STAGES?"now":""}"></i>`).join("");
+  const resLeft = res ? questionsForStage(res.stage)-res.qIndex : 0;
+  $("countryChip").classList.toggle("has-resume", !!res);
   $("countryChip").innerHTML = `
     <span class="cc-flag">${flagSVG(c.id)}</span>
     <span class="cc-main"><b><span data-say="country-${c.id} localname-${c.id}">${c.name}</span>${cleared[c.id]?`<span class="cc-clear">★ クリアずみ</span>`:""}</b>
-    <span class="stage-dots">${dots}</span></span>
+    <span class="stage-row"><span class="stage-dots">${dots}</span>${res ? `<span class="cc-resume">ステージ${res.stage}・のこり${resLeft}もん</span>` : ""}</span></span>
     <button class="cc-plane-guide" id="planeGuideBtn" style="visibility:${planeCountry?"hidden":"visible"}" aria-label="アナウンスを もういちど きく">${catPlaneHTML()}</button>
-    <button class="start-btn shuppatsu" id="startBtn" aria-label="${c.name}へ しゅっぱつ！"><span class="shup-paw">${pawSVG("#FFFFFF")}</span><span>しゅっぱつ！</span></button>`;
+    <button class="start-btn shuppatsu${res?" resume":""}" id="startBtn" aria-label="${res ? c.name+" ステージ"+res.stage+"の つづきから！ のこり"+resLeft+"もん" : c.name+"へ しゅっぱつ！"}"><span class="shup-paw">${pawSVG("#FFFFFF")}</span><span>${res ? "つづきから！" : "しゅっぱつ！"}</span></button>`;
   $("planeGuideBtn").addEventListener("click", ()=>speakClip("map-guide"));
   $("startBtn").addEventListener("click", ()=>travelTo(c));
 }
@@ -2727,7 +2790,7 @@ function createUser(){
   const name = $("regName").value.trim().slice(0,8);
   if(!name || users.length>=MAX_USERS) return;
   const u = {id:newUserId(), name:name, icon:regIcon, hero:heroIdOf({icon:regIcon}), level:regLevel, startLevel:regLevel,
-    sound:true, superUnlocked:false, hardCleared:{}, stampDates:{}, kingCards:{}, souvenirs:{}, levelCleared:{lv5:{},lv10:{},lv20:{},lv100:{}}, levelUpDone:{}, cleared:{}, stageProgress:{}, attemptFlaws:{}, rareCards:{}};
+    sound:true, superUnlocked:false, hardCleared:{}, stampDates:{}, kingCards:{}, souvenirs:{}, levelCleared:{lv5:{},lv10:{},lv20:{},lv100:{}}, levelUpDone:{}, cleared:{}, stageProgress:{}, attemptFlaws:{}, rareCards:{}, resume:null};
   users.push(u);
   currentUserId = u.id; applyUser(); saveState();
   sTap(); sJump(); confetti(36);
@@ -2741,6 +2804,7 @@ function chooseUser(id){
   if(!u) return;
   choosingUser = true;
   currentUserId = id; applyUser(); saveState();
+  selectResumeCountry();
   sTap();
   /* the protagonist follows the user's icon */
   preloadRun(curHeroId());
@@ -2840,6 +2904,7 @@ function resetUserRecords(u){
   u.hardCleared = {}; u.stampDates = {}; u.kingCards = {}; u.souvenirs = {};
   u.levelCleared = {lv5:{},lv10:{},lv20:{},lv100:{}}; u.levelUpDone = {};
   u.cleared = {}; u.stageProgress = {}; u.attemptFlaws = {}; u.rareCards = {};
+  u.resume = null;
 }
 function backToFirstRun(){
   /* no users left: opening shows はじめる -> first registration */
@@ -2885,7 +2950,8 @@ function wireDemoBtns(){
     b.addEventListener("click", ()=>{
       demoMode = b.dataset.demo==="on";
       saveState(); sTap(); renderDemoBadge();
-      renderSettings(); if(users.length) renderHome(); /* refresh the もん count labels */
+      renderSettings(); selectResumeCountry();
+      if(users.length) renderHome(); /* refresh the もん count labels */
     }));
 }
 function renderSettings(){
@@ -3065,6 +3131,7 @@ function switchUser(id){
   stopBGM();
   lockReset(); resetDone = "";
   currentUserId = id; applyUser(); saveState(); sTap();
+  selectResumeCountry();
   if(currentScreen==="opening"){
     /* stay on the opening: the select row just re-highlights */
     renderHome(); renderOpening(); renderSettings();
@@ -3611,6 +3678,15 @@ function openWords(){
 
 /* ---------- travel ---------- */
 
+/* leaving the map for country c: a half-finished stage there
+   resumes exactly where it stopped; otherwise the next
+   uncleared stage (or stage 1 again once the country is done) */
+function departStage(c){
+  const res = resumeOf(c);
+  if(res){ startStage(c, res.stage, res); return; }
+  const prog = progressOf(c);
+  startStage(c, prog>=STAGES ? 1 : nextStageOf(c));
+}
 function travelTo(c){
   sTap(); selected = c;
   const prompt = document.querySelector(".next-country-banner");
@@ -3631,8 +3707,7 @@ function travelTo(c){
   const maybeStartDepart = ()=>{
     if(departStarted || !flightDone || !voiceDone) return;
     departStarted = true;
-    const prog = progressOf(c);
-    startStage(c, prog>=STAGES ? 1 : nextStageOf(c));
+    departStage(c);
   };
   const flew = flyPlaneTo(c, {
     departing:true, duration:voiceMs0,
@@ -3694,8 +3769,7 @@ function travelTo(c){
   const fbGo = ()=>{ if(fbStarted || !fbVoiceDone || !fbTimeDone) return;
     fbStarted = true;
     $("overlayRoot").innerHTML="";
-    const prog = progressOf(c);
-    startStage(c, prog>=STAGES ? 1 : nextStageOf(c)); };
+    departStage(c); };
   const fbClips = c.id==="japan" ? ["depart-call"]
                                  : ["depart-call", "bonvoyage-"+c.id];
   preloadVoice(fbClips, true);
@@ -3828,10 +3902,12 @@ document.addEventListener("click", e=>{
 function countryIntro(c, fromCard){
   selected = c; preloadFoods(c);
   const prog = progressOf(c), ns = nextStageOf(c);
+  const res = resumeOf(c);
   const pos = [[8,78],[21,54],[34,76],[47,52],[60,74],[72,50]];
   const nodes = c.foods.map((f,i)=>{
-    const stage=i+1, doneStage=prog>=stage, now=stage===ns&&prog<STAGES;
-    const unlocked = stage<=prog+1 || prog>=STAGES;
+    const stage=i+1, doneStage=prog>=stage,
+      now=stage===(res?res.stage:ns)&&(prog<STAGES||!!res);
+    const unlocked = stage<=prog+1 || prog>=STAGES || (res&&stage===res.stage);
     const goal = stage===STAGES;
     return `<button class="cm-node ${doneStage?"done":""} ${now?"now":""} ${unlocked?"":"locked"}"
         data-stage="${stage}" ${unlocked?"":"disabled"} style="left:${pos[i][0]}%;top:${pos[i][1]}%"
@@ -3841,7 +3917,8 @@ function countryIntro(c, fromCard){
         <span class="rn-name ${(goal?kingName(c):f.name).length>=7?"long":""}">${goal?kingName(c):f.name}</span>
       </button>`;
   }).join("");
-  const heroPos = prog>=STAGES ? [85,62] : pos[Math.min(ns,STAGES)-1];
+  const heroPos = res ? pos[res.stage-1]
+    : prog>=STAGES ? [85,62] : pos[Math.min(ns,STAGES)-1];
   $("overlayRoot").innerHTML = `
   <div class="intro-screen has-paw-back"><div class="nordic-band">${nordicBandHTML()}</div>
     <div class="intro-left">
@@ -3866,13 +3943,15 @@ function countryIntro(c, fromCard){
             : kingSilhouetteSVG()}</div>
         </div>
         ${nodes}
-        <div class="cm-hero cat" style="left:${heroPos[0]}%;top:${heroPos[1]}%">${HERO()}${prog<STAGES?`<span class="cm-play" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M32 22 L78 50 L32 78 Z" fill="#fff"/></svg></span>`:""}</div>
+        <div class="cm-hero cat" style="left:${heroPos[0]}%;top:${heroPos[1]}%">${HERO()}${(prog<STAGES||res)?`<span class="cm-play" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M32 22 L78 50 L32 78 Z" fill="#fff"/></svg></span>`:""}</div>
       </div>
     </div>
     ${pawBackHTML()}
-    <button class="big-btn intro-next" id="introStart" aria-label="つぎへ">${prog>=STAGES
+    <button class="big-btn intro-next" id="introStart" aria-label="${res&&res.qIndex>0?"つづきから":"つぎへ"}">${res&&res.qIndex>0
+      ? `<span class="intro-next-main"><span class="btn-paw">${pawSVG("#FFF9EE")}</span><span>つづきから！</span></span><small>ステージ${res.stage}・のこり${questionsForStage(res.stage)-res.qIndex}もん</small>`
+      : prog>=STAGES&&!res
       ? `<span class="intro-next-main"><span class="btn-paw">${pawSVG("#FFF9EE")}</span><span>もういちど！</span></span><small>ステージ1・たしざん</small>`
-      : `<span class="intro-next-main"><span class="btn-paw">${pawSVG("#FFF9EE")}</span><span>つぎへ！</span></span><small>ステージ${ns}・${stageOpLabel(ns)}</small>`}</button>
+      : `<span class="intro-next-main"><span class="btn-paw">${pawSVG("#FFF9EE")}</span><span>つぎへ！</span></span><small>ステージ${res?res.stage:ns}・${stageOpLabel(res?res.stage:ns)}</small>`}</button>
   </div>`;
   /* route explanation, every time this screen opens -- including
      right after the food card (つぎへ tap). Skipping it when
@@ -3891,22 +3970,35 @@ function countryIntro(c, fromCard){
     else { $("overlayRoot").innerHTML=""; renderHome();
       showScreen("home"); speakClip("map-guide"); }
   });
-  $("introStart").addEventListener("click", ()=>startStage(c, prog>=STAGES?1:ns));
+  $("introStart").addEventListener("click", ()=>
+    res ? startStage(c, res.stage, res)
+        : startStage(c, prog>=STAGES?1:ns));
   document.querySelectorAll(".cm-node").forEach(b=>
     b.addEventListener("click", ()=>startStage(c, Number(b.dataset.stage))));
 }
-function startStage(c, stage){
+function startStage(c, stage, res){
   sTap();
+  /* resuming a half-finished stage restores questions done,
+     plates and hearts; a fresh start bookmarks this stage at
+     question 1, so even an instant accidental ‹マップ tap can
+     come straight back here */
+  const r = (res && res.country===c.id && res.stage===stage)
+    ? cleanResume(res) : null;
   if(level==="lv100"){
     const ids = [];
     for(let n=26;n<=100;n++) ids.push("num-"+n);
     preloadVoice(ids);
   } preloadFoods(c); preloadRun(curHeroId()); preloadRun(c.id);
-  if(stage===1){ attemptFlaws[c.id] = 0; saveState(); }
+  if(stage===1 && !(r && r.qIndex>0)){ attemptFlaws[c.id] = 0; saveState(); }
   preloadVoice(["foodget-"+c.id+"-"+stage, "rare-get"], true);
-  game = {country:c, stage:stage, qIndex:0, plates:0, rivalPlates:0, mistakes:0, timeouts:0,
+  game = {country:c, stage:stage,
+          qIndex:r?r.qIndex:0, plates:r?r.plates:0,
+          rivalPlates:r?r.rivalPlates:0, mistakes:r?r.mistakes:0,
+          timeouts:r?r.timeouts:0,
           locked:false, paused:false, q:null, remaining:0, limit:0, hintShown:false, lastTick:0,
-          wrongSet:new Set(), countOpen:false, hintPaused:false, combo:0, bestCombo:0, lastQKey:null};
+          wrongSet:new Set(), countOpen:false, hintPaused:false,
+          combo:r?r.combo:0, bestCombo:r?r.bestCombo:0, lastQKey:null};
+  saveResume();
   showScreen("game");
   $("overlayRoot").innerHTML = "";
   $("game").innerHTML = "";
@@ -3914,8 +4006,12 @@ function startStage(c, stage){
   nextQuestion("stage-"+stage); /* problem is on screen right away; no explanation tap */
   startBGM();
   const f = stageFood(c,stage);
-  showStageFlash(`ステージ${stage} <span class="flash-op">${stageOpLabel(stage)}</span>`,
-    `${stage===STAGES ? kingName(c)+"と しょうぶ！" : c.rivalName+"より さきに"} ${f.name}を たべよう・ぜんぶで${questionsForStage(stage)}もん`);
+  if(r && r.qIndex>0)
+    showStageFlash(`ステージ${stage} <span class="flash-op">つづきから！</span>`,
+      `${f.name}を たべよう・のこり${questionsForStage(stage)-game.qIndex}もん`);
+  else
+    showStageFlash(`ステージ${stage} <span class="flash-op">${stageOpLabel(stage)}</span>`,
+      `${stage===STAGES ? kingName(c)+"と しょうぶ！" : c.rivalName+"より さきに"} ${f.name}を たべよう・ぜんぶで${questionsForStage(stage)}もん`);
 }
 /* brief, non-blocking flash: the formula and answers stay visible/tappable */
 function showStageFlash(main, sub, isLast){
@@ -4548,6 +4644,7 @@ function judge(el, isRight, fromCount){
     }, 560);
     game.plates++;
     game.qIndex++;
+    saveResume();
     updateProgressHUD();
     let praise, praiseClip;
     /* stage 6 race opponent is the rival cat (the king is met at
@@ -4567,6 +4664,7 @@ function judge(el, isRight, fromCount){
     setTimeout(advance, lastQ ? (boss ? 2620 : 1420) : 1360); /* aan -> mogumogu chew lands, then on */
   } else {
     game.mistakes++;
+    saveResume();
     game.wrongCount = (game.wrongCount||0) + 1;
     game.combo = 0;
     updateComboBadge();
@@ -4744,6 +4842,7 @@ function onTimeout(reason){
     : boss ? "わあ！ "+royalTitle(game.country)+"が たべちゃった！" : "わあ！ ライバルが たべちゃった！");
   speakClips(["answer-is", "num-"+game.q.ans, "next-try"]);
   game.qIndex++;
+  saveResume();
   updateProgressHUD();
   setTimeout(advance, 2000); /* kabu -> mogumogu + encouraging voice land first */
 }
@@ -4816,6 +4915,10 @@ function finishStage(){
   attemptFlaws[c.id] = (attemptFlaws[c.id]||0) + stageFlaws;
   saveState();
   if(game.forceLose || game.plates === 0 || game.plates <= (game.rivalPlates||0)){
+    /* lost, but the place is kept: the map offers this very
+       stage again as つづきから, even on a replayed stage */
+    setResume({country:c.id, stage:stage, qIndex:0, plates:0,
+      rivalPlates:0, mistakes:0, timeouts:0, combo:0, bestCombo:0});
     /* lost: three hearts gone, no plates, or the rival ate at
        least as many as the hero (a tie is not a win) -- so
        answering once and then doing nothing can never clear.
@@ -4840,6 +4943,12 @@ function finishStage(){
   }
   stageProgress[c.id] = Math.max(progressOf(c), stage);
   if(perfect) rareCards[c.id] = (rareCards[c.id]||0) | rareBit(stage);
+  /* bookmark moves on: next stage, or none once the country
+     is cleared and the ceremony takes over */
+  if(stage < STAGES)
+    setResume({country:c.id, stage:stage+1, qIndex:0, plates:0,
+      rivalPlates:0, mistakes:0, timeouts:0, combo:0, bestCombo:0});
+  else setResume(null);
   saveState();
   game = null;
   renderHome();
@@ -4894,6 +5003,7 @@ function beginCountryClear(c, bossPerfect){
       u.level = levelUpTo; level = levelUpTo;
       u.stageProgress = {}; stageProgress = u.stageProgress;
       u.attemptFlaws = {}; attemptFlaws = u.attemptFlaws;
+      u.resume = null;
     }
   }
   const unlockNow = levelUpTo==="lv100";
@@ -5759,6 +5869,16 @@ function levelUpScreen(c, ctx){
   });
 }
 function quitGame(){
+  /* tapped ‹マップ by mistake mid-stage: the bookmark already
+     holds this exact place, and the map opens on this country
+     with つづきから！ ready. If the stage was already decided
+     (last answer / third heart, celebration still playing),
+     record that result instead of throwing it away. */
+  if(game && (game.forceLose || game.qIndex >= totalQ())){
+    finishStage(); return;
+  }
+  saveResume();
+  if(game) selected = game.country;
   clearSubHelpTimer();
   clearInterval(timerId); stopVoice(); stopBGM();
   game = null;
@@ -6003,6 +6123,7 @@ $("registerPawBack").addEventListener("click", registerBack);
 $("regStart").addEventListener("click", createUser);
 $("regName").addEventListener("input", updateRegStart);
 $("regName").addEventListener("keydown", e=>{ if(e.key==="Enter") createUser(); });
+selectResumeCountry();
 if(users.length) renderHome();
 renderDemoBadge();
 renderOpening(); showScreen("opening");
