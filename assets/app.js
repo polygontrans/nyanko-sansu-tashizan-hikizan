@@ -2951,6 +2951,9 @@ function renderSettings(){
   }
   document.querySelectorAll(".user-btn[data-user]").forEach(b=>
     b.addEventListener("click", ()=>switchUser(b.dataset.user)));
+  /* warm every user's name clip so tapping a user here reads the
+     name at once, same as the user-select screen (2027-01-01) */
+  preloadVoice(users.reduce((ids,x)=>ids.concat(nameCall(x.name).clips), []), true);
   const sau = $("settingsAddUser");
   if(sau) sau.addEventListener("click", ()=>{ sTap(); closeSettings(); openRegister(); });
   document.querySelectorAll(".level-btn").forEach(b=>
@@ -2993,14 +2996,35 @@ function renderSettings(){
     if(currentScreen==="passportScreen") renderPassport();
   });
 }
+/* tapping a user on the settings screen reads that user's name
+   aloud, same recorded call as the user-select screen
+   (2027-01-01) -- including the already-selected user, so the
+   name can be heard again without switching. The button pulses
+   while the name plays; sound off / a name with no recorded
+   reading stays silent, as on the user-select screen. */
+function speakSettingsUserName(u){
+  if(!u || !soundOn) return;
+  const call = nameCall(u.name);
+  if(!call.clips.length) return;
+  const btn = document.querySelector(`.user-btn[data-user="${u.id}"]`);
+  if(btn) btn.classList.add("speaking");
+  const done = ()=>{ if(btn) btn.classList.remove("speaking"); };
+  preloadVoice(call.clips, true);
+  speakClips(call.clips, call.gap, done, {repeat:false});
+  /* never leave the button pulsing if the clip stalls */
+  setTimeout(done, 6000);
+}
 function switchUser(id){
-  if(id===currentUserId){ sTap(); return; }
+  const u = users.find(x=>x.id===id);
+  if(!u) return;
+  if(id===currentUserId){ sTap(); speakSettingsUserName(u); return; }
   stopBGM();
   lockReset(); resetDone = "";
   currentUserId = id; applyUser(); saveState(); sTap();
   if(currentScreen==="opening"){
     /* stay on the opening: the select row just re-highlights */
     renderHome(); renderOpening(); renderSettings();
+    speakSettingsUserName(u);
     return;
   }
   /* back to the map as the new user: their stamps, cards and level */
@@ -3008,6 +3032,7 @@ function switchUser(id){
   game = null; clearInterval(timerId); stopVoice();
   renderHome(); showScreen("home");
   renderSettings();
+  speakSettingsUserName(u);
 }
 
 
