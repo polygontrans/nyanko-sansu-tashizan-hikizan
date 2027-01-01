@@ -1445,7 +1445,10 @@ const levelInfo = id => LEVELS.find(l=>l.id===id) || (id==="challenge" ? LEVELS[
    2026-12-31: every asset re-baked as a square full-bleed round crop
    (the sheet's stickers were ovals except みるく, so the oval edge and
    cream crescents showed inside the round frame); cache-busted as
-   ?v=round so devices holding the old oval files fetch the new ones. */
+   ?v=round so devices holding the old oval files fetch the new ones.
+   2027-01-01: the icon background itself is recoloured per character
+   (みるく pink / もふまる brown, hero cat unchanged turquoise) so
+   whose icon it is reads from across the room; ?v=charbg. */
 const USER_ICONS = ["cat","milk","mofumaru","rabbit","fox","owl","panda","penguin","bear","frog"];
 const USER_ICON_LABELS = {cat:"ねこ", milk:"しろねこ", mofumaru:"マヌルネコのもふまる", rabbit:"うさぎ", fox:"キツネ",
   owl:"フクロウ", panda:"パンダ", penguin:"ペンギン", bear:"くま", frog:"かえる"};
@@ -1459,7 +1462,7 @@ function normalizeUserIcon(id){
 const userIconLabel = id => USER_ICON_LABELS[normalizeUserIcon(id)];
 function userIconHTML(id){
   const ic = normalizeUserIcon(id);
-  return `<img src="assets/user-icon-${ic}.webp?v=round" alt="" draggable="false">`;
+  return `<img src="assets/user-icon-${ic}.webp?v=charbg" alt="" draggable="false">`;
 }
 /* First run starts with NO users: register on the opening screen.
    v2 key: earlier test records (はやと etc.) are intentionally not carried. */
