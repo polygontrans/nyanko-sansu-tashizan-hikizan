@@ -1712,8 +1712,30 @@ function sApplause(){
     }
   }catch(e){}
 }
-/* short original BGM loop (pentatonic, very quiet; fever adds a sparkle) */
+/* Country BGM (2027-01-01): original loopable tracks per country,
+   composed for this game, tails wrapped into the head so the loop
+   has no seam. Played through WebAudio with loop points trimmed
+   to the exact musical length (mp3 encoder padding would
+   otherwise leave a hiccup each loop). Countries without a track
+   yet keep the short synth loop below. BGM ducks under narration
+   so the voice stays clear.
+   japan:  festival style (shinobue flute, shamisen/koto plucks,
+           taiko), 16 bars at 112 BPM = 34.2857 s.
+   turkey: exotic makam Hicaz on D (the Eb->F# augmented 2nd is
+           the signature) over a 9/8 karsilama aksak rhythm
+           (2+2+2+3): breathy ney-like flute with portamento,
+           saz plucks, kanun arpeggios, darbuka doum/tek, bendir
+           and finger cymbals. 12 bars x 9 eighths at 0.27 s per
+           eighth = 29.16 s. */
+const BGM_TRACKS = {
+  japan:  {src:"assets/bgm-japan.mp3",  seconds:34.2857},
+  turkey: {src:"assets/bgm-turkey.mp3", seconds:29.16}
+};
+const BGM_VOL = 0.34, BGM_DUCK_VOL = 0.13;
 let bgmTimer = null, bgmStep = 0;
+let bgmSource = null, bgmGain = null, bgmPlayingId = null, bgmWantedId = null;
+let bgmDucked = false;
+const bgmBuffers = {}, bgmLoading = {};
 const BGM_MELODY = [523,0,587,659, 0,784,659,587, 523,0,587,523, 440,0,392,0,
                     440,0,523,587, 659,0,587,523, 587,659,784,659, 587,0,523,0];
 const BGM_BASS = [131,98,110,98];
@@ -1726,13 +1748,117 @@ function playBgmStep(){
   if(game && game.combo>=3 && i%4===2) tone(1568,0,0.16,"sine",0.018);
   bgmStep++;
 }
-function startBGM(){
+function ensureAudioCtx(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function duckBGM(on){
+  bgmDucked = !!on;
+  if(bgmGain && audioCtx)
+    bgmGain.gain.setTargetAtTime(bgmDucked ? BGM_DUCK_VOL : BGM_VOL,
+                                 audioCtx.currentTime, 0.12);
+}
+function startFileBGM(id){
+  bgmWantedId = id;
+  if(bgmPlayingId === id) return;
+  stopFileBGM();
+  let ctx;
+  try{ ctx = ensureAudioCtx(); }catch(e){ startSynthBGM(); return; }
+  const begin = buf=>{
+    if(bgmWantedId !== id || !soundOn || bgmPlayingId === id) return;
+    /* trim mp3 encoder-delay silence at the head */
+    let trim = 0;
+    try{
+      const ch0 = buf.getChannelData(0);
+      const ch1 = buf.numberOfChannels > 1 ? buf.getChannelData(1) : ch0;
+      const limit = Math.min(ch0.length, Math.floor(buf.sampleRate * 0.2));
+      for(let i=0;i<limit;i++){
+        if(Math.abs(ch0[i]) > 0.002 || Math.abs(ch1[i]) > 0.002){
+          trim = i / buf.sampleRate; break;
+        }
+      }
+    }catch(e){}
+    bgmGain = ctx.createGain();
+    bgmGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    bgmGain.gain.exponentialRampToValueAtTime(
+      bgmDucked ? BGM_DUCK_VOL : BGM_VOL, ctx.currentTime + 0.5);
+    bgmGain.connect(ctx.destination);
+    bgmSource = ctx.createBufferSource();
+    bgmSource.buffer = buf;
+    bgmSource.loop = true;
+    bgmSource.loopStart = trim;
+    bgmSource.loopEnd = Math.min(buf.duration, trim + BGM_TRACKS[id].seconds);
+    bgmSource.connect(bgmGain);
+    bgmSource.start(0, trim);
+    bgmPlayingId = id;
+  };
+  if(bgmBuffers[id]){ begin(bgmBuffers[id]); return; }
+  if(bgmLoading[id]) return;
+  bgmLoading[id] = true;
+  fetch(BGM_TRACKS[id].src)
+    .then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(ab=>ctx.decodeAudioData(ab))
+    .then(buf=>{ bgmBuffers[id] = buf; bgmLoading[id] = false; begin(buf); })
+    .catch(()=>{ bgmLoading[id] = false;
+      if(bgmWantedId === id && soundOn) startSynthBGM(); });
+}
+function stopFileBGM(){
+  if(bgmSource){
+    const src = bgmSource, gain = bgmGain;
+    bgmSource = null; bgmGain = null; bgmPlayingId = null;
+    try{
+      if(gain && audioCtx){
+        gain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
+        src.stop(audioCtx.currentTime + 0.35);
+      }else src.stop();
+    }catch(e){}
+  }
+}
+function startSynthBGM(){
   if(!soundOn || bgmTimer) return;
   playBgmStep();
   bgmTimer = setInterval(playBgmStep, 285);
 }
+function startBGM(){
+  if(!soundOn) return;
+  const id = game && game.country ? game.country.id : null;
+  if(id && BGM_TRACKS[id]){ startFileBGM(id); return; }
+  bgmWantedId = null;
+  startSynthBGM();
+}
 function stopBGM(){
+  bgmWantedId = null;
   if(bgmTimer){ clearInterval(bgmTimer); bgmTimer = null; }
+  stopFileBGM();
+}
+/* settings preview for the BGM samples (adult check as each
+   country's track is made): plain looping <audio>, explicit tap
+   so it plays even when the per-user sound setting is off.
+   One shared element; tapping another country's button switches
+   the track, tapping the playing one stops it. */
+let bgmPreviewEl = null, bgmPreviewId = null;
+const bgmPreviewPlaying = id =>
+  !!(bgmPreviewEl && bgmPreviewId === id && !bgmPreviewEl.paused);
+function toggleBgmPreview(id){
+  if(!BGM_TRACKS[id]) return false;
+  if(bgmPreviewPlaying(id)){ stopBgmPreview(); return false; }
+  if(!bgmPreviewEl){
+    bgmPreviewEl = new Audio();
+    bgmPreviewEl.loop = true;
+    bgmPreviewEl.volume = 0.85;
+  }
+  if(bgmPreviewId !== id){
+    bgmPreviewEl.src = BGM_TRACKS[id].src;
+    bgmPreviewId = id;
+  }
+  bgmPreviewEl.currentTime = 0;
+  const pr = bgmPreviewEl.play();
+  if(pr && pr.catch) pr.catch(()=>{});
+  return true;
+}
+function stopBgmPreview(){
+  if(bgmPreviewEl){ bgmPreviewEl.pause(); bgmPreviewEl.currentTime = 0; }
 }
 /* Recorded narration (assets/voice/<id>.mp3): fluent native Japanese
    female voice recorded at build time for every fixed phrase. Lines
@@ -1952,6 +2078,7 @@ function preloadCountryVoice(c){
 }
 let voiceWatchdog = null;
 function stopVoice(){
+  duckBGM(false);
   voiceToken++; voiceQueue = []; voiceDoneCb = null;
   if(voiceGapTimer){ clearTimeout(voiceGapTimer); voiceGapTimer = null; }
   if(voiceWatchdog){ clearTimeout(voiceWatchdog); voiceWatchdog = null; }
@@ -1960,7 +2087,8 @@ function stopVoice(){
 function playVoiceQueue(token){
   if(token !== voiceToken || !soundOn) return;
   const id = voiceQueue.shift();
-  if(!id){ const cb = voiceDoneCb; voiceDoneCb = null; if(cb) cb(); return; }
+  if(!id){ duckBGM(false);
+    const cb = voiceDoneCb; voiceDoneCb = null; if(cb) cb(); return; }
   const el = voiceAudio();
   el.muted = false;
   let advanced = false;
@@ -2026,6 +2154,7 @@ function speakClips(ids, gapMs, onDone, opts){
                      ctx: narrationContext()};
   if(!soundOn) return;
   stopVoice();
+  if(clips.length) duckBGM(true);
   voiceGapMs = gapMs==null ? 70 : gapMs;
   voiceDoneCb = onDone || null;
   const token = voiceToken;
@@ -2866,7 +2995,8 @@ function newResetGate(wrong){
 function openSettings(){
   if(choosingUser) return;   /* name is being read on user-select */
   lockReset(); resetDone = ""; sTap(); renderSettings(); }
-function closeSettings(){ lockReset(); resetDone = ""; $("settingsRoot").innerHTML = ""; }
+function closeSettings(){ lockReset(); resetDone = ""; stopBgmPreview();
+  $("settingsRoot").innerHTML = ""; }
 function renderDemoBadge(){ $("demoBadge").classList.toggle("hidden", !demoMode); }
 /* saved-data reset: records + difficulty back to the start
    (name, icon and sound stay). Always two steps so a stray tap
@@ -3029,6 +3159,18 @@ function renderSettings(){
               <button class="sound-btn ${u.sound===false?"on":""}" data-sound="off" aria-pressed="${u.sound===false}">オフ</button>
             </div>
           </div>
+          <div class="sound-row bgm-sample-row">
+            <div><b>BGMサンプル</b><small>日本ステージの 曲（ループ）</small></div>
+            <div class="sound-btns">
+              <button class="sound-btn ${bgmPreviewPlaying("japan")?"on":""}" data-bgm-sample="japan" aria-pressed="${bgmPreviewPlaying("japan")}">${bgmPreviewPlaying("japan")?"■ とめる":"▶ きいてみる"}</button>
+            </div>
+          </div>
+          <div class="sound-row bgm-sample-row">
+            <div><b>BGMサンプル</b><small>トルコステージの 曲（ループ）</small></div>
+            <div class="sound-btns">
+              <button class="sound-btn ${bgmPreviewPlaying("turkey")?"on":""}" data-bgm-sample="turkey" aria-pressed="${bgmPreviewPlaying("turkey")}">${bgmPreviewPlaying("turkey")?"■ とめる":"▶ きいてみる"}</button>
+            </div>
+          </div>
           <p class="set-note">たしざん・ひきざんの もんだいだよ。かえた むずかしさは つぎの もんだいから つかわれるよ。</p>
         </div>
       </div>
@@ -3083,18 +3225,33 @@ function renderSettings(){
       const x = curUser(); x.level = b.dataset.level; level = x.level;
       saveState(); sTap(); renderSettings(); renderUserChip(); renderOpening();
     }));
-  document.querySelectorAll(".sound-btn").forEach(b=>
+  document.querySelectorAll(".sound-btn[data-sound]").forEach(b=>
     b.addEventListener("click", ()=>{
       const x = curUser();
       x.sound = b.dataset.sound==="on";
       soundOn = x.sound;
       saveState();
       if(soundOn){ sTap(); if(currentScreen==="game") startBGM(); }
-      else { stopBGM(); stopVoice(); }
+      else { stopBGM(); stopVoice(); stopBgmPreview(); }
       renderSettings(); renderUserChip();
       const sb = $("soundBtn");
       if(sb){ sb.innerHTML = speakerSVG(soundOn); sb.classList.toggle("off", !soundOn); }
     }));
+  document.querySelectorAll("[data-bgm-sample]").forEach(bgmBtn=>{
+    bgmBtn.addEventListener("click", ()=>{
+      toggleBgmPreview(bgmBtn.dataset.bgmSample);
+      /* sync every sample button: switching tracks turns the
+         other country's button back to きいてみる */
+      document.querySelectorAll("[data-bgm-sample]").forEach(b=>{
+        const playing = bgmPreviewPlaying(b.dataset.bgmSample) ||
+          (b === bgmBtn && bgmPreviewId === b.dataset.bgmSample &&
+           bgmPreviewEl && !bgmPreviewEl.paused);
+        b.textContent = playing ? "■ とめる" : "▶ きいてみる";
+        b.classList.toggle("on", playing);
+        b.setAttribute("aria-pressed", String(playing));
+      });
+    });
+  });
   wireDemoBtns();
   document.querySelectorAll(".icon-pick").forEach(b=>
     b.addEventListener("click", ()=>{
