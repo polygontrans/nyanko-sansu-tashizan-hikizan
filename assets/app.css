@@ -2851,14 +2851,17 @@ img.food-img{display:block;width:100%;height:100%;object-fit:contain;
 .cat.run .run-frame.f1{animation-name:runframeSmooth1}
 .cat.run .run-frame.f2{animation-name:runframeSmooth2}
 .cat.run .run-frame.f3{animation-name:runframeSmooth3}
-/* each handover crossfades for 4% of the cycle (about 18ms) */
+/* hard pose switch, no crossfade (2027-01-01): the old 18ms
+   crossfade showed two half-transparent poses at every handover,
+   which read as flicker / blur while running ("チラチラしてみえる").
+   One pose is fully opaque at all times, like a sprite cycle. */
 @keyframes runframeSmooth1{
-  0%,21%{opacity:1}25%,96%{opacity:0}100%{opacity:1}}
+  0%,24.999%{opacity:1}25%,100%{opacity:0}}
 @keyframes runframeSmooth2{
-  0%,21%{opacity:0}25%,46%{opacity:1}50%,71%{opacity:0}
-  75%,96%{opacity:1}100%{opacity:0}}
+  0%,24.999%{opacity:0}25%,49.999%{opacity:1}50%,74.999%{opacity:0}
+  75%,100%{opacity:1}}
 @keyframes runframeSmooth3{
-  0%,46%{opacity:0}50%,71%{opacity:1}75%,100%{opacity:0}}
+  0%,49.999%{opacity:0}50%,74.999%{opacity:1}75%,100%{opacity:0}}
 
 /* head nearly level: only a small body bounce remains */
 .cat.run,#game.fever .cat.run{
