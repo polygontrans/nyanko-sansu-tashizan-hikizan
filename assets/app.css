@@ -7078,3 +7078,38 @@ html,body,#wrap{background-color:#2FA8B0;
 .castle-actors .cat:not(.rival-cat){width:26cqh;height:26cqh}
 @media (prefers-reduced-motion:reduce){
   .castle-bg img,.castle-plate,.castle-bubble{animation:none}}
+
+/* ================================================================
+   BLINK FIX + SCENE TAP GUARD (2027-01-01, user report: nobody
+   blinks any more; the castle gate and the king greeting were
+   skipped straight to the feast).
+   Blink: the clip-path sweep in container units was so brief
+   (eyes fully shut ~70ms) and fragile on iOS Safari that it read
+   as no blinking at all. The closed-eye painting differs from
+   the open one ONLY at the eyes (verified pixel diff), so the
+   static cats simply swap the whole painting with opacity and
+   hold the eyes shut ~0.3s -- clearly visible, like before.
+   Running cats keep an eye band (percentage insets, no container
+   units) so the run cycle keeps moving underneath.
+   Tap guard: invite / castle / king next buttons sit in the
+   same spot; a double tap (or a tap still landing as the screen
+   changes) used to fire through two scenes at once. The button
+   now ignores taps for the first 0.9s of each scene.
+   ================================================================ */
+.char-wrap>img.blink-img{clip-path:none;
+  animation:blinkswap var(--bdur,3.2s) linear infinite;
+  animation-delay:var(--bdelay,0s)}
+.run-sprite>img.blink-img{
+  clip-path:inset(calc((var(--eym,.25) - .11)*100%) 0
+    calc((.89 - var(--eym,.25))*100%) 0);
+  animation:blinkswap var(--bdur,3.2s) linear infinite;
+  animation-delay:var(--bdelay,0s)}
+@keyframes blinkswap{
+  0%,86%{opacity:0}
+  88.5%,96.5%{opacity:1}
+  99%,100%{opacity:0}}
+.char-wrap.sad>img.blink-img{animation:none;opacity:1;
+  clip-path:inset(0 0 calc(100% - (var(--iy) + var(--ih)*(var(--ey1) + .012))) 0)}
+@media (prefers-reduced-motion:reduce){
+  .char-wrap>img.blink-img,.run-sprite>img.blink-img{animation:none;opacity:0}}
+.big-btn.tap-guard{pointer-events:none}

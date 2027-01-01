@@ -5104,6 +5104,16 @@ function cardGetCelebration(c, bossPerfect){
    するね！」 in the rival's own voice (America: the president,
    and the White House instead of a castle). */
 const invitePlace = c => c.id === "america" ? "ホワイトハウス" : "お城";
+/* scene tap guard (2027-01-01): the next buttons of the invite,
+   castle-gate and king-greeting scenes all sit in the same spot,
+   so one double tap (or a tap landing while the screen changes)
+   fired straight through the castle and the king to the feast.
+   Each scene's next button ignores taps for its first 0.9s. */
+function guardNext(id){
+  const b = $(id); if(!b) return;
+  b.classList.add("tap-guard");
+  setTimeout(()=>b.classList.remove("tap-guard"), 900);
+}
 function rivalInvite(c, bossPerfect){
   $("overlayRoot").innerHTML = `
   <div class="tour-screen invite-screen"><div class="nordic-band">${nordicBandHTML()}</div>
@@ -5120,6 +5130,7 @@ function rivalInvite(c, bossPerfect){
   speakClip("rival-invite-"+c.id);
   const im = new Image(); im.src = `assets/castle-${c.id}.webp`;
   bindPawBack(()=>cardGetCelebration(c, bossPerfect));
+  guardNext("inviteNext");
   $("inviteNext").addEventListener("click", ()=>castleGate(c, bossPerfect));
 }
 /* the castle gate (2027-01-01, user request): one scene at the
@@ -5185,6 +5196,7 @@ function castleGate(c, bossPerfect){
   speakClip("castle-"+c.id);
   bindTapReplay(".castle-actors,.castle-bubble,.castle-plate", ["castle-"+c.id]);
   bindPawBack(()=>rivalInvite(c, bossPerfect));
+  guardNext("castleNext");
   $("castleNext").addEventListener("click", ()=>kingWelcome(c, bossPerfect));
 }
 /* one colourful listen-again button per phrase: Japanese meaning,
@@ -5304,6 +5316,7 @@ function kingWelcome(c, bossPerfect){
   bindTapReplay(".king-room,.king-speech", clips, call.gap);
   bindReplayButtons();
   bindPawBack(()=>castleGate(c, bossPerfect));
+  guardNext("kingNext");
   $("kingNext").addEventListener("click", ()=>feastScreen(c));
 }
 function bossGuide(c, step){
