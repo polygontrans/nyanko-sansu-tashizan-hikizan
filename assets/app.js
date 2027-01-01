@@ -1721,15 +1721,29 @@ function sApplause(){
    so the voice stays clear.
    japan:  festival style (shinobue flute, shamisen/koto plucks,
            taiko), 16 bars at 112 BPM = 34.2857 s.
-   turkey: exotic makam Hicaz on D (the Eb->F# augmented 2nd is
-           the signature) over a 9/8 karsilama aksak rhythm
-           (2+2+2+3): breathy ney-like flute with portamento,
-           saz plucks, kanun arpeggios, darbuka doum/tek, bendir
-           and finger cymbals. 12 bars x 9 eighths at 0.27 s per
-           eighth = 29.16 s. */
+   turkey: the user's own track "Istanbul Sprint", made in
+           another app and supplied 2027-01-01 as a 30 s mp3
+           (replaces the in-house versions she did not approve).
+   thailand: the user's own track "Tai Canal Dash (Gamelan
+           Kids) v2", made in another app and supplied
+           2027-01-02 as a 30 s mp3.
+   france: the user's own track "Paris Pursuit", made in
+           another app and supplied 2027-01-02 as a 30 s mp3.
+   italy:  the user's own track "Vespa Run", made in another
+           app and supplied 2027-01-02 as a 30 s mp3.
+   The supplied tracks already loop on the beat (30 s = exact
+   bars, phrase returns to the head, no fade or silence), but
+   the waveform was hard-cut mid-swing at the seam, which can
+   click each loop. Checked 2027-01-02 and fixed with a 40 ms
+   equal-power wrap crossfade (tail blended into head), so
+   each file is now 29.96 s with a continuous seam; the music
+   itself is unchanged. Originals stay in user/files. */
 const BGM_TRACKS = {
-  japan:  {src:"assets/bgm-japan.mp3",  seconds:34.2857},
-  turkey: {src:"assets/bgm-turkey.mp3", seconds:29.16}
+  japan:    {src:"assets/bgm-japan.mp3",  seconds:34.2857},
+  thailand: {src:"assets/bgm-thailand.mp3?v=loop1", seconds:29.96},
+  turkey:   {src:"assets/bgm-turkey.mp3?v=loop1", seconds:29.96},
+  france:   {src:"assets/bgm-france.mp3?v=loop1", seconds:29.96},
+  italy:    {src:"assets/bgm-italy.mp3?v=loop1", seconds:29.96}
 };
 const BGM_VOL = 0.34, BGM_DUCK_VOL = 0.13;
 let bgmTimer = null, bgmStep = 0;
@@ -3166,9 +3180,27 @@ function renderSettings(){
             </div>
           </div>
           <div class="sound-row bgm-sample-row">
+            <div><b>BGMサンプル</b><small>タイステージの 曲（ループ）</small></div>
+            <div class="sound-btns">
+              <button class="sound-btn ${bgmPreviewPlaying("thailand")?"on":""}" data-bgm-sample="thailand" aria-pressed="${bgmPreviewPlaying("thailand")}">${bgmPreviewPlaying("thailand")?"■ とめる":"▶ きいてみる"}</button>
+            </div>
+          </div>
+          <div class="sound-row bgm-sample-row">
             <div><b>BGMサンプル</b><small>トルコステージの 曲（ループ）</small></div>
             <div class="sound-btns">
               <button class="sound-btn ${bgmPreviewPlaying("turkey")?"on":""}" data-bgm-sample="turkey" aria-pressed="${bgmPreviewPlaying("turkey")}">${bgmPreviewPlaying("turkey")?"■ とめる":"▶ きいてみる"}</button>
+            </div>
+          </div>
+          <div class="sound-row bgm-sample-row">
+            <div><b>BGMサンプル</b><small>フランスステージの 曲（ループ）</small></div>
+            <div class="sound-btns">
+              <button class="sound-btn ${bgmPreviewPlaying("france")?"on":""}" data-bgm-sample="france" aria-pressed="${bgmPreviewPlaying("france")}">${bgmPreviewPlaying("france")?"■ とめる":"▶ きいてみる"}</button>
+            </div>
+          </div>
+          <div class="sound-row bgm-sample-row">
+            <div><b>BGMサンプル</b><small>イタリアステージの 曲（ループ）</small></div>
+            <div class="sound-btns">
+              <button class="sound-btn ${bgmPreviewPlaying("italy")?"on":""}" data-bgm-sample="italy" aria-pressed="${bgmPreviewPlaying("italy")}">${bgmPreviewPlaying("italy")?"■ とめる":"▶ きいてみる"}</button>
             </div>
           </div>
           <p class="set-note">たしざん・ひきざんの もんだいだよ。かえた むずかしさは つぎの もんだいから つかわれるよ。</p>
