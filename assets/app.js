@@ -29,6 +29,8 @@ function preloadRun(id){
   if(runPreloaded.has(id)) return;
   runPreloaded.add(id);
   [1,2,3].forEach(n=>{ const i = new Image(); i.src = `assets/run-${id}-${n}.webp`; });
+  [`assets/blink-${id}.webp`,`assets/blink-run-${id}.webp`]
+    .forEach(src=>{ const i = new Image(); i.src = src; });
   if(id === "hero" || id === "heroine" || id === "mofumaru")
     [`assets/${id}-eat-open.webp`,`assets/${id}-eat-chew.webp`,
      `assets/${id}-waa.webp`,`assets/${id}-lose.webp`]
@@ -47,10 +49,10 @@ const COSTUME_CHAR = {kimono:"japan", kimono2:"japan", china:"china",
    their own eye positions. Blink period/phase differ per cat so
    nobody blinks in unison. */
 const CHAR_FACE = {
-  hero:    {ar:1.062, eyes:[[.654,.233],[.792,.235]], fur:"#f89e1a",
-            runAr:1.114, runEyes:[[.658,.204],[.788,.211]], bdur:3.1, bdelay:-0.7},
-  heroine: {ar:.977,  eyes:[[.260,.295],[.450,.300]], fur:"#f8e7c8",
-            runAr:1.395, runEyes:[[.695,.265],[.790,.260]], bdur:3.4, bdelay:-1.5},
+  hero:    {ar:1.062, eyes:[[0.630,0.225],[0.780,0.225]], fur:"#f89e1a",
+            runAr:1.114, runEyes:[[0.655,0.200],[0.780,0.200]], bdur:3.1, bdelay:-0.7},
+  heroine: {ar:.977,  eyes:[[0.280,0.270],[0.475,0.285]], fur:"#f8e7c8",
+            runAr:1.395, runEyes:[[0.705,0.290],[0.825,0.280]], bdur:3.4, bdelay:-1.5},
   /* もふまる: hat sits over the crown line, so the crown lands on
      the hat. Eye centres re-measured on the paintings (2027-01-01:
      the old seated centres sat right of the real eyes, and the
@@ -59,27 +61,27 @@ const CHAR_FACE = {
      own measured width and the warm grey fur around the eyes.
      The three run frames now share one 661x572 canvas aligned on
      the eyes, so runEyes fits every pose. */
-  mofumaru:{ar:.884,  eyes:[[.347,.295],[.550,.295]], fur:"#b3a08e", lidw:.105,
-            runAr:1.156, runEyes:[[.700,.318],[.814,.318]], runLidw:.072,
+  mofumaru:{ar:.884,  eyes:[[0.360,0.300],[0.550,0.300]], fur:"#b3a08e", lidw:.105,
+            runAr:1.156, runEyes:[[0.700,0.310],[0.820,0.310]], runLidw:.072,
             bdur:3.7, bdelay:-2.1},
-  japan:   {ar:.886,  eyes:[[.468,.212],[.630,.208]], fur:"#f8c08d",
-            runAr:1.053, runEyes:[[.670,.193],[.801,.195]], bdur:2.7, bdelay:-1.9},
-  china:   {ar:.896,  eyes:[[.308,.193],[.466,.188]], fur:"#f7b274",
-            runAr:1.131, runEyes:[[.626,.194],[.751,.204]], bdur:3.6, bdelay:-2.6},
-  thailand:{ar:.873,  eyes:[[.305,.270],[.468,.280]], fur:"#814a29",
-            runAr:1.142, runEyes:[[.627,.251],[.749,.248]], bdur:2.9, bdelay:-0.3},
-  india:   {ar:.818,  eyes:[[.292,.347],[.446,.345]], fur:"#ee8f22",
-            runAr:.962,  runEyes:[[.688,.320],[.810,.322]], bdur:3.9, bdelay:-3.1},
-  turkey:  {ar:.945,  eyes:[[.590,.292],[.744,.291]], fur:"#fdf0d8",
-            runAr:1.034, runEyes:[[.677,.282],[.821,.283]], bdur:2.5, bdelay:-1.2},
-  italy:   {ar:1.023, eyes:[[.381,.236],[.524,.248]], fur:"#f5ad55",
-            runAr:1.082, runEyes:[[.665,.219],[.792,.216]], bdur:3.3, bdelay:-2.2},
-  france:  {ar:.807,  eyes:[[.312,.239],[.473,.254]], fur:"#60809e",
-            runAr:1.039, runEyes:[[.670,.222],[.791,.221]], bdur:3.8, bdelay:-0.9},
-  spain:   {ar:.902,  eyes:[[.366,.179],[.514,.188]], fur:"#f49625",
-            runAr:1.097, runEyes:[[.680,.196],[.797,.194]], bdur:2.8, bdelay:-1.6},
-  america: {ar:.943,  eyes:[[.265,.238],[.386,.235]], fur:"#9c6332",
-            runAr:1.048, runEyes:[[.652,.217],[.763,.224]], bdur:3.5, bdelay:-2.9}
+  japan:   {ar:.886,  eyes:[[0.430,0.210],[0.605,0.210]], fur:"#f8c08d",
+            runAr:1.053, runEyes:[[0.660,0.185],[0.790,0.185]], bdur:2.7, bdelay:-1.9},
+  china:   {ar:.896,  eyes:[[0.280,0.190],[0.430,0.190]], fur:"#f7b274",
+            runAr:1.131, runEyes:[[0.620,0.185],[0.745,0.185]], bdur:3.6, bdelay:-2.6},
+  thailand:{ar:.873,  eyes:[[0.300,0.285],[0.450,0.285]], fur:"#814a29",
+            runAr:1.142, runEyes:[[0.630,0.255],[0.750,0.255]], bdur:2.9, bdelay:-0.3},
+  india:   {ar:.818,  eyes:[[0.270,0.370],[0.420,0.370]], fur:"#ee8f22",
+            runAr:.962,  runEyes:[[0.680,0.325],[0.800,0.325]], bdur:3.9, bdelay:-3.1},
+  turkey:  {ar:1.071,  eyes:[[0.520,0.305],[0.660,0.305]], fur:"#fdf0d8",
+            runAr:1.034, runEyes:[[0.670,0.285],[0.810,0.285]], bdur:2.5, bdelay:-1.2},
+  italy:   {ar:1.023, eyes:[[0.330,0.230],[0.505,0.230]], fur:"#f5ad55",
+            runAr:1.082, runEyes:[[0.655,0.210],[0.780,0.210]], bdur:3.3, bdelay:-2.2},
+  france:  {ar:.807,  eyes:[[0.300,0.250],[0.450,0.255]], fur:"#60809e",
+            runAr:1.039, runEyes:[[0.655,0.215],[0.775,0.215]], bdur:3.8, bdelay:-0.9},
+  spain:   {ar:.902,  eyes:[[0.360,0.200],[0.510,0.200]], fur:"#f49625",
+            runAr:1.097, runEyes:[[0.670,0.185],[0.795,0.185]], bdur:2.8, bdelay:-1.6},
+  america: {ar:.943,  eyes:[[0.275,0.255],[0.405,0.255]], fur:"#9c6332",
+            runAr:1.048, runEyes:[[0.650,0.215],[0.770,0.215]], bdur:3.5, bdelay:-2.9}
 };
 /* RIGHT front paw (fractions of the static cutout): the kings face
    the viewer, so their right paw is the one on the viewer's LEFT.
@@ -151,7 +153,15 @@ const crownSVG = `<svg class="char-crown" viewBox="0 0 140 92" aria-hidden="true
   <circle cx="118" cy="72" r="3.4" fill="url(#crownRuby)" stroke="#8A5E08" stroke-width="2"/>
   <path d="M64 62 l3.4 4.4 M35 66.6 l2.6 3 M99 66.6 l2.6 3" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>
 </svg>`;
-const lidsHTML = `<span class="lid l1" aria-hidden="true"></span><span class="lid l2" aria-hidden="true"></span>`;
+/* blinking: a baked closed-eye copy of the same painting
+   (assets/blink-<id>.webp / blink-run-<id>.webp, eyes painted shut
+   with the surrounding fur) swept down over the open-eye art by
+   clip-path, like a real eyelid. The old CSS fur-coloured ovals
+   never matched the painted eyes ("瞬きのアニメーションが
+   おかしい", 2027-01-01): they sat off the eyes on several cats
+   and the iris peeked out around the soft oval edge. */
+const blinkImg = (id, run) =>
+  `<img class="blink-img" src="assets/blink-${run ? "run-" : ""}${id}.webp" alt="" aria-hidden="true" draggable="false">`;
 const sadFaceHTML = `<span class="sad-face" aria-hidden="true"><i class="brow b1"></i><i class="brow b2"></i><i class="sad-mouth"></i><i class="sad-tear"></i></span>`;
 /* rival "aa, taberarechatta!" painted sprites (assets/waa-<id>.webp):
    squeezed >< eyes, small round mouth, blush and sweat drops, leaning
@@ -181,9 +191,9 @@ function charImg(id, crown, surprised, run, sad, waa){
   }
   if(run){
     return `<span class="char-wrap${surprised ? " surprised" : ""}"><span class="run-sprite" role="img" aria-label="${art[1]}" style="${faceVars(f,true)}">${[1,2,3].map(n=>
-        `<img class="run-frame f${n}" src="assets/run-${id}-${n}.webp" alt="" draggable="false">`).join("")}${lidsHTML}${crown ? crownSVG : ""}</span></span>`;
+        `<img class="run-frame f${n}" src="assets/run-${id}-${n}.webp" alt="" draggable="false">`).join("")}${blinkImg(id,true)}${crown ? crownSVG : ""}</span></span>`;
   }
-  return `<span class="char-wrap${surprised ? " surprised" : ""}${sad ? " sad" : ""}" style="${faceVars(f,false)}"><img class="char-img" src="${art[0]}" alt="${art[1]}" draggable="false">${lidsHTML}${sad ? sadFaceHTML : ""}${crown ? crownSVG : ""}</span>`;
+  return `<span class="char-wrap${surprised ? " surprised" : ""}${sad ? " sad" : ""}" style="${faceVars(f,false)}"><img class="char-img" src="${art[0]}" alt="${art[1]}" draggable="false">${blinkImg(id,false)}${sad ? sadFaceHTML : ""}${crown ? crownSVG : ""}</span>`;
 }
 function catSVG(body, stripe, accessory, opts){
   opts = opts || {};
@@ -4815,7 +4825,7 @@ const rivalFaceRight = c =>
   ["thailand","india","france","spain","america"].includes(c.id) ? " face-right" : "";
 const rivalCelebrateCat = c => c.id === "china"
   ? `<span class="char-wrap" style="${faceVars({...CHAR_FACE.china,
-      eyes:[[.534,.188],[.692,.193]]}, false)}"><img class="char-img" src="assets/char-china-right.webp" alt="${CHAR_ART.china[1]}" draggable="false">${lidsHTML}</span>`
+      eyes:[[.570,.210],[.720,.210]]}, false)}"><img class="char-img" src="assets/char-china-right.webp" alt="${CHAR_ART.china[1]}" draggable="false">${blinkImg("china-right",false)}</span>`
   : charImg(c.id,false,false);
 (new Image()).src = "assets/char-china-right.webp";
 /* the royal welcome, spoken first in the country's own language:

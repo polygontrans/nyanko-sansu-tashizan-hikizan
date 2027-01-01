@@ -3164,23 +3164,26 @@ img.food-img{display:block;width:100%;height:100%;object-fit:contain;
   --ih:min(100cqh,calc(100cqw*var(--iar,1)));
   --ix:calc((100cqw - var(--iw))/2);
   --iy:calc(100cqh - var(--ih))}
-.char-wrap .lid,.run-sprite .lid{position:absolute;z-index:3;pointer-events:none;
-  width:calc(var(--iw)*var(--lidw,.1));height:calc(var(--iw)*var(--lidw,.1)*.8);
-  border-radius:50%;opacity:0;
-  background:radial-gradient(ellipse at 50% 42%,var(--fur,#f5ad55) 57%,transparent 77%);
-  animation:lidblink var(--bdur,3.2s) linear infinite;animation-delay:var(--bdelay,0s)}
-.char-wrap .lid.l1,.run-sprite .lid.l1{left:calc(var(--ix) + var(--iw)*var(--ex1,.4));
-  top:calc(var(--iy) + var(--ih)*var(--ey1,.22))}
-.char-wrap .lid.l2,.run-sprite .lid.l2{left:calc(var(--ix) + var(--iw)*var(--ex2,.6));
-  top:calc(var(--iy) + var(--ih)*var(--ey2,.22))}
-.lid::after{content:"";position:absolute;left:13%;right:13%;top:46%;height:42%;
-  border-bottom:calc(var(--iw)*.02) solid rgba(62,34,18,.88);border-radius:50%}
-.lid::before{content:"";position:absolute;left:20%;right:20%;top:14%;height:34%;
-  border-bottom:calc(var(--iw)*.011) solid rgba(62,34,18,.28);border-radius:50%}
-@keyframes lidblink{
-  0%,89.5%{opacity:0;transform:translate(-50%,-60%) scaleY(.22)}
-  92.5%,95%{opacity:1;transform:translate(-50%,-50%) scaleY(1)}
-  97.5%,100%{opacity:0;transform:translate(-50%,-60%) scaleY(.22)}}
+/* blinking (2027-01-01 redo): the closed-eye painting sweeps down
+   over the open-eye art and back up, ~0.2s in all, like a real
+   eyelid; the rest of the painting is identical so only the eyes
+   change. No blink while the run cycle is playing: the head moves
+   between poses, so a frame-1 overlay would float off the eyes
+   (the old CSS ovals did exactly that). Standing/stopped cats
+   (frame 1) and every static pose blink as before. */
+.char-wrap>img.blink-img,.run-sprite>img.blink-img{position:absolute;inset:0;
+  width:100%;height:100%;object-fit:contain;object-position:50% 100%;
+  z-index:3;pointer-events:none;-webkit-user-drag:none;user-select:none;
+  opacity:0;clip-path:inset(0 0 100% 0);
+  animation:blinkclose var(--bdur,3.2s) linear infinite;
+  animation-delay:var(--bdelay,0s)}
+.cat.run .run-sprite>img.blink-img{animation:none;opacity:0}
+@keyframes blinkclose{
+  0%,90.6%{opacity:0;clip-path:inset(0 0 88% 0)}
+  91%{opacity:1;clip-path:inset(0 0 88% 0)}
+  93.2%,95.4%{opacity:1;clip-path:inset(0 0 42% 0)}
+  97.6%{opacity:1;clip-path:inset(0 0 88% 0)}
+  98%,100%{opacity:0;clip-path:inset(0 0 88% 0)}}
 /* crown: base sunk onto the head between the ears, slight tilt,
    anchored to the painted image box so it never floats */
 .char-wrap>svg.char-crown,.run-sprite>svg.char-crown{position:absolute;z-index:4;
@@ -3198,7 +3201,7 @@ img.food-img{display:block;width:100%;height:100%;object-fit:contain;
   filter:drop-shadow(0 .8cqh .7cqh rgba(90,50,10,.4))}
 .stamp-actor .char-wrap{z-index:2}
 @media (prefers-reduced-motion:reduce){
-  .char-wrap .lid,.run-sprite .lid{animation:none;opacity:0}
+  .char-wrap>img.blink-img,.run-sprite>img.blink-img{animation:none;opacity:0}
   .char-wrap.surprised{animation:none}}
 /* ================================================================
    SETTINGS FIT + PARENT-GATED RESET (2026-12-29)
@@ -4144,8 +4147,9 @@ img.food-img{display:block;width:100%;height:100%;object-fit:contain;
 
 /* ---- sad face overlay on the painted hero ---- */
 .char-wrap.sad>img.char-img{filter:saturate(.7) brightness(.97)}
-.char-wrap.sad .lid{animation:none;opacity:1;
-  transform:translate(-50%,-94%) scaleY(.62)}
+.char-wrap.sad>img.blink-img{animation:none;opacity:1;
+  filter:saturate(.7) brightness(.97);
+  clip-path:inset(0 0 calc(100% - (var(--iy) + var(--ih)*(var(--ey1) + .012))) 0)}
 .sad-face i{position:absolute;z-index:5;pointer-events:none;display:block}
 .sad-face .brow{width:calc(var(--iw)*.07);height:calc(var(--iw)*.018);
   background:rgba(122,59,18,.92);border-radius:99px;
