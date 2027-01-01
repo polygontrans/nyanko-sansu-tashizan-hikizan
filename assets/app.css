@@ -7370,3 +7370,25 @@ html,body,#wrap{background-color:#2FA8B0;
 #souvenirScreen:has(#souvenirDetail:not(:empty)) > .paw-back{visibility:hidden;pointer-events:none}
 /* デモ表示がもどるボタンに重ならないよう左上へ (2027-01-02) */
 .demo-badge{top:.8cqh;bottom:auto}
+
+/* 2027-01-02 recheck (user: フランスでもモフ丸が大きい、他の国も
+   確認して): measured every cat in the race slot -- run painted
+   heights もふまる 40.0cqh vs rivals 38.6-39.5 (チャイ 41.4-43.1,
+   chart 1.08), eat/waa/lose 39.4-40.1 vs rival eat 38.3-39.1, and
+   standing 31.9 vs 31.1 in paired slots: the chart ratio
+   (もふまる 1.025) in all 9 countries, no foreground slot.
+   The giant France screenshot was the old 58x54cqh hero slot
+   still cached on the device, so app.css/app.js cache versions
+   were bumped (20270102h/n) to force the equal-slot CSS in. */
+
+/* speaker mute button beside the gear (2027-01-02, user request:
+   任意で音が消せるように): same round cream button as the gear,
+   one slot to its left, on opening / user-select / map and the
+   other menu screens where the menu music plays. The game screen
+   keeps its own sound button, so this one hides there. */
+.sound-toggle-btn{right:calc(2.4cqw + 7.6cqh)}
+#app[data-screen="opening"] .sound-toggle-btn{top:2.6cqh;
+  right:calc(2.6cqw + 7.6cqh)}
+.sound-toggle-btn svg{width:66%;height:66%;display:block}
+.sound-toggle-btn.off{opacity:.6;color:#8A6D5A}
+.sound-toggle-btn:active{transform:scale(.92)}

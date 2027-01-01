@@ -1620,6 +1620,7 @@ function loadProfiles(){
     const data = JSON.parse(raw);
     if(!data) return;
     demoMode = data.demoMode===true;
+    if(data.sound===false) soundOn = false;
     if(!Array.isArray(data.users)) return;
     const seen = new Set();
     users = data.users.filter(sv=>sv && typeof sv.name==="string" && sv.name.trim())
@@ -1663,7 +1664,7 @@ function applyUser(){
   rareCards = u.rareCards || (u.rareCards = {});
 }
 function saveState(){
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({currentUserId:currentUserId, users:users, demoMode:demoMode})); }catch(e){}
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({currentUserId:currentUserId, users:users, demoMode:demoMode, sound:soundOn})); }catch(e){}
 }
 loadProfiles(); applyUser(); saveState(); /* persist challenge -> 20まで migration */
 
@@ -1672,6 +1673,9 @@ loadProfiles(); applyUser(); saveState(); /* persist challenge -> 20まで migra
 let audioCtx = null;
 function tone(freq, t0, dur, type, vol){
   if(!soundOn) return;
+  /* never create the context before the first gesture (iOS would
+     leave it suspended and the BGM silent -- see audioGestureSeen) */
+  if(!audioCtx && !audioGestureSeen) return;
   try{
     if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if(audioCtx.state === "suspended") audioCtx.resume();
@@ -1699,7 +1703,7 @@ const sClear   = () => [523,659,784,1047,1319].forEach((f,i)=>tone(f,i*0.1,0.42,
 const sStamp   = () => { tone(98,0,0.28,"sine",0.32); tone(196,0.02,0.2,"triangle",0.18);
   tone(880,0.14,0.3,"triangle",0.15); tone(1175,0.26,0.42,"triangle",0.16); };
 function sApplause(){
-  if(!soundOn) return;
+  if(!soundOn || (!audioCtx && !audioGestureSeen)) return;
   try{
     if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if(audioCtx.state === "suspended") audioCtx.resume();
@@ -1770,7 +1774,16 @@ const BGM_VOL = 0.34, BGM_DUCK_VOL = 0.13;
 let bgmTimer = null, bgmStep = 0;
 let bgmSource = null, bgmGain = null, bgmPlayingId = null, bgmWantedId = null;
 let bgmDucked = false;
-const bgmBuffers = {}, bgmLoading = {};
+const bgmBuffers = {}, bgmLoading = {}, bgmData = {};
+/* iOS only lets an AudioContext actually run when it is created /
+   resumed inside a user gesture. Creating it at page load (the old
+   opening showScreen -> startBGM) left it suspended on the phone:
+   the source was started, bgmPlayingId was set, every later
+   startBGM no-opped, and the opening / user-select / map music
+   never sounded (2027-01-02 user report). So before the first tap
+   we only fetch the mp3 bytes; the context is created and the
+   track decoded + started inside that first gesture. */
+let audioGestureSeen = false;
 const BGM_MELODY = [523,0,587,659, 0,784,659,587, 523,0,587,523, 440,0,392,0,
                     440,0,523,587, 659,0,587,523, 587,659,784,659, 587,0,523,0];
 const BGM_BASS = [131,98,110,98];
@@ -1778,15 +1791,39 @@ function playBgmStep(){
   if(!soundOn) return;
   const i = bgmStep % BGM_MELODY.length;
   const note = BGM_MELODY[i];
-  if(note) tone(note,0,0.24,"triangle",0.032);
-  if(i%8===0) tone(BGM_BASS[(i/8)|0],0,0.7,"sine",0.026);
+  if(note) tone(note,0,0.24,"triangle",0.085);
+  if(i%8===0) tone(BGM_BASS[(i/8)|0],0,0.7,"sine",0.065);
   if(game && game.combo>=3 && i%4===2) tone(1568,0,0.16,"sine",0.018);
   bgmStep++;
 }
 function ensureAudioCtx(){
-  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if(audioCtx.state === "suspended") audioCtx.resume();
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    /* if iOS interrupts the context (voice element, backgrounding)
+       and it later runs again, restart the wanted track instead
+       of staying silent with bgmPlayingId stuck */
+    audioCtx.onstatechange = ()=>{
+      if(audioCtx.state === "running" && soundOn && bgmWantedId &&
+         bgmPlayingId !== bgmWantedId) startFileBGM(bgmWantedId);
+    };
+  }
+  if(audioCtx.state !== "running"){
+    const pr = audioCtx.resume();
+    if(pr && pr.catch) pr.catch(()=>{});
+  }
   return audioCtx;
+}
+function preloadBgmData(id){
+  if(bgmData[id] || bgmLoading[id]) return;
+  bgmLoading[id] = true;
+  fetch(BGM_TRACKS[id].src)
+    .then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(ab=>{ bgmData[id] = ab; bgmLoading[id] = false;
+      /* the first tap may have landed while fetching */
+      if(audioGestureSeen && bgmWantedId === id && soundOn &&
+         bgmPlayingId !== id) startFileBGM(id); })
+    .catch(()=>{ bgmLoading[id] = false;
+      if(audioGestureSeen && bgmWantedId === id && soundOn) startSynthBGM(); });
 }
 function duckBGM(on){
   bgmDucked = !!on;
@@ -1796,12 +1833,21 @@ function duckBGM(on){
 }
 function startFileBGM(id){
   bgmWantedId = id;
-  if(bgmPlayingId === id) return;
+  if(!audioGestureSeen){ preloadBgmData(id); return; }
+  if(bgmPlayingId === id && audioCtx && audioCtx.state === "running") return;
   stopFileBGM();
   let ctx;
   try{ ctx = ensureAudioCtx(); }catch(e){ startSynthBGM(); return; }
   const begin = buf=>{
     if(bgmWantedId !== id || !soundOn || bgmPlayingId === id) return;
+    if(ctx.state !== "running"){
+      /* never mark a track playing on a suspended context: resume
+         and begin again once it actually runs */
+      const pr = ctx.resume();
+      if(pr && pr.then) pr.then(()=>begin(buf)).catch(()=>{});
+      return;
+    }
+    if(bgmTimer){ clearInterval(bgmTimer); bgmTimer = null; }
     /* trim mp3 encoder-delay silence at the head */
     let trim = 0;
     try{
@@ -1829,14 +1875,13 @@ function startFileBGM(id){
     bgmPlayingId = id;
   };
   if(bgmBuffers[id]){ begin(bgmBuffers[id]); return; }
-  if(bgmLoading[id]) return;
-  bgmLoading[id] = true;
-  fetch(BGM_TRACKS[id].src)
-    .then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-    .then(ab=>ctx.decodeAudioData(ab))
-    .then(buf=>{ bgmBuffers[id] = buf; bgmLoading[id] = false; begin(buf); })
-    .catch(()=>{ bgmLoading[id] = false;
-      if(bgmWantedId === id && soundOn) startSynthBGM(); });
+  if(bgmData[id]){
+    ctx.decodeAudioData(bgmData[id].slice(0))
+      .then(buf=>{ bgmBuffers[id] = buf; begin(buf); })
+      .catch(()=>{ if(bgmWantedId === id && soundOn) startSynthBGM(); });
+    return;
+  }
+  preloadBgmData(id);
 }
 function stopFileBGM(){
   if(bgmSource){
@@ -1866,7 +1911,13 @@ const MENU_BGM_SCREENS = ["opening","userselect","register","home",
   "passportScreen","cardsScreen","souvenirScreen","wordsScreen"];
 function startBGM(){
   if(!soundOn) return;
-  const id = game && game.country ? game.country.id : "menu";
+  /* menu screens -- opening, user select and the map included --
+     always play the menu track, even right after a stage when
+     game.country still holds the country just played */
+  let onMenu = false;
+  try{ onMenu = MENU_BGM_SCREENS.includes(currentScreen); }catch(e){}
+  const id = onMenu ? "menu"
+    : (game && game.country ? game.country.id : "menu");
   if(BGM_TRACKS[id]){ startFileBGM(id); return; }
   bgmWantedId = null;
   startSynthBGM();
@@ -2577,9 +2628,21 @@ function showScreen(id){
   $("gearBtn").classList.toggle("hidden",
     !(id==="opening" || (users.length &&
       (id==="userselect" || id==="home" || id==="passportScreen" || id==="cardsScreen" || id==="souvenirScreen" || id==="wordsScreen"))));
-  /* menu music (no-op while it is already playing; before the
-     first tap the context is suspended and the pointerdown
-     unlock below resumes it) */
+  /* speaker button beside the gear on every menu screen (opening,
+     user select, map, collections) so the music/voice can be
+     muted right there, not only deep in settings or in a stage;
+     the game screen has its own sound button */
+  const msb = $("menuSoundBtn");
+  if(msb){
+    msb.classList.toggle("hidden", !MENU_BGM_SCREENS.includes(id));
+    msb.innerHTML = speakerSVG(soundOn);
+    msb.classList.toggle("off", !soundOn);
+    msb.setAttribute("aria-pressed", String(soundOn));
+    msb.setAttribute("aria-label", soundOn ? "おとを けす" : "おとを だす");
+  }
+  /* menu music: before the first tap only the mp3 bytes are
+     fetched; the first gesture creates/resumes the context and
+     starts the track (see audioGestureSeen) */
   if(MENU_BGM_SCREENS.includes(id)) startBGM();
 }
 function isRare(c, kind, stage){ return kind==="food" && hasRareCard(c, stage||STAGES); }
@@ -2991,7 +3054,7 @@ function createUser(){
   const name = $("regName").value.trim().slice(0,8);
   if(!name || users.length>=MAX_USERS) return;
   const u = {id:newUserId(), name:name, icon:regIcon, hero:heroIdOf({icon:regIcon}), level:regLevel, startLevel:regLevel,
-    sound:true, superUnlocked:false, hardCleared:{}, stampDates:{}, kingCards:{}, souvenirs:{}, levelCleared:{lv5:{},lv10:{},lv20:{},lv100:{}}, levelUpDone:{}, cleared:{}, stageProgress:{}, attemptFlaws:{}, rareCards:{}, resume:null};
+    sound:soundOn, superUnlocked:false, hardCleared:{}, stampDates:{}, kingCards:{}, souvenirs:{}, levelCleared:{lv5:{},lv10:{},lv20:{},lv100:{}}, levelUpDone:{}, cleared:{}, stageProgress:{}, attemptFlaws:{}, rareCards:{}, resume:null};
   users.push(u);
   currentUserId = u.id; applyUser(); saveState();
   sTap(); sJump(); confetti(36);
@@ -3344,6 +3407,10 @@ function renderSettings(){
       renderSettings(); renderUserChip();
       const sb = $("soundBtn");
       if(sb){ sb.innerHTML = speakerSVG(soundOn); sb.classList.toggle("off", !soundOn); }
+      const msb = $("menuSoundBtn");
+      if(msb){ msb.innerHTML = speakerSVG(soundOn);
+        msb.classList.toggle("off", !soundOn);
+        msb.setAttribute("aria-pressed", String(soundOn)); }
     }));
   document.querySelectorAll("[data-bgm-sample]").forEach(bgmBtn=>{
     bgmBtn.addEventListener("click", ()=>{
@@ -5991,7 +6058,7 @@ function fullScreen(c){
   preloadVoice(call.clips.concat("fullask-"+c.id, "full-"+c.id,
     "fullexplain-"+c.id, "gift-"+c.id, "souvenirget-"+c.id));
   const im = new Image(); im.src = "assets/gift-box-cut.webp";
-  const im2 = new Image(); im2.src = `assets/souvenir-${c.id}-cut.webp${c.id==="india"||c.id==="japan"?"?v=clean":c.id==="spain"?"?v=clean2":""}`;
+  const im2 = new Image(); im2.src = `assets/souvenir-${c.id}-cut.webp${c.id==="india"||c.id==="japan"||c.id==="france"?"?v=clean":c.id==="spain"?"?v=clean2":""}`;
   const fullClips = call.clips.concat("fullask-"+c.id, "full-"+c.id,
     "fullexplain-"+c.id);
   speakClips(fullClips, call.gap);
@@ -6036,7 +6103,7 @@ function openGiftZoom(host, innerHTML, clips, gap){
 }
 function souvenirZoom(c, host){
   openGiftZoom(host, `<div class="zoom-souvenir">
-      <img src="assets/souvenir-${c.id}-cut.webp${c.id==="india"||c.id==="japan"?"?v=clean":c.id==="spain"?"?v=clean2":""}"
+      <img src="assets/souvenir-${c.id}-cut.webp${c.id==="india"||c.id==="japan"||c.id==="france"?"?v=clean":c.id==="spain"?"?v=clean2":""}"
         alt="${c.name}の おみやげ ${c.souvenir.name}" draggable="false">
       <aside class="zoom-caption">
         <b>${c.souvenir.name}</b>
@@ -6100,7 +6167,7 @@ function giftClimaxHTML(c, settled){
     </div>
     <div class="climax-gift souvenir-gift souvenir-${c.id}" id="souvenirGift">
       <span class="gift-glow" aria-hidden="true"></span>
-      <img src="assets/souvenir-${c.id}-cut.webp${c.id==="india"||c.id==="japan"?"?v=clean":c.id==="spain"?"?v=clean2":""}"
+      <img src="assets/souvenir-${c.id}-cut.webp${c.id==="india"||c.id==="japan"||c.id==="france"?"?v=clean":c.id==="spain"?"?v=clean2":""}"
         alt="${c.name}の おみやげ ${c.souvenir.name}" draggable="false">
       <span class="gift-shadow" aria-hidden="true"></span>
       <div class="souvenir-caption">
@@ -6228,11 +6295,18 @@ function quitGame(){
 }
 function toggleSound(){
   soundOn = !soundOn;
-  curUser().sound = soundOn;
+  const u = curUser(); if(u) u.sound = soundOn;
   saveState();
-  if(!soundOn){ stopVoice(); stopBGM(); }
+  if(!soundOn){ stopVoice(); stopBGM(); stopBgmPreview(); }
   const b = $("soundBtn");
   if(b){ b.innerHTML = speakerSVG(soundOn); b.classList.toggle("off", !soundOn); }
+  const msb = $("menuSoundBtn");
+  if(msb){
+    msb.innerHTML = speakerSVG(soundOn);
+    msb.classList.toggle("off", !soundOn);
+    msb.setAttribute("aria-pressed", String(soundOn));
+    msb.setAttribute("aria-label", soundOn ? "おとを けす" : "おとを だす");
+  }
   renderUserChip();
   if(soundOn){ sTap(); startBGM(); }
 }
@@ -6434,18 +6508,27 @@ $("cardTabPlace").addEventListener("click", ()=>{ cardKind="place"; sTap(); rend
   $("cardTabFood").addEventListener("click", ()=>{ cardKind="food"; sTap(); renderCards(); });
   $("cardTabKing").addEventListener("click", ()=>{ cardKind="king"; sTap(); renderCards(); });
 $("gearBtn").addEventListener("click", openSettings);
+$("menuSoundBtn").addEventListener("click", toggleSound);
 $("userChip").addEventListener("click", openSettings);
-document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeSettings(); });
-document.addEventListener("pointerdown", ()=>{
+document.addEventListener("keydown", e=>{
+  audioGestureSeen = true;
+  if(e.key==="Escape") closeSettings();
+});
+const audioGesture = ()=>{
+  audioGestureSeen = true;
   unlockVoice();
   if(!soundOn) return;
-  try{
-    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if(audioCtx.state === "suspended") audioCtx.resume();
-  }catch(e){}
+  try{ ensureAudioCtx(); }catch(e){}
   if((game && currentScreen==="game") ||
      MENU_BGM_SCREENS.includes(currentScreen)) startBGM();
-}, {passive:true});
+};
+document.addEventListener("pointerdown", audioGesture, {passive:true});
+document.addEventListener("touchend", audioGesture, {passive:true});
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden || !soundOn || !bgmWantedId) return;
+  try{ ensureAudioCtx(); }catch(e){}
+  if(bgmPlayingId !== bgmWantedId) startFileBGM(bgmWantedId);
+});
 document.querySelectorAll("[data-nordic]").forEach(e=>{ e.innerHTML = nordicBandHTML(); });
 let openingStarting = false;
 function startFromOpening(){
