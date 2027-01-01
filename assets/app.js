@@ -22,7 +22,7 @@ const CHAR_ART = {
   turkey:  ["assets/char-turkey.webp",  "まっしろでナザールボンジュウの ライバルねこ ナザル"],
   italy:   ["assets/char-italy.webp",   "オールをもった ライバルねこ オリーブ"],
   france:  ["assets/char-france.webp",  "ベレーぼうとバラの ライバルねこ ブリオッシュ"],
-  spain:   ["assets/char-spain.webp",   "あかいフラメンコドレスの ライバルねこ ルナ"],
+  spain:   ["assets/char-spain.webp?v=2",   "あかいフラメンコドレスの ライバルねこ ルナ"],
   america: ["assets/char-america.webp", "カウボーイハットの ライバルねこ ジャック"]
 };
 Object.values(CHAR_ART).forEach(a=>{ const i = new Image(); i.src = a[0]; });
@@ -176,7 +176,7 @@ const crownSVG = `<svg class="char-crown" viewBox="0 0 140 92" aria-hidden="true
    おかしい", 2027-01-01): they sat off the eyes on several cats
    and the iris peeked out around the soft oval edge. */
 const blinkImg = (id, run) =>
-  `<img class="blink-img" src="assets/blink-${run ? "run-" : ""}${id}.webp" alt="" aria-hidden="true" draggable="false">`;
+  `<img class="blink-img" src="assets/blink-${run ? "run-" : ""}${id}.webp${id==="spain"&&!run?"?v=2":""}" alt="" aria-hidden="true" draggable="false">`;
 const sadFaceHTML = `<span class="sad-face" aria-hidden="true"><i class="brow b1"></i><i class="brow b2"></i><i class="sad-mouth"></i><i class="sad-tear"></i></span>`;
 /* rival "aa, taberarechatta!" painted sprites (assets/waa-<id>.webp):
    squeezed >< eyes, small round mouth, blush and sweat drops, leaning
@@ -202,13 +202,13 @@ function charImg(id, crown, surprised, run, sad, waa){
      they move with the head in every animation. */
   if(run && waa && WAA_FACE[id]){
     const wf = WAA_FACE[id];
-    return `<span class="char-wrap" style="--ar:${wf.ar};--iar:${(1/wf.ar).toFixed(4)};--ccx:${wf.ccx};--cbase:${wf.cbase};--cw:${wf.cw}"><img class="char-img" src="assets/waa-${id}.webp" alt="＞＜の目で あちゃー！さきに たべられちゃった！と さけぶ ${art[1]}" draggable="false">${crown ? crownSVG : ""}</span>`;
+    return `<span class="char-wrap" data-char="${id}" style="--ar:${wf.ar};--iar:${(1/wf.ar).toFixed(4)};--ccx:${wf.ccx};--cbase:${wf.cbase};--cw:${wf.cw}"><img class="char-img" src="assets/waa-${id}.webp" alt="＞＜の目で あちゃー！さきに たべられちゃった！と さけぶ ${art[1]}" draggable="false">${crown ? crownSVG : ""}</span>`;
   }
   if(run){
-    return `<span class="char-wrap${surprised ? " surprised" : ""}"><span class="run-sprite" role="img" aria-label="${art[1]}" style="${faceVars(f,true)}">${[1,2,3].map(n=>
+    return `<span class="char-wrap${surprised ? " surprised" : ""}" data-char="${id}"><span class="run-sprite" role="img" aria-label="${art[1]}" style="${faceVars(f,true)}">${[1,2,3].map(n=>
         `<img class="run-frame f${n}" src="assets/run-${id}-${n}.webp" alt="" draggable="false">`).join("")}${blinkImg(id,true)}${crown ? crownSVG : ""}</span></span>`;
   }
-  return `<span class="char-wrap${surprised ? " surprised" : ""}${sad ? " sad" : ""}" style="${faceVars(f,false)}"><img class="char-img" src="${art[0]}" alt="${art[1]}" draggable="false">${blinkImg(id,false)}${sad ? sadFaceHTML : ""}${crown ? crownSVG : ""}</span>`;
+  return `<span class="char-wrap${surprised ? " surprised" : ""}${sad ? " sad" : ""}" data-char="${id}" style="${faceVars(f,false)}"><img class="char-img" src="${art[0]}" alt="${art[1]}" draggable="false">${blinkImg(id,false)}${sad ? sadFaceHTML : ""}${crown ? crownSVG : ""}</span>`;
 }
 function catSVG(body, stripe, accessory, opts){
   opts = opts || {};
@@ -242,9 +242,9 @@ const HERO_RUN = () => charImg(curHeroId(), false, false, true);
 /* correct answer eating, two frames of the same pose: sample
    No.4 "aan!" mouth wide open, then mouth shut chewing */
 const HERO_EAT = () => { const id = curHeroId();
-  return `<span class="char-wrap"><img class="char-img" src="assets/${id}-eat-open.webp" alt="アーンと おおきく くちを あけて たべる ${heroMeta(id).alt}" draggable="false"></span>`; };
+  return `<span class="char-wrap" data-char="${id}"><img class="char-img" src="assets/${id}-eat-open.webp" alt="アーンと おおきく くちを あけて たべる ${heroMeta(id).alt}" draggable="false"></span>`; };
 const HERO_CHEW = () => { const id = curHeroId();
-  return `<span class="char-wrap"><img class="char-img" src="assets/${id}-eat-chew.webp" alt="くちを とじて ほっぺを ふくらませて もぐもぐ たべる ${heroMeta(id).alt}" draggable="false"></span>`; };
+  return `<span class="char-wrap" data-char="${id}"><img class="char-img" src="assets/${id}-eat-chew.webp" alt="くちを とじて ほっぺを ふくらませて もぐもぐ たべる ${heroMeta(id).alt}" draggable="false"></span>`; };
 /* rival eating, all 9 countries, same two-frame trick: the
    approved right-facing "aan!" sheet (no food painted in, so it
    fits every dish) then the identical poses mouth-shut chewing.
@@ -252,7 +252,7 @@ const HERO_CHEW = () => { const id = curHeroId();
 function rivalEatImg(id, boss, name, chew){
   const alt = chew ? `くちを とじて ほっぺを ふくらませて もぐもぐ たべる ${name}`
                    : `アーンと おおきく くちを あけて かぶりつく ${name}`;
-  return `<span class="char-wrap"><img class="char-img" src="assets/eat-${id}-${chew ? "chew" : "open"}.webp" alt="${alt}" draggable="false"></span>`;
+  return `<span class="char-wrap" data-char="${id}"><img class="char-img" src="assets/eat-${id}-${chew ? "chew" : "open"}.webp${id==="spain"&&!chew?"?v=2":""}" alt="${alt}" draggable="false"></span>`;
 }
 const RIVAL_EAT = (id, boss, name) => rivalEatImg(id, boss, name, false);
 const RIVAL_CHEW = (id, boss, name) => rivalEatImg(id, boss, name, true);
@@ -260,9 +260,9 @@ const HERO_SAD = () => charImg(curHeroId(), false, false, false, true);
 /* approved sample faces: >< "waa!" while racing (right-facing),
    sample No.3 slump only when the stage is lost */
 const HERO_WAA = () => { const id = curHeroId();
-  return `<span class="char-wrap"><img class="char-img" src="assets/${id}-waa.webp" alt="＞＜の目で わあ！たべられちゃった！と さけぶ ${heroMeta(id).alt}" draggable="false"></span>`; };
+  return `<span class="char-wrap" data-char="${id}"><img class="char-img" src="assets/${id}-waa.webp" alt="＞＜の目で わあ！たべられちゃった！と さけぶ ${heroMeta(id).alt}" draggable="false"></span>`; };
 const HERO_LOSE = () => { const id = curHeroId();
-  return `<span class="char-wrap"><img class="char-img" src="assets/${id}-lose.webp" alt="かたを おとして ガッカリする ${heroMeta(id).alt}" draggable="false"></span>`; };
+  return `<span class="char-wrap" data-char="${id}"><img class="char-img" src="assets/${id}-lose.webp" alt="かたを おとして ガッカリする ${heroMeta(id).alt}" draggable="false"></span>`; };
 const RIVAL = () => charImg("japan", false, false);
 
 function foodArtSrc(f){ return `assets/food-${f.cid}-${f.stage}.webp`; }
@@ -5586,7 +5586,7 @@ function fullScreen(c){
   preloadVoice(call.clips.concat("fullask-"+c.id, "full-"+c.id,
     "fullexplain-"+c.id, "gift-"+c.id, "souvenirget-"+c.id));
   const im = new Image(); im.src = "assets/gift-box-cut.webp";
-  const im2 = new Image(); im2.src = `assets/souvenir-${c.id}-cut.webp${c.id==="india"||c.id==="japan"?"?v=clean":""}`;
+  const im2 = new Image(); im2.src = `assets/souvenir-${c.id}-cut.webp${c.id==="india"||c.id==="japan"?"?v=clean":c.id==="spain"?"?v=clean2":""}`;
   const fullClips = call.clips.concat("fullask-"+c.id, "full-"+c.id,
     "fullexplain-"+c.id);
   speakClips(fullClips, call.gap);
@@ -5648,7 +5648,7 @@ function giftClimaxHTML(c, settled){
     </div>
     <div class="climax-gift souvenir-gift souvenir-${c.id}" id="souvenirGift">
       <span class="gift-glow" aria-hidden="true"></span>
-      <img src="assets/souvenir-${c.id}-cut.webp${c.id==="india"||c.id==="japan"?"?v=clean":""}"
+      <img src="assets/souvenir-${c.id}-cut.webp${c.id==="india"||c.id==="japan"?"?v=clean":c.id==="spain"?"?v=clean2":""}"
         alt="${c.name}の おみやげ ${c.souvenir.name}" draggable="false">
       <span class="gift-shadow" aria-hidden="true"></span>
       <div class="souvenir-caption">

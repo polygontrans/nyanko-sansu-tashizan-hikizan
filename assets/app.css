@@ -6338,17 +6338,17 @@ img.food-img{display:block;width:100%;height:100%;object-fit:contain;
   61.5%{transform:translate(var(--rx2),var(--ry2)) rotate(-1deg) scale(1.13,.8)}
   66%{transform:translate(var(--rx2),calc(var(--ry2) + .4cqh)) rotate(-1deg) scale(1.06,.9)}
   76%{transform:translate(calc((var(--rx2) + var(--rx3))/2),calc(var(--ry3) - 26cqh)) rotate(-6deg) scale(.8)}
-  88%{transform:translate(var(--rx3),calc(var(--ry3) + 1.4cqh)) rotate(1deg) scale(.71,.55)}
-  94%{transform:translate(var(--rx3),calc(var(--ry3) - 1.2cqh)) rotate(-1deg) scale(.62,.67)}
-  100%{transform:translate(var(--rx3),var(--ry3)) rotate(0) scale(.64);opacity:1}}
+  88%{transform:translate(var(--rx3),calc(var(--ry3) + 1.4cqh)) rotate(1deg) scale(.80,.62)}
+  94%{transform:translate(var(--rx3),calc(var(--ry3) - 1.2cqh)) rotate(-1deg) scale(.70,.75)}
+  100%{transform:translate(var(--rx3),var(--ry3)) rotate(0) scale(.72);opacity:1}}
 .passport-ceremony.done .rival-stamp-actor{animation:none;opacity:1;
   visibility:visible;
-  transform:translate(var(--rx3),var(--ry3)) scale(.64)}
+  transform:translate(var(--rx3),var(--ry3)) scale(.72)}
 /* つぎへ centred under the passport on the right */
 .stamp-next2{left:63.05cqw}
 @media (prefers-reduced-motion:reduce){
   .rival-stamp-actor{animation:none;opacity:1;visibility:visible;
-    transform:translate(var(--rx3),var(--ry3)) scale(.64)}}
+    transform:translate(var(--rx3),var(--ry3)) scale(.72)}}
 
 /* map pins + side menu balance (2026-12-31): country name on
    white, yellow クリア！ under the name, no star marks; the
@@ -7113,3 +7113,27 @@ html,body,#wrap{background-color:#2FA8B0;
 @media (prefers-reduced-motion:reduce){
   .char-wrap>img.blink-img,.run-sprite>img.blink-img{animation:none;opacity:0}}
 .big-btn.tap-guard{pointer-events:none}
+
+/* ================================================================
+   CHARACTER HEIGHT SCALE (2027-01-01)
+   Canonical heights from the all-character height chart
+   (your_files/にゃんこ算数_全キャラクター身長一覧.png):
+   hero = mofumaru = every rival = 1.00, heroine = 0.88 (small),
+   india 1.08 (the peacock feather eats his body height),
+   royals bigger. Paired scenes used to draw the rival much
+   larger than the hero (result 44 vs 34, invite 42 vs 29,
+   celebration 38 vs 27) -- now both stand the same height.
+   ================================================================ */
+.char-wrap[data-char="heroine"]{scale:.88;transform-origin:50% 100%}
+.char-wrap[data-char="india"]{scale:1.08;transform-origin:50% 100%}
+.celebration-actors .rival-cat,.celebration-actors .boss-cat{width:34cqh;height:34cqh}
+.celebration-actors .cat:not(.rival-cat):not(.boss-cat){width:34cqh;height:34cqh}
+.invite-actors .rival-cat{width:36cqh;height:36cqh}
+.invite-actors .cat:not(.rival-cat){width:36cqh;height:36cqh}
+.result-cats .rival-result{width:38cqh;height:38cqh}
+.result-cats .hero-result{width:38cqh;height:38cqh}
+.tour-actors .cat{width:30cqh;height:30cqh}
+.tour-actors .boss-cat{width:30cqh;height:30cqh}
+.king-actors .boss-cat{width:38cqh;height:38cqh}
+.king-actors .cat:not(.boss-cat){width:27cqh;height:27cqh}
+.actor.boss{width:32cqh;height:32cqh}
