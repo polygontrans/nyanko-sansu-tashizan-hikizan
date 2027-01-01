@@ -33,8 +33,8 @@ function preloadRun(id){
   if(runPreloaded.has(id)) return;
   runPreloaded.add(id);
   [1,2,3].forEach(n=>{ const i = new Image(); i.src = `assets/run-${id}-${n}.webp`; });
-  [`assets/blink-${id}.webp${id==="mofumaru"?"?v=mofu3":id==="japan"?"?v=mugi2":""}`,
-   `assets/blink-run-${id}.webp${id==="mofumaru"?"?v=mofu3":id==="japan"?"?v=mugi2":""}`]
+  [`assets/blink-${id}.webp${id==="mofumaru"?"?v=mofu3":id==="japan"?"?v=mugi2":"?v=blink2"}`,
+   `assets/blink-run-${id}.webp${id==="mofumaru"?"?v=mofu3":id==="japan"?"?v=mugi2":"?v=blink2"}`]
     .forEach(src=>{ const i = new Image(); i.src = src; });
   if(id === "mofumaru")
     ["assets/char-mofumaru-sit.webp","assets/blink-mofumaru-sit.webp?v=mofu3"]
@@ -62,7 +62,7 @@ const CHAR_FACE = {
   /* みるくちゃん runs upright on her hind legs like everyone
      else (2027-01-01: she alone was on all fours); new run
      frames + waa pose, eyes re-measured on the paintings */
-  heroine: {ar:.977,  eyes:[[0.280,0.270],[0.475,0.285]], fur:"#f8e7c8",
+  heroine: {ar:.977,  eyes:[[0.360,0.260],[0.520,0.260]], fur:"#f8e7c8",
             runAr:1.052, runEyes:[[0.618,0.245],[0.772,0.248]], bdur:3.4, bdelay:-1.5},
   /* もふまる: hat sits over the crown line, so the crown lands on
      the hat. Eye centres re-measured on the paintings (2027-01-01:
@@ -84,17 +84,17 @@ const CHAR_FACE = {
             bdur:3.7, bdelay:-2.1},
   japan:   {ar:.886,  eyes:[[0.430,0.210],[0.605,0.210]], fur:"#f8c08d",
             runAr:1.053, runEyes:[[0.660,0.185],[0.790,0.185]], bdur:2.7, bdelay:-1.9},
-  china:   {ar:.896,  eyes:[[0.280,0.190],[0.430,0.190]], fur:"#f7b274",
+  china:   {ar:.896,  eyes:[[0.310,0.190],[0.450,0.190]], fur:"#f7b274",
             runAr:1.131, runEyes:[[0.620,0.185],[0.745,0.185]], bdur:3.6, bdelay:-2.6},
   thailand:{ar:.873,  eyes:[[0.300,0.285],[0.450,0.285]], fur:"#814a29",
             runAr:1.142, runEyes:[[0.630,0.255],[0.750,0.255]], bdur:2.9, bdelay:-0.3},
-  india:   {ar:.818,  eyes:[[0.270,0.370],[0.420,0.370]], fur:"#ee8f22",
+  india:   {ar:.818,  eyes:[[0.320,0.360],[0.470,0.360]], fur:"#ee8f22",
             runAr:.962,  runEyes:[[0.680,0.325],[0.800,0.325]], bdur:3.9, bdelay:-3.1},
   turkey:  {ar:1.071,  eyes:[[0.520,0.305],[0.660,0.305]], fur:"#fdf0d8",
             runAr:1.034, runEyes:[[0.670,0.285],[0.810,0.285]], bdur:2.5, bdelay:-1.2},
-  italy:   {ar:1.023, eyes:[[0.330,0.230],[0.505,0.230]], fur:"#f5ad55",
+  italy:   {ar:1.023, eyes:[[0.380,0.240],[0.520,0.240]], fur:"#f5ad55",
             runAr:1.082, runEyes:[[0.655,0.210],[0.780,0.210]], bdur:3.3, bdelay:-2.2},
-  france:  {ar:.807,  eyes:[[0.300,0.250],[0.450,0.255]], fur:"#60809e",
+  france:  {ar:.807,  eyes:[[0.360,0.240],[0.510,0.240]], fur:"#60809e",
             runAr:1.039, runEyes:[[0.655,0.215],[0.775,0.215]], bdur:3.8, bdelay:-0.9},
   spain:   {ar:.902,  eyes:[[0.360,0.200],[0.510,0.200]], fur:"#f49625",
             runAr:1.097, runEyes:[[0.670,0.185],[0.795,0.185]], bdur:2.8, bdelay:-1.6},
@@ -185,8 +185,14 @@ const crownSVG = `<svg class="char-crown" viewBox="0 0 140 92" aria-hidden="true
    and dark eye edge were too thick. New art keeps the natural
    fur with one thin, soft line; cache-busted ?v=mugi2 / ?v=mofu3
    so devices holding the old paintings fetch the new ones. */
+/* 2027-01-02: every remaining cat repainted the same way as
+   むぎ/もふまる -- natural fur lids with one thin, soft line
+   (the old thick black ∪ lines and grey-brown lid ovals are
+   gone); cache-busted ?v=blink2. Eye centres below were
+   re-measured on the paintings at the same time (heroine /
+   china / india / italy / france standing eyes sat off). */
 const blinkImg = (id, run) =>
-  `<img class="blink-img" src="assets/blink-${run ? "run-" : ""}${id}.webp${id==="spain"&&!run?"?v=2":id.indexOf("mofumaru")===0?"?v=mofu3":id==="japan"?"?v=mugi2":""}" alt="" aria-hidden="true" draggable="false">`;
+  `<img class="blink-img" src="assets/blink-${run ? "run-" : ""}${id}.webp${id.indexOf("mofumaru")===0?"?v=mofu3":id==="japan"?"?v=mugi2":"?v=blink2"}" alt="" aria-hidden="true" draggable="false">`;
 const sadFaceHTML = `<span class="sad-face" aria-hidden="true"><i class="brow b1"></i><i class="brow b2"></i><i class="sad-mouth"></i><i class="sad-tear"></i></span>`;
 /* rival "aa, taberarechatta!" painted sprites (assets/waa-<id>.webp):
    squeezed >< eyes, small round mouth, blush and sweat drops, leaning

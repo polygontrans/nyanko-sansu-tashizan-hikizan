@@ -7058,8 +7058,8 @@ html,body,#wrap{background-color:#2FA8B0;
 .castle-nameplate{display:inline-flex;align-items:baseline;gap:1cqw;
   font-size:4.4cqh;padding:.9cqh 2.4cqw}
 .castle-nameplate small{font-size:2.4cqh;font-weight:800;color:#8A5E08}
-.castle-bubble{position:absolute;right:3cqw;bottom:16.5cqh;z-index:4;
-  width:37cqw;background:rgba(255,253,246,.95);
+.castle-bubble{position:absolute;right:3cqw;bottom:20.5cqh;z-index:4;
+  width:36cqw;background:rgba(255,253,246,.95);
   border:.65cqh solid var(--ink);border-radius:3.6cqh;
   padding:2cqh 2cqw;box-shadow:0 1cqh 0 var(--ink);cursor:pointer;
   animation:boardpop .55s cubic-bezier(.2,1.5,.4,1) .25s both}
@@ -7067,7 +7067,7 @@ html,body,#wrap{background-color:#2FA8B0;
   border:1.7cqh solid transparent;border-right-color:var(--ink);border-left:0}
 .castle-rival-name{display:block;font-size:2.5cqh;font-weight:900;
   color:var(--turq-dark);margin-bottom:.5cqh}
-.castle-bubble p{margin:0;font-size:3.35cqh;font-weight:800;
+.castle-bubble p{margin:0;font-size:3.2cqh;font-weight:800;
   line-height:1.5;color:var(--ink)}
 .castle-bubble b{color:var(--red)}
 .castle-go{color:var(--blue)}
@@ -7162,7 +7162,7 @@ html,body,#wrap{background-color:#2FA8B0;
 .char-wrap[data-char="america"]:has(>.run-sprite){scale:.941}
 /* eating / waa / lose poses in the race */
 .char-wrap[data-char="heroine"]:has(>img[src*="-eat-"]){scale:.878}
-.char-wrap[data-char="mofumaru"]:has(>img[src*="-eat-"]){scale:1.127}
+.char-wrap[data-char="mofumaru"]:has(>img[src*="-eat-"]){scale:1.015}
 .char-wrap[data-char="india"]:has(>img[src*="eat-india-"]){scale:1.074}
 .char-wrap[data-char="turkey"]:has(>img[src*="eat-turkey-"]){scale:.990}
 .char-wrap[data-char="japan"]:has(>img[src*="eat-japan-"]),
@@ -7173,7 +7173,7 @@ html,body,#wrap{background-color:#2FA8B0;
 .char-wrap[data-char="spain"]:has(>img[src*="eat-spain-"]),
 .char-wrap[data-char="america"]:has(>img[src*="eat-america-"]){scale:1}
 .char-wrap[data-char="heroine"]:has(>img[src*="-waa"]){scale:.856}
-.char-wrap[data-char="mofumaru"]:has(>img[src*="-waa"]){scale:1.116}
+.char-wrap[data-char="mofumaru"]:has(>img[src*="-waa"]){scale:1.005}
 .char-wrap[data-char="india"]:has(>img[src*="waa-india"]){scale:1.083}
 .char-wrap[data-char="turkey"]:has(>img[src*="waa-turkey"]){scale:1.116}
 .char-wrap[data-char="japan"]:has(>img[src*="waa-japan"]),
@@ -7184,7 +7184,7 @@ html,body,#wrap{background-color:#2FA8B0;
 .char-wrap[data-char="spain"]:has(>img[src*="waa-spain"]),
 .char-wrap[data-char="america"]:has(>img[src*="waa-america"]){scale:1.005}
 .char-wrap[data-char="heroine"]:has(>img[src*="-lose"]){scale:.914}
-.char-wrap[data-char="mofumaru"]:has(>img[src*="-lose"]){scale:1.055}
+.char-wrap[data-char="mofumaru"]:has(>img[src*="-lose"]){scale:.95}
 /* paired scenes: both cats get the same slot, the per-cat
    scales above supply the chart ratio */
 .celebration-actors .rival-cat,.celebration-actors .boss-cat{width:34cqh;height:34cqh}
@@ -7228,3 +7228,21 @@ html,body,#wrap{background-color:#2FA8B0;
 .country-chip.has-resume .stage-dots{flex:none}
 .country-chip.has-resume .stage-dots i{width:2cqh;height:2cqh}
 .country-chip.has-resume .cc-plane-guide{width:16cqh}
+
+/* ================================================================
+   もふまる RACE SIZE + CASTLE BUBBLE (2027-01-02, user report:
+   "モフ丸の大きさがおかしいですばかでかいです" in the Japan and
+   Italy races; castle-gate speech overlapped the なかへ いこう！
+   button). Standing poses already match the approved height
+   chart exactly (もふまる 1.025 x はーにゃん, measured), so they
+   are untouched. In the race the hero slot is a big foreground
+   slot and もふまる's frontal, fluffy painting fills it with
+   ~30% more painted area than はーにゃん at the same height, so
+   he read as a giant next to every rival (all 9 checked: rival
+   painted heights are uniform, India a touch taller per chart).
+   Race poses (run/eat/waa/lose) come down ~10% so his painted
+   area matches はーにゃん's foreground presence; VS/tour run
+   poses keep the chart scale. The castle bubble (raised above)
+   now clears the button for the longest line (Spain) too.
+   ================================================================ */
+#game .actor.hero .char-wrap[data-char="mofumaru"]:has(>.run-sprite){scale:.99}
