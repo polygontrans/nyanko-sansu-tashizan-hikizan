@@ -33,11 +33,11 @@ function preloadRun(id){
   if(runPreloaded.has(id)) return;
   runPreloaded.add(id);
   [1,2,3].forEach(n=>{ const i = new Image(); i.src = `assets/run-${id}-${n}.webp`; });
-  [`assets/blink-${id}.webp${id==="mofumaru"?"?v=mofu2":""}`,
-   `assets/blink-run-${id}.webp${id==="mofumaru"?"?v=mofu2":""}`]
+  [`assets/blink-${id}.webp${id==="mofumaru"?"?v=mofu3":id==="japan"?"?v=mugi2":""}`,
+   `assets/blink-run-${id}.webp${id==="mofumaru"?"?v=mofu3":id==="japan"?"?v=mugi2":""}`]
     .forEach(src=>{ const i = new Image(); i.src = src; });
   if(id === "mofumaru")
-    ["assets/char-mofumaru-sit.webp","assets/blink-mofumaru-sit.webp?v=mofu2"]
+    ["assets/char-mofumaru-sit.webp","assets/blink-mofumaru-sit.webp?v=mofu3"]
       .forEach(src=>{ const i = new Image(); i.src = src; });
   if(id === "hero" || id === "heroine" || id === "mofumaru")
     [`assets/${id}-eat-open.webp`,`assets/${id}-eat-chew.webp`,
@@ -179,8 +179,14 @@ const crownSVG = `<svg class="char-crown" viewBox="0 0 140 92" aria-hidden="true
    never matched the painted eyes ("瞬きのアニメーションが
    おかしい", 2027-01-01): they sat off the eyes on several cats
    and the iris peeked out around the soft oval edge. */
+/* 2027-01-01: むぎ (japan) and もふまる blink art re-painted --
+   the old むぎ eyelids were grey-brown ovals with a thick black
+   line ("変な茶色が混じってる"), and もふまる's closed-eye line
+   and dark eye edge were too thick. New art keeps the natural
+   fur with one thin, soft line; cache-busted ?v=mugi2 / ?v=mofu3
+   so devices holding the old paintings fetch the new ones. */
 const blinkImg = (id, run) =>
-  `<img class="blink-img" src="assets/blink-${run ? "run-" : ""}${id}.webp${id==="spain"&&!run?"?v=2":id.indexOf("mofumaru")===0?"?v=mofu2":""}" alt="" aria-hidden="true" draggable="false">`;
+  `<img class="blink-img" src="assets/blink-${run ? "run-" : ""}${id}.webp${id==="spain"&&!run?"?v=2":id.indexOf("mofumaru")===0?"?v=mofu3":id==="japan"?"?v=mugi2":""}" alt="" aria-hidden="true" draggable="false">`;
 const sadFaceHTML = `<span class="sad-face" aria-hidden="true"><i class="brow b1"></i><i class="brow b2"></i><i class="sad-mouth"></i><i class="sad-tear"></i></span>`;
 /* rival "aa, taberarechatta!" painted sprites (assets/waa-<id>.webp):
    squeezed >< eyes, small round mouth, blush and sweat drops, leaning
@@ -1552,7 +1558,11 @@ const levelInfo = id => LEVELS.find(l=>l.id===id) || (id==="challenge" ? LEVELS[
    ?v=round so devices holding the old oval files fetch the new ones.
    2027-01-01: the icon background itself is recoloured per character
    (みるく pink / もふまる vivid flat yellow, hero cat unchanged turquoise) so
-   whose icon it is reads from across the room; ?v=vividyellow. */
+   whose icon it is reads from across the room; ?v=vividyellow.
+   The yellow もふまる icon still showed the old background on the
+   family's device even with the query bump, so it now lives under
+   a NEW filename (user-icon-mofumaru-yellow.webp): a URL the device
+   has never cached, so the old picture cannot linger. */
 const USER_ICONS = ["cat","milk","mofumaru","rabbit","fox","owl","panda","penguin","bear","frog"];
 const USER_ICON_LABELS = {cat:"ねこ", milk:"しろねこ", mofumaru:"マヌルネコのもふまる", rabbit:"うさぎ", fox:"キツネ",
   owl:"フクロウ", panda:"パンダ", penguin:"ペンギン", bear:"くま", frog:"かえる"};
@@ -1566,6 +1576,8 @@ function normalizeUserIcon(id){
 const userIconLabel = id => USER_ICON_LABELS[normalizeUserIcon(id)];
 function userIconHTML(id){
   const ic = normalizeUserIcon(id);
+  if(ic === "mofumaru")
+    return `<img src="assets/user-icon-mofumaru-yellow.webp?v=vividyellow2" alt="" draggable="false">`;
   return `<img src="assets/user-icon-${ic}.webp?v=vividyellow" alt="" draggable="false">`;
 }
 /* First run starts with NO users: register on the opening screen.
