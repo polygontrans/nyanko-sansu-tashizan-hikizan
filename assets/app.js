@@ -33,8 +33,8 @@ function preloadRun(id){
   if(runPreloaded.has(id)) return;
   runPreloaded.add(id);
   [1,2,3].forEach(n=>{ const i = new Image(); i.src = `assets/run-${id}-${n}.webp`; });
-  [`assets/blink-${id}.webp${id==="mofumaru"?"?v=mofu3":id==="japan"?"?v=mugi2":"?v=blink2"}`,
-   `assets/blink-run-${id}.webp${id==="mofumaru"?"?v=mofu3":id==="japan"?"?v=mugi2":"?v=blink2"}`]
+  [`assets/blink-${id}.webp${id==="mofumaru"?"?v=mofu3":"?v=blink3"}`,
+   `assets/blink-run-${id}.webp${id==="mofumaru"?"?v=mofu3":"?v=blink3"}`]
     .forEach(src=>{ const i = new Image(); i.src = src; });
   if(id === "mofumaru")
     ["assets/char-mofumaru-sit.webp","assets/blink-mofumaru-sit.webp?v=mofu3"]
@@ -192,7 +192,7 @@ const crownSVG = `<svg class="char-crown" viewBox="0 0 140 92" aria-hidden="true
    re-measured on the paintings at the same time (heroine /
    china / india / italy / france standing eyes sat off). */
 const blinkImg = (id, run) =>
-  `<img class="blink-img" src="assets/blink-${run ? "run-" : ""}${id}.webp${id.indexOf("mofumaru")===0?"?v=mofu3":id==="japan"?"?v=mugi2":"?v=blink2"}" alt="" aria-hidden="true" draggable="false">`;
+  `<img class="blink-img" src="assets/blink-${run ? "run-" : ""}${id}.webp${id.indexOf("mofumaru")===0?"?v=mofu3":"?v=blink3"}" alt="" aria-hidden="true" draggable="false">`;
 const sadFaceHTML = `<span class="sad-face" aria-hidden="true"><i class="brow b1"></i><i class="brow b2"></i><i class="sad-mouth"></i><i class="sad-tear"></i></span>`;
 /* rival "aa, taberarechatta!" painted sprites (assets/waa-<id>.webp):
    squeezed >< eyes, small round mouth, blush and sweat drops, leaning
@@ -1755,6 +1755,7 @@ function sApplause(){
    each file is now 29.96 s with a continuous seam; the music
    itself is unchanged. Originals stay in user/files. */
 const BGM_TRACKS = {
+  menu:     {src:"assets/bgm-menu.mp3?v=loop1", seconds:29.96},
   japan:    {src:"assets/bgm-japan.mp3",  seconds:34.2857},
   thailand: {src:"assets/bgm-thailand.mp3?v=loop1", seconds:29.96},
   turkey:   {src:"assets/bgm-turkey.mp3?v=loop1", seconds:29.96},
@@ -1854,10 +1855,19 @@ function startSynthBGM(){
   playBgmStep();
   bgmTimer = setInterval(playBgmStep, 285);
 }
+/* opening / menu screens play the supplied Opening-Sky-Atlas
+   track (assets/bgm-menu.mp3, same 40 ms wrap-crossfade loop
+   fix and loudness as the country tracks, 2027-01-02); a stage
+   plays its country's track. Ceremony overlays (castle, tour,
+   gift) and the result screen stay music-free as before:
+   finishStage/finishCountry stopBGM and showScreen only starts
+   music on menu screens. */
+const MENU_BGM_SCREENS = ["opening","userselect","register","home",
+  "passportScreen","cardsScreen","souvenirScreen","wordsScreen"];
 function startBGM(){
   if(!soundOn) return;
-  const id = game && game.country ? game.country.id : null;
-  if(id && BGM_TRACKS[id]){ startFileBGM(id); return; }
+  const id = game && game.country ? game.country.id : "menu";
+  if(BGM_TRACKS[id]){ startFileBGM(id); return; }
   bgmWantedId = null;
   startSynthBGM();
 }
@@ -2035,10 +2045,21 @@ const VOICE_RERECORDED_JAPAN = new Set([
   "rival-praise-japan","rival-stamp-japan","rival-stamp-unlock-japan",
   "souvenirget-japan","souvenirtalk-japan","thanksword-japan",
   "umai-japan","welcome-japan"]);
+/* 2027-01-02: 会いたいって -- the user picked sample No.4 of the
+   Turkey (Nazar) samples and asked for that reading in all nine
+   countries. No.4 is the line cut with a period at normal speed:
+   「○○が会いたいって。お城に案内するね！」 (America: ホワイト
+   ハウス). Turkey uses the approved sample file itself; the other
+   eight were re-recorded the same way in each rival's own voice
+   (voice identified by acoustic match against the old clips:
+   むぎ/ランラン Impish Jellybean, マリ Tender Chime, チャイ
+   Breezy Bicycle, ナザル Eloquent Lamp, オリーブ Contented
+   Charm, ブリオッシュ Diligent Inkwell, ルナ Twinkling Quilt,
+   ジャック Kindly Bookend). */
 function voiceSrc(id){
   return "assets/voice/" + id + ".mp3" +
     (id === "gift-japan" ? "?v=omiyage"
-     : id === "rival-invite-japan" ? "?v=aitai5"
+     : id.indexOf("rival-invite-") === 0 ? "?v=aitai4"
      : (id === "souvenirget-italy" || id === "souvenirtalk-italy" ||
         id === "tour-italy-2") ? "?v=pisa"
      : (id === "food-china-6" || id === "foodget-china-6") ? "?v=geppei"
@@ -2098,7 +2119,8 @@ function preloadCountryVoice(c){
     "kingintro-b-"+c.id, ...(c.id==="japan" ? ["umai-japan"] : []),
     "kingname-"+c.id+"-hayato", "kingname-"+c.id+"-mirei",
     "kingname-"+c.id+"-mama");
-  for(let i=1;i<=3;i++) ids.push("tour-"+c.id+"-"+i);
+  for(let i=1;i<=3;i++) ids.push("tour-"+c.id+"-"+i,
+                                 "tourtalk-"+c.id+"-"+i);
   for(let i=1;i<=STAGES;i++) ids.push("food-"+c.id+"-"+i, "fooddesc-"+c.id+"-"+i,
                                       "foodget-"+c.id+"-"+i);
   preloadVoice(ids);
@@ -2555,6 +2577,10 @@ function showScreen(id){
   $("gearBtn").classList.toggle("hidden",
     !(id==="opening" || (users.length &&
       (id==="userselect" || id==="home" || id==="passportScreen" || id==="cardsScreen" || id==="souvenirScreen" || id==="wordsScreen"))));
+  /* menu music (no-op while it is already playing; before the
+     first tap the context is suspended and the pointerdown
+     unlock below resumes it) */
+  if(MENU_BGM_SCREENS.includes(id)) startBGM();
 }
 function isRare(c, kind, stage){ return kind==="food" && hasRareCard(c, stage||STAGES); }
 function sparklesHTML(n){
@@ -3194,6 +3220,12 @@ function renderSettings(){
             </div>
           </div>
           <div class="sound-row bgm-sample-row">
+            <div><b>BGMサンプル</b><small>オープニング・メニューの 曲（ループ）</small></div>
+            <div class="sound-btns">
+              <button class="sound-btn ${bgmPreviewPlaying("menu")?"on":""}" data-bgm-sample="menu" aria-pressed="${bgmPreviewPlaying("menu")}">${bgmPreviewPlaying("menu")?"■ とめる":"▶ きいてみる"}</button>
+            </div>
+          </div>
+          <div class="sound-row bgm-sample-row">
             <div><b>BGMサンプル</b><small>日本ステージの 曲（ループ）</small></div>
             <div class="sound-btns">
               <button class="sound-btn ${bgmPreviewPlaying("japan")?"on":""}" data-bgm-sample="japan" aria-pressed="${bgmPreviewPlaying("japan")}">${bgmPreviewPlaying("japan")?"■ とめる":"▶ きいてみる"}</button>
@@ -3307,7 +3339,7 @@ function renderSettings(){
       x.sound = b.dataset.sound==="on";
       soundOn = x.sound;
       saveState();
-      if(soundOn){ sTap(); if(currentScreen==="game") startBGM(); }
+      if(soundOn){ sTap(); startBGM(); }
       else { stopBGM(); stopVoice(); stopBgmPreview(); }
       renderSettings(); renderUserChip();
       const sb = $("soundBtn");
@@ -3380,6 +3412,7 @@ function switchUser(id){
   if(currentScreen==="opening"){
     /* stay on the opening: the select row just re-highlights */
     renderHome(); renderOpening(); renderSettings();
+    startBGM();
     speakSettingsUserName(u);
     return;
   }
@@ -4125,7 +4158,11 @@ function pawBackHTML(){
     aria-label="もどる。まえの がめんに もどって、こえを もういちど きく"><span class="btn-paw" aria-hidden="true">${pawSVG("#0E7C8C")}</span><span>もどる</span></button>`;
 }
 function bindPawBack(fn){
-  const b = $("pawBack");
+  /* settings can open over a ceremony overlay, leaving two #pawBack
+     in the DOM; bind the most recently rendered one (last), not the
+     covered overlay button underneath */
+  const all = document.querySelectorAll("#pawBack");
+  const b = all[all.length-1];
   if(b) b.addEventListener("click", ()=>{ sTap(); stopVoice(); fn(); });
 }
 let navLocked = false;
@@ -5698,7 +5735,13 @@ function bossGuide(c, step){
       ${pawBackHTML()}
     <button class="big-btn tour-next king-next" id="tourNext">${step<c.tour.length?"つぎの ばしょへ ›":"つぎへ ›"}</button>
     </div>`;
-    speakClip("tour-"+c.id+"-"+step);
+    /* long sightseeing talk (2027-01-02, user request): the
+       caption text stays exactly as before, but the voice now
+       goes on for ~20 seconds with researched culture facts
+       (tourtalk-<id>-<step>, narrator voice, opening line =
+       the caption). The short tour-<id>-<step> clips stay for
+       the memorial card, which reads all three spots in a row. */
+    speakClip("tourtalk-"+c.id+"-"+step);
     sTap();
     /* slim top caption only — no greeting explanation here (that is
        explained once at the castle greeting). After a few seconds
@@ -5713,7 +5756,7 @@ function bossGuide(c, step){
     armShrink();
     caption.addEventListener("click", ()=>{
       caption.classList.remove("mini");
-      speakClip("tour-"+c.id+"-"+step);
+      speakClip("tourtalk-"+c.id+"-"+step);
       armShrink();
     });
     bindPawBack(()=>{ clearTimeout(shrinkTimer);
@@ -5961,6 +6004,53 @@ function fullScreen(c){
   bindPawBack(()=>feastScreen(c));
   $("fullNext").addEventListener("click", ()=>giftScreen(c));
 }
+/* tap a small gift / card -> it opens BIG in the centre of the
+   screen and its explanation plays (2027-01-02, user request:
+   the souvenir on the gift stage was too small to see). Tapping
+   the big picture or its caption replays the explanation;
+   tapping outside it (or もどる) closes back to the same screen.
+   Used on the gift climax (souvenir + royal card) and on the
+   result screen's small cards. The collection screens already
+   had this as their detail view. */
+function openGiftZoom(host, innerHTML, clips, gap){
+  if(!host) return;
+  host.querySelectorAll(".gift-zoom").forEach(z=>z.remove());
+  const zoom = document.createElement("div");
+  zoom.className = "gift-zoom";
+  zoom.innerHTML = `<div class="gift-zoom-inner">${innerHTML}</div>
+    <button type="button" class="paw-back zoom-close" aria-label="もどる"><span class="btn-paw" aria-hidden="true">${pawSVG("#0E7C8C")}</span><span>もどる</span></button>`;
+  host.appendChild(zoom);
+  zoom.addEventListener("click", e=>{
+    e.stopPropagation();
+    if(e.target.closest(".zoom-close") ||
+       !e.target.closest(".gift-zoom-inner")){
+      sTap(); stopVoice(); zoom.remove(); return;
+    }
+    if(clips && clips.length)
+      speakClips(clips, gap, null, {repeat:false});
+  });
+  if(clips && clips.length){
+    preloadVoice(clips, true);
+    speakClips(clips, gap, null, {repeat:false});
+  }
+}
+function souvenirZoom(c, host){
+  openGiftZoom(host, `<div class="zoom-souvenir">
+      <img src="assets/souvenir-${c.id}-cut.webp${c.id==="india"||c.id==="japan"?"?v=clean":c.id==="spain"?"?v=clean2":""}"
+        alt="${c.name}の おみやげ ${c.souvenir.name}" draggable="false">
+      <aside class="zoom-caption">
+        <b>${c.souvenir.name}</b>
+        <p>${c.souvenir.desc}</p>
+        <small>タップで もういちど きけるよ</small>
+      </aside>
+    </div>`, ["souvenirtalk-"+c.id]);
+}
+function royalCardZoom(c, host){
+  const talk = royalCardTalk(c);
+  openGiftZoom(host,
+    kingCardHTML(c, "", "div") + royalCaptionHTML(c),
+    talk.clips, talk.gap);
+}
 /* 「最後におみやげがあるんだ」 -> the game's biggest climax.
    The child taps the gift box itself and BOTH gifts fly out of
    it onto a dark gold stage: the souvenir as a frameless 3D
@@ -6052,11 +6142,16 @@ function renderGiftClimax(c, settled){
     if(opened) giftScreen(c); else fullScreen(c);
   });
   $("kingCardNext").addEventListener("click", ()=>bossGuide(c,1));
-  $("souvenirGift").addEventListener("click", ()=>{
-    if(opened) speakClip("souvenirget-"+c.id, {repeat:false});
+  /* tapping either gift opens it big in the centre with its
+     explanation (2027-01-02); stopPropagation keeps the global
+     tap-to-replay handler from restarting the reward talk */
+  $("souvenirGift").addEventListener("click", e=>{
+    e.stopPropagation();
+    if(opened) souvenirZoom(c, root);
   });
-  $("royalGift").addEventListener("click", ()=>{
-    if(opened) speakClip("kingcard-"+c.id, {repeat:false});
+  $("royalGift").addEventListener("click", e=>{
+    e.stopPropagation();
+    if(opened) royalCardZoom(c, root);
   });
   if(settled){
     box.disabled = true;
@@ -6139,7 +6234,7 @@ function toggleSound(){
   const b = $("soundBtn");
   if(b){ b.innerHTML = speakerSVG(soundOn); b.classList.toggle("off", !soundOn); }
   renderUserChip();
-  if(soundOn){ sTap(); if(game) startBGM(); }
+  if(soundOn){ sTap(); startBGM(); }
 }
 
 /* ---------- suitcase result ---------- */
@@ -6287,15 +6382,25 @@ function finishCountry(c, ctx){
        タップ待ちのまま終わらないようにする */
     setTimeout(openSuitcase, 2200);
   }
-  /* small result cards: tap to hear that card again */
+  /* small result cards: tap to open that card big in the centre
+     with its explanation (2027-01-02, same as the gift stage) */
   document.querySelectorAll(".result-card-grid .gcard").forEach(b=>
     b.addEventListener("click", ()=>{
       const [id, kind, stageStr] = (b.dataset.card||"").split(":");
-      if(kind === "food") speakClip("foodget-"+id+"-"+stageStr, {repeat:false});
-      else if(kind === "king"){
-        const talk = royalCardTalk(c);
-        speakClips(talk.clips, talk.gap, null, {repeat:false});
-      } else speakClips(memorialCardTalk(c).clips, null, null, {repeat:false});
+      const host = $("result");
+      if(kind === "food"){
+        const stage = Math.min(STAGES, Math.max(1, +stageStr || 1));
+        openGiftZoom(host,
+          stageCardHTML(c, stage, hasRareCard(c,stage) ? "rare" : "", "div"),
+          ["foodget-"+id+"-"+stage]);
+      } else if(kind === "king"){
+        royalCardZoom(c, host);
+      } else {
+        openGiftZoom(host,
+          cardHTML(c, "place").replace("<button", "<div").replace(/<\/button>$/, "</div>") +
+            memorialCaptionHTML(c),
+          memorialCardTalk(c).clips);
+      }
     }));
   $("passportBtn").addEventListener("click", ()=>{ renderPassport(); showScreen("passportScreen"); });
   $("cardsBtn").addEventListener("click", ()=>{ renderCards(); showScreen("cardsScreen"); });
@@ -6338,7 +6443,8 @@ document.addEventListener("pointerdown", ()=>{
     if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if(audioCtx.state === "suspended") audioCtx.resume();
   }catch(e){}
-  if(game && currentScreen==="game") startBGM();
+  if((game && currentScreen==="game") ||
+     MENU_BGM_SCREENS.includes(currentScreen)) startBGM();
 }, {passive:true});
 document.querySelectorAll("[data-nordic]").forEach(e=>{ e.innerHTML = nordicBandHTML(); });
 let openingStarting = false;

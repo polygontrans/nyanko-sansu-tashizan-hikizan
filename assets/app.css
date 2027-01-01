@@ -7246,3 +7246,127 @@ html,body,#wrap{background-color:#2FA8B0;
    now clears the button for the longest line (Spain) too.
    ================================================================ */
 #game .actor.hero .char-wrap[data-char="mofumaru"]:has(>.run-sprite){scale:.99}
+
+/* ================================================================
+   GIFT / CARD ZOOM (2027-01-02, user request): on the gift stage
+   the souvenir was too small to see, so tapping the souvenir or
+   the royal card (and the result screen's small cards) opens it
+   big in the centre over a dimmed stage while its explanation
+   plays; tapping the big picture replays the voice, tapping
+   outside or もどる closes back to the same screen.
+   ================================================================ */
+.gift-zoom{position:absolute;inset:0;z-index:95;display:flex;
+  align-items:center;justify-content:center;
+  background:rgba(7,27,46,.74);cursor:pointer}
+.gift-zoom-inner{display:flex;align-items:center;justify-content:center;
+  gap:3cqw;max-width:97cqw;padding:2cqh 2cqw;
+  animation:cardpop .45s cubic-bezier(.2,1.5,.4,1) both}
+.gift-zoom .gcard{height:86cqh;width:auto;flex:none;cursor:pointer}
+.zoom-souvenir{display:flex;align-items:center;justify-content:center;
+  gap:3cqw;max-width:97cqw}
+.zoom-souvenir img{height:74cqh;max-width:50cqw;object-fit:contain;
+  filter:drop-shadow(0 2.4cqh 2.2cqh rgba(0,0,0,.55))
+    drop-shadow(0 0 4cqh rgba(255,214,107,.6))}
+.zoom-caption{width:min(58cqh,40cqw);background:#FFF9EE;
+  border:.65cqh solid #0F3D4D;border-radius:3.6cqh;
+  box-shadow:0 1.1cqh 0 rgba(15,61,77,.85),0 3cqh 6cqh rgba(0,0,0,.35);
+  padding:2.8cqh 2.4cqw;text-align:left}
+.zoom-caption b{display:block;font-size:5.6cqh;font-weight:900;
+  line-height:1.2;color:#6E1B2E}
+.zoom-caption p{margin:1.6cqh 0 0;font-size:3.9cqh;font-weight:800;
+  line-height:1.6;color:#274B57}
+.zoom-caption small{display:block;margin-top:1.8cqh;font-size:2.8cqh;
+  font-weight:800;color:#7A9BA3}
+.gift-zoom .paw-back{z-index:5}
+@media (prefers-reduced-motion:reduce){
+  .gift-zoom-inner{animation:none}}
+.gift-zoom .detail-caption{width:min(56cqh,38cqw);flex:none}
+
+/* ================================================================
+   2027-01-02: fever without the rain-like stripes.
+   The old fever-glow / dash-lines were repeating-linear-gradient
+   bands across the whole screen, which read as weird vertical
+   rain lines on the phone. Fever is now a golden edge glow with
+   sparkling star grains drifting past, the hero's run-stars grow,
+   and the hero's speed-lines hide during fever (they stay for
+   normal running). Dash is a soft radial flash. */
+.fever-glow{background:
+   radial-gradient(circle,rgba(255,233,168,.95) 0 .55cqh,transparent .85cqh),
+   radial-gradient(circle,rgba(255,255,255,.9) 0 .4cqh,transparent .7cqh),
+   radial-gradient(circle,rgba(242,183,5,.85) 0 .7cqh,transparent 1cqh),
+   radial-gradient(ellipse at 18% 82%,rgba(242,183,5,.42),transparent 36%),
+   radial-gradient(ellipse at 88% 18%,rgba(217,58,43,.28),transparent 38%),
+   radial-gradient(ellipse at center,transparent 50%,rgba(242,183,5,.34) 86%,rgba(238,123,33,.52) 100%);
+  background-size:27cqw 35cqh,19cqw 26cqh,34cqw 44cqh,100% 100%,100% 100%,100% 100%;
+  background-position:0 0,9cqw 12cqh,17cqw 5cqh,0 0,0 0,0 0}
+#game.fever .fever-glow{opacity:1;
+  animation:feverpulse .55s ease-in-out infinite alternate,
+            feverstars 1.15s linear infinite}
+@keyframes feverstars{
+  from{background-position:0 0,9cqw 12cqh,17cqw 5cqh,0 0,0 0,0 0}
+  to{background-position:-27cqw 7cqh,-10cqw 17.2cqh,-17cqw 13.8cqh,0 0,0 0,0 0}}
+#game.fever .actor.hero .speed-lines{opacity:0}
+#game.fever .actor.hero .run-stars{opacity:1;transform:scale(1.45);transform-origin:100% 50%}
+.dash-lines{background:radial-gradient(ellipse at center,
+  rgba(255,249,238,.6),rgba(255,233,168,.28) 45%,transparent 68%)}
+@media (prefers-reduced-motion:reduce){
+  #game.fever .fever-glow{animation:none}}
+
+/* ================================================================
+   RACE SIZE, NO PERSPECTIVE (2027-01-02, user report: もふまる
+   still reads giant in the Thailand/Spain races, and
+   「遠近感とかはつけなくていいです」). The hero used to race in
+   a big foreground slot (58x54cqh, ground line far below the
+   rival's 38x41), so every hero painted ~1.4x the rival's
+   height whatever the height chart says -- frontal, fluffy
+   もふまる most of all. The hero now races in the rival's own
+   slot on the same ground line, so the per-cat chart scales
+   above give the chart ratio directly in all 9 countries:
+   はーにゃん 1.00 / みるくちゃん 0.88 / もふまる 1.025 against
+   rivals 1.00 (チャイ 1.08, ナザル 0.99). The stage-6 boss
+   slot stays bigger (kings are 1.3 on the chart). The old
+   race-only もふまる run shrink (.99) is retired with the
+   foreground slot. Eat/waa/lose poses are re-scaled for the
+   equal slot so nobody grows or shrinks mid-race; the rival
+   eat paintings (wide canvas, painted height only ~30cqh in
+   the slot against ~39 running) come up to running height in
+   every country -- they used to shrink by a quarter to eat.
+   ================================================================ */
+#game .actor.hero{width:38cqh;height:41cqh;bottom:12.6cqh;--b:.72}
+@container (max-aspect-ratio:3/2){
+  #game .actor.hero{width:34cqh;height:37cqh;bottom:14cqh}}
+#game .actor.hero .char-wrap[data-char="mofumaru"]:has(>.run-sprite){scale:1.098}
+/* hero eat/waa/lose at running height in the equal slot */
+#game .actor.hero .char-wrap[data-char="hero"]:has(>img[src*="-eat-"]){scale:1.01}
+#game .actor.hero .char-wrap[data-char="heroine"]:has(>img[src*="-eat-"]){scale:.845}
+#game .actor.hero .char-wrap[data-char="mofumaru"]:has(>img[src*="-eat-"]){scale:1.15}
+#game .actor.hero .char-wrap[data-char="hero"]:has(>img[src*="-waa"]){scale:1.087}
+#game .actor.hero .char-wrap[data-char="heroine"]:has(>img[src*="-waa"]){scale:.93}
+#game .actor.hero .char-wrap[data-char="mofumaru"]:has(>img[src*="-waa"]){scale:1.20}
+#game .actor.hero .char-wrap[data-char="hero"]:has(>img[src*="-lose"]){scale:.95}
+#game .actor.hero .char-wrap[data-char="heroine"]:has(>img[src*="-lose"]){scale:.945}
+#game .actor.hero .char-wrap[data-char="mofumaru"]:has(>img[src*="-lose"]){scale:1.003}
+/* rival eat at running height, all 9 countries (boss slot too) */
+#game .actor.rival .char-wrap:has(>img[src*="eat-"]),
+#game .actor.boss .char-wrap:has(>img[src*="eat-"]){scale:1.29}
+#game .actor.rival .char-wrap[data-char="india"]:has(>img[src*="eat-"]),
+#game .actor.boss .char-wrap[data-char="india"]:has(>img[src*="eat-"]){scale:1.31}
+
+/* castle gate: the red なかへ いこう！ button centred on the
+   explanation bubble above it (2027-01-02, user request:
+   「赤いボタンを説明メニューに合わせて、中揃えに」) -- same
+   right edge and same width as .castle-bubble, text centred */
+.castle-screen .king-next{right:3cqw;width:36cqw;justify-content:center}
+
+/* もどるボタン重なり修正 (2027-01-02): overlay ceremony screens sit
+   over the result/game screens, whose own もどる peeked out beside
+   the overlay's — two buttons, and the peeking one was covered by
+   the overlay so taps did nothing. Hide underlying screens' もどる
+   whenever an overlay (or a card/souvenir detail) is open. */
+#app:has(#overlayRoot:not(:empty)) .screen .paw-back,
+#app:has(#settingsRoot:not(:empty)) .screen .paw-back,
+#app:has(#settingsRoot:not(:empty)) #overlayRoot .paw-back{visibility:hidden;pointer-events:none}
+#cardsScreen:has(#cardDetail:not(:empty)) > .paw-back,
+#souvenirScreen:has(#souvenirDetail:not(:empty)) > .paw-back{visibility:hidden;pointer-events:none}
+/* デモ表示がもどるボタンに重ならないよう左上へ (2027-01-02) */
+.demo-badge{top:.8cqh;bottom:auto}
