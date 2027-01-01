@@ -1856,6 +1856,7 @@ function preloadCountryVoice(c){
     .filter(id=>id!=="bonvoyage-japan");
   ids.push("depart-call", "next-country", "result-clear", "world-card",
     "rival-congrats-"+c.id, "rival-praise-"+c.id, "rival-invite-"+c.id,
+    "castle-"+c.id,
     "feast-call-"+c.id,
     "feast-explain-"+c.id, "kingintro-a-"+c.id, "kingwelcome-ja-"+c.id,
     "fullask-"+c.id, "full-"+c.id, "fullexplain-"+c.id, "gift-"+c.id,
@@ -1982,7 +1983,7 @@ function bindTapReplay(selector, clips, gapMs){
    and level-up cats -- tapping any of them replays the line that
    screen just spoke, even mid-line */
 const CHAR_TAP = ".cat,.hero-cat,.king-portrait,.king-room,.feast-king,.actor," +
-  ".celebration-actors,.invite-actors,.tour-actors,.result-cats," +
+  ".celebration-actors,.invite-actors,.castle-actors,.tour-actors,.result-cats," +
   ".levelup-cat,.retry-cat,.intro-vs,.king-wrap,.stamp-actor," +
   ".rival-stamp-actor,.stamp-hero-cat,.cm-hero,.cm-castle,.cm-king,.rcat," +
   ".boss-cat,.rival-cat,.hero-result,.rival-result";
@@ -1996,7 +1997,7 @@ const CHAR_TAP = ".cat,.hero-cat,.king-portrait,.king-room,.feast-king,.actor," 
    frame keep their own action (excluded above). The card /
    souvenir detail caption frame replays in its own handler,
    since tapping outside it closes the detail. */
-const BUBBLE_TAP = ".king-praise,.invite-bubble,.speech,.tour-caption," +
+const BUBBLE_TAP = ".king-praise,.invite-bubble,.castle-bubble,.castle-plate,.speech,.tour-caption," +
   ".depart-bubble,.full-panel,.souvenir-reward-panel,.kingcard-farewell," +
   ".celebration-title,.cardget-title,.climax-head,.feast-title," +
   ".feast-king,.levelup-title,.levelup-text,.vs-text,.intro-head," +
@@ -4846,7 +4847,8 @@ function finishStage(){
    boss win -> celebration (narrator おめでとう！, then the rival
    praises you in its own language) -> two cards spin in and
    settle (memorial + stage-6 food, the old suitcase pair) ->
-   the rival invites you to the castle -> the king greets you
+   the rival invites you to the castle -> at the castle gate
+   the rival introduces the real building -> the king greets you
    from his throne -> the king's feast of all 6 dishes -> the
    rival stamps the passport (round country stamp + oval entry
    stamp with today's real date) -> sparkly royal card from the
@@ -5116,8 +5118,74 @@ function rivalInvite(c, bossPerfect){
     <button class="big-btn tour-next king-next" id="inviteNext">${invitePlace(c)}へ！</button>
   </div>`;
   speakClip("rival-invite-"+c.id);
+  const im = new Image(); im.src = `assets/castle-${c.id}.webp`;
   bindPawBack(()=>cardGetCelebration(c, bossPerfect));
-  $("inviteNext").addEventListener("click", ()=>kingWelcome(c, bossPerfect));
+  $("inviteNext").addEventListener("click", ()=>castleGate(c, bossPerfect));
+}
+/* the castle gate (2027-01-01, user request): one scene at the
+   front entrance of each country's real palace/castle, straight
+   on, so children learn how buildings differ around the world.
+   Buildings researched per royal: Azuchi Castle (Nobunaga's own,
+   five-storey tenshu, now stone walls remain), Forbidden City
+   Meridian Gate (red walls, yellow roofs, 24 emperors), Chakri
+   Maha Prasat Hall in Bangkok's Grand Palace (Rama V: European
+   body, Thai spired roofs), Buland Darwaza at Fatehpur Sikri
+   (Akbar's red-sandstone victory gate), Topkapi Palace Imperial
+   Gate (sultans lived there ~400 years), Villa Medici in Rome
+   (twin towers, lion statues, fountain -- matched to the user's
+   photo), Versailles east front (Louis XIV, golden gate, Hall of
+   Mirrors inside), Alcazar of Segovia (Isabella set out from
+   here to become queen in 1474), White House north front
+   (Washington chose the site). Art: assets/castle-<id>.webp,
+   painted front-on with the entrance dead centre; hero + rival
+   stand in the plaza in front of the gate and the rival explains
+   the building in its own voice (castle-<id>). Tapping the cats,
+   the bubble or the name plate replays the line. */
+const CASTLE = {
+  japan:{name:"安土城", kana:"あづちじょう",
+    line:"ここが <b>ノブニャガ王</b>の お城、<b>あづちじょう</b>だよ！<br>五重の 天守は 金色に 光ってたんだ。今は 石垣が のこってるよ。"},
+  china:{name:"紫禁城・午門", kana:"しきんじょう・ごもん",
+    line:"ここが 中国の 皇帝の お城、<b>しきんじょう</b>だよ！<br>赤い 壁と 黄色い 屋根が 目印。24人の 皇帝が 住んだんだ。"},
+  thailand:{name:"バンコク王宮", kana:"チャクリ・マハ・プラサート",
+    line:"ここが <b>ラーマニャン5世</b>の 王宮だよ！<br>下は ヨーロッパ風、上は タイ風の とがった 屋根。3つの 塔が ならんでるね。"},
+  india:{name:"ブラン・ダルワーザー", kana:"ファテープル・シークリーの 門",
+    line:"ここが <b>アクバルニャン大帝</b>の 都の 門、<b>ブラン・ダルワーザー</b>だよ！<br>赤い 石で できた、とっても 高い 門なんだ。"},
+  turkey:{name:"トプカプ宮殿", kana:"イスタンブール",
+    line:"ここが <b>スルタンニャン</b>の お城、<b>トプカプ宮殿</b>だよ！<br>この門の むこうで、約400年も スルタンたちが 暮らしたんだ。"},
+  italy:{name:"ヴィラ・メディチ", kana:"ローマ",
+    line:"ここが <b>メディチニャン</b>の お城、<b>ヴィラ・メディチ</b>だよ！<br>両はしに 双子の 塔、門の 前には ライオンの 像と 噴水が あるね。"},
+  france:{name:"ヴェルサイユ宮殿", kana:"フランス",
+    line:"ここが <b>ルイニャン14世</b>の お城、<b>ヴェルサイユ宮殿</b>だよ！<br>金色の 門の むこうに、鏡が いっぱいの 大きな 部屋が あるんだ。"},
+  spain:{name:"セゴビアのアルカサル", kana:"スペイン",
+    line:"ここが <b>イサベルニャ女王</b>の お城、<b>セゴビアの アルカサル</b>だよ！<br>とがった 屋根の 塔が いっぱい。女王様は ここから 出発して 女王に なったんだ。"},
+  america:{name:"ホワイトハウス", kana:"ワシントン",
+    line:"ここが 大統領の お家、<b>ホワイトハウス</b>だよ！<br><b>ワシントンニャン大統領</b>が 場所を 決めたんだ。白い 柱が 目印だね。"}
+};
+function castleGate(c, bossPerfect){
+  const b = CASTLE[c.id];
+  $("overlayRoot").innerHTML = `
+  <div class="tour-screen castle-screen">
+    <div class="castle-bg" aria-hidden="true"><img src="assets/castle-${c.id}.webp"
+      alt="" draggable="false"></div>
+    <div class="castle-plate">
+      ${countryBadgeHTML(c,"plate-badge")}
+      <span class="king-nameplate castle-nameplate">${b.name}<small>${b.kana}</small></span>
+    </div>
+    <div class="castle-bubble">
+      <small class="castle-rival-name">${c.rivalName}</small>
+      <p>${b.line}<br><span class="castle-go">さあ、なかへ いこう！</span></p>
+    </div>
+    <div class="castle-actors">
+      <div class="cat rival-cat celebrate${rivalFaceRight(c)}">${rivalCelebrateCat(c)}</div>
+      <div class="cat celebrate">${HERO()}</div>
+    </div>
+    ${pawBackHTML()}
+    <button class="big-btn tour-next king-next" id="castleNext">なかへ いこう！<span class="btn-paw">${pawSVG("#FFF9EE")}</span></button>
+  </div>`;
+  speakClip("castle-"+c.id);
+  bindTapReplay(".castle-actors,.castle-bubble,.castle-plate", ["castle-"+c.id]);
+  bindPawBack(()=>rivalInvite(c, bossPerfect));
+  $("castleNext").addEventListener("click", ()=>kingWelcome(c, bossPerfect));
 }
 /* one colourful listen-again button per phrase: Japanese meaning,
    the word in the country's own script + kana, and もういちど きく.
@@ -5235,7 +5303,7 @@ function kingWelcome(c, bossPerfect){
      frame replays the whole greeting from the start */
   bindTapReplay(".king-room,.king-speech", clips, call.gap);
   bindReplayButtons();
-  bindPawBack(()=>rivalInvite(c, bossPerfect));
+  bindPawBack(()=>castleGate(c, bossPerfect));
   $("kingNext").addEventListener("click", ()=>feastScreen(c));
 }
 function bossGuide(c, step){

@@ -7032,3 +7032,49 @@ html,body,#wrap{background-color:#2FA8B0;
 .cardgrid.food-grid{grid-auto-rows:34cqh;row-gap:1.8cqh;
   padding:.6cqh 1.2cqw 3cqh .2cqw}
 .words-countries{padding-bottom:8.6cqh}
+
+/* ================================================================
+   CASTLE GATE (2027-01-01): one front-on scene at the real
+   palace/castle entrance of each country, between the rival's
+   invitation and the royal's greeting. The painting fills the
+   screen (entrance dead centre), the building's name plate sits
+   top-left, the rival's explanation bubble top-right, and hero +
+   rival stand in the plaza in front of the gate. Tapping the
+   cats / bubble / plate replays the rival's line.
+   ================================================================ */
+.castle-screen{background:#7EC8E3}
+.castle-bg{position:absolute;inset:0;overflow:hidden}
+.castle-bg img{width:100%;height:100%;object-fit:cover;display:block;
+  animation:castlezoom 22s ease-in-out infinite alternate}
+@keyframes castlezoom{from{transform:scale(1)}to{transform:scale(1.055)}}
+/* name plate centred in the sky and the bubble low on the right,
+   so neither hides the building's towers or its entrance */
+.castle-plate{position:absolute;left:50%;top:2.6cqh;z-index:4;
+  transform:translateX(-50%);
+  display:flex;align-items:center;gap:1.2cqw;
+  cursor:pointer;animation:castlepop .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes castlepop{from{opacity:0;transform:translateX(-50%) scale(.8)}
+  to{opacity:1;transform:translateX(-50%) scale(1)}}
+.castle-nameplate{display:inline-flex;align-items:baseline;gap:1cqw;
+  font-size:4.4cqh;padding:.9cqh 2.4cqw}
+.castle-nameplate small{font-size:2.4cqh;font-weight:800;color:#8A5E08}
+.castle-bubble{position:absolute;right:3cqw;bottom:16.5cqh;z-index:4;
+  width:37cqw;background:rgba(255,253,246,.95);
+  border:.65cqh solid var(--ink);border-radius:3.6cqh;
+  padding:2cqh 2cqw;box-shadow:0 1cqh 0 var(--ink);cursor:pointer;
+  animation:boardpop .55s cubic-bezier(.2,1.5,.4,1) .25s both}
+.castle-bubble::after{content:"";position:absolute;left:-3.1cqh;bottom:5cqh;
+  border:1.7cqh solid transparent;border-right-color:var(--ink);border-left:0}
+.castle-rival-name{display:block;font-size:2.5cqh;font-weight:900;
+  color:var(--turq-dark);margin-bottom:.5cqh}
+.castle-bubble p{margin:0;font-size:3.35cqh;font-weight:800;
+  line-height:1.5;color:var(--ink)}
+.castle-bubble b{color:var(--red)}
+.castle-go{color:var(--blue)}
+.castle-actors{position:absolute;left:35%;bottom:1.2cqh;z-index:3;
+  transform:translateX(-50%);display:flex;align-items:flex-end;gap:1.2cqw;
+  cursor:pointer}
+.castle-actors .rival-cat{width:35cqh;height:35cqh}
+.castle-actors .cat:not(.rival-cat){width:26cqh;height:26cqh}
+@media (prefers-reduced-motion:reduce){
+  .castle-bg img,.castle-plate,.castle-bubble{animation:none}}
