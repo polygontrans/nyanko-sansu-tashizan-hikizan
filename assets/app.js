@@ -2033,9 +2033,8 @@ document.getElementById("app").addEventListener("click", e=>{
    so no name clip is made for them (never device synthesis for
    just the name) — the name is shown big on screen instead. */
 /* はやとは「はやとくん」、みれいは「みれいちゃん」と呼ぶ。
-   The はやとくん clip is cut from the approved sample
-   「はやとくん、すごいね！」 (the name alone was mis-accented);
-   みれいちゃん was recorded the same way, in a phrase. */
+   The はやとくん clip is pronunciation sample 1, chosen by the
+   user on 2027-01-01 (「1でおねがいします」). */
 const NAME_WHOLE = {"はやと":"name-hayato-kun","はやとくん":"name-hayato-kun",
   "みれい":"name-mirei-chan","みれいちゃん":"name-mirei-chan","まま":"name-mama",
   "駿斗":"name-hayato-kun","美怜":"name-mirei-chan"};
@@ -2097,10 +2096,15 @@ function kingNameCall(c){
 const userName = () => (curUser()||{}).name || "";
 /* 「○○、いってらっしゃい！」 narrator calls the name on the map,
    then announces how to pick a country for the gourmet trip */
-function speakItterasshai(){
+function speakItterasshai(opts){
   const u = curUser(); if(!u) return;
   const call = nameCall(u.name);
-  preloadVoice(call.clips.concat("itterasshai","map-guide"));
+  /* skipName: the name was just read aloud on the user-select
+     screen (chooseUser), so the map only adds the send-off */
+  const clips = (opts && opts.skipName)
+    ? ["itterasshai","map-guide"]
+    : call.clips.concat("itterasshai","map-guide");
+  preloadVoice(clips);
   const app = document.getElementById("app");
   const old = app.querySelector(".name-banner"); if(old) old.remove();
   const banner = document.createElement("div");
@@ -2108,7 +2112,7 @@ function speakItterasshai(){
   banner.innerHTML = `<b>${escapeHTML(callName(u.name))}</b>、いってらっしゃい！`;
   app.appendChild(banner);
   setTimeout(()=>{ if(banner.parentNode) banner.remove(); }, 3000);
-  speakClips(call.clips.concat("itterasshai","map-guide"), call.gap);
+  speakClips(clips, call.gap);
 }
 /* after a country clear the child comes back to the map and is
    asked where to go next, instead of being flown automatically
@@ -2640,7 +2644,12 @@ function renderOpening(){
   document.querySelectorAll("[data-open-user]").forEach(b=>
     b.addEventListener("click", ()=>chooseUser(b.dataset.openUser)));
   const add = $("openingAdd");
-  if(add) add.addEventListener("click", ()=>{ sTap(); openRegister(); });
+  if(add) add.addEventListener("click", ()=>{
+    if(choosingUser) return;
+    sTap(); openRegister(); });
+  /* warm every user's name clip so tapping a card reads the name
+     at once, with no network wait (2027-01-01) */
+  preloadVoice(users.reduce((ids,u)=>ids.concat(nameCall(u.name).clips), []), true);
 }
 /* ---------- registration (first run / add user, max 4) ---------- */
 let regIcon = "cat", regLevel = "lv10";
@@ -2681,13 +2690,41 @@ function createUser(){
   renderHome(); renderOpening(); showScreen("home");
   speakItterasshai();
 }
+let choosingUser = false;
 function chooseUser(id){
+  if(choosingUser) return;
+  const u = users.find(x=>x.id===id);
+  if(!u) return;
+  choosingUser = true;
   currentUserId = id; applyUser(); saveState();
   sTap();
-  /* straight to the map: the protagonist follows the user's icon */
+  /* the protagonist follows the user's icon */
   preloadRun(curHeroId());
-  renderHome(); showScreen("home");
-  speakItterasshai();
+  /* read the chosen name aloud HERE, on the user-select screen
+     (2027-01-01): the card lights up while the name is called,
+     then the map opens with 「いってらっしゃい！」. A name with
+     no recorded reading (kanji/alphabet) or sound off goes
+     straight to the map as before. */
+  document.querySelectorAll("[data-open-user]").forEach(b=>{
+    const picked = b.dataset.openUser===id;
+    b.classList.toggle("on", picked);
+    b.classList.toggle("speaking", picked);
+  });
+  const call = nameCall(u.name);
+  const nameSpoken = soundOn && call.clips.length > 0;
+  const goHome = ()=>{
+    if(!choosingUser) return;
+    choosingUser = false;
+    renderHome(); showScreen("home");
+    speakItterasshai({skipName:nameSpoken});
+  };
+  if(!nameSpoken){ goHome(); return; }
+  preloadVoice(call.clips.concat("itterasshai","map-guide"), true);
+  speakClips(call.clips, call.gap, goHome, {repeat:false});
+  /* never strand the child on this screen if the clip stalls */
+  setTimeout(()=>{
+    if(choosingUser && currentScreen==="userselect") goHome();
+  }, 5000);
 }
 let resetConfirm = null;   /* null | "one" | "all" | "delete" — two-step guard */
 let resetDone = "";
@@ -2706,7 +2743,9 @@ function newResetGate(wrong){
   const choices = [ans, ans+offs[0], ans+offs[1]].sort(()=>Math.random()-.5);
   resetGate = {a:a, b:b, choices:choices, wrong:!!wrong};
 }
-function openSettings(){ lockReset(); resetDone = ""; sTap(); renderSettings(); }
+function openSettings(){
+  if(choosingUser) return;   /* name is being read on user-select */
+  lockReset(); resetDone = ""; sTap(); renderSettings(); }
 function closeSettings(){ lockReset(); resetDone = ""; $("settingsRoot").innerHTML = ""; }
 function renderDemoBadge(){ $("demoBadge").classList.toggle("hidden", !demoMode); }
 /* saved-data reset: records + difficulty back to the start
@@ -5792,8 +5831,10 @@ $("openingTap").addEventListener("click", startFromOpening);
 $("opening").addEventListener("click", e=>{
   if(e.target.id !== "openingTap") startFromOpening();
 });
-$("userselectBack").addEventListener("click", ()=>{ sTap(); showScreen("opening"); });
-$("userselectPawBack").addEventListener("click", ()=>{ sTap(); stopVoice(); showScreen("opening"); });
+$("userselectBack").addEventListener("click", ()=>{
+  choosingUser = false; sTap(); stopVoice(); showScreen("opening"); });
+$("userselectPawBack").addEventListener("click", ()=>{
+  choosingUser = false; sTap(); stopVoice(); showScreen("opening"); });
 const registerBack = ()=>{
   sTap(); stopVoice();
   if(users.length){ renderOpening(); showScreen("userselect"); }

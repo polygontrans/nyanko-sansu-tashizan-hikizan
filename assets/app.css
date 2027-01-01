@@ -1698,6 +1698,10 @@ h1,h2,h3,h4,.formula,.choice,.count-op,.count-group .num,.count-q,.timer-num b,
 .opening-user:nth-child(4){border-top-color:var(--leaf)}
 .opening-user.on{background:#FFF3D6;border-color:var(--ink);border-top-color:var(--berry);
   box-shadow:0 0 0 .45cqh var(--berry),0 .9cqh 0 var(--ink)}
+/* while the chosen name is read aloud on the user-select screen */
+.opening-user.speaking{animation:ou-speaking .45s ease-in-out infinite alternate}
+@keyframes ou-speaking{from{transform:scale(1)}to{transform:scale(1.045)}}
+@media (prefers-reduced-motion:reduce){.opening-user.speaking{animation:none}}
 .opening-user .u-icon{background:#DFF5F3;border:.5cqh solid var(--ink)}
 .opening-add{border-style:dashed;border-top-style:solid;background:rgba(255,249,238,.9)}
 
