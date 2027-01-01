@@ -6338,17 +6338,17 @@ img.food-img{display:block;width:100%;height:100%;object-fit:contain;
   61.5%{transform:translate(var(--rx2),var(--ry2)) rotate(-1deg) scale(1.13,.8)}
   66%{transform:translate(var(--rx2),calc(var(--ry2) + .4cqh)) rotate(-1deg) scale(1.06,.9)}
   76%{transform:translate(calc((var(--rx2) + var(--rx3))/2),calc(var(--ry3) - 26cqh)) rotate(-6deg) scale(.8)}
-  88%{transform:translate(var(--rx3),calc(var(--ry3) + 1.4cqh)) rotate(1deg) scale(.80,.62)}
-  94%{transform:translate(var(--rx3),calc(var(--ry3) - 1.2cqh)) rotate(-1deg) scale(.70,.75)}
-  100%{transform:translate(var(--rx3),var(--ry3)) rotate(0) scale(.72);opacity:1}}
+  88%{transform:translate(var(--rx3),calc(var(--ry3) + 1.4cqh)) rotate(1deg) scale(calc(var(--stamp-final,.72)*1.11),calc(var(--stamp-final,.72)*.86))}
+  94%{transform:translate(var(--rx3),calc(var(--ry3) - 1.2cqh)) rotate(-1deg) scale(calc(var(--stamp-final,.72)*.97),calc(var(--stamp-final,.72)*1.04))}
+  100%{transform:translate(var(--rx3),var(--ry3)) rotate(0) scale(var(--stamp-final,.72));opacity:1}}
 .passport-ceremony.done .rival-stamp-actor{animation:none;opacity:1;
   visibility:visible;
-  transform:translate(var(--rx3),var(--ry3)) scale(.72)}
+  transform:translate(var(--rx3),var(--ry3)) scale(var(--stamp-final,.72))}
 /* つぎへ centred under the passport on the right */
 .stamp-next2{left:63.05cqw}
 @media (prefers-reduced-motion:reduce){
   .rival-stamp-actor{animation:none;opacity:1;visibility:visible;
-    transform:translate(var(--rx3),var(--ry3)) scale(.72)}}
+    transform:translate(var(--rx3),var(--ry3)) scale(var(--stamp-final,.72))}}
 
 /* map pins + side menu balance (2026-12-31): country name on
    white, yellow クリア！ under the name, no star marks; the
@@ -7115,21 +7115,84 @@ html,body,#wrap{background-color:#2FA8B0;
 .big-btn.tap-guard{pointer-events:none}
 
 /* ================================================================
-   CHARACTER HEIGHT SCALE (2027-01-01)
-   Canonical heights from the all-character height chart
-   (your_files/にゃんこ算数_全キャラクター身長一覧.png):
-   hero = mofumaru = every rival = 1.00, heroine = 0.88 (small),
-   india 1.08 (the peacock feather eats his body height),
-   royals bigger. Paired scenes used to draw the rival much
-   larger than the hero (result 44 vs 34, invite 42 vs 29,
-   celebration 38 vs 27) -- now both stand the same height.
+   CHARACTER HEIGHT SCALE (2027-01-01, approved height chart)
+   Canonical heights, saved as the official character setting
+   (your_files/にゃんこ算数_公式キャラクター設定/
+   全キャラクター身長一覧_確定.webp):
+     はーにゃん 1.00 / みるくちゃん 0.88 /
+     もふまる 1.025 (a touch taller than はーにゃん) /
+     チャイ 1.08 (turban + feather eat his body height) /
+     ナザル 0.99 (a touch smaller) / every other rival 1.00.
+   Kings/queens are throne-room paintings, not char-wraps, so
+   nothing here changes their size (user: 王様はそのまま).
+   The painted cutouts fill their canvases unevenly (wide
+   canvases render shorter in a square slot), so each scale
+   below is official-height x hero-painted-height /
+   own-painted-height, measured on the alpha bounding box.
+   Standing, running and the eat/waa/lose poses are measured
+   separately, so the same slot always shows the chart ratio
+   wherever cats stand side by side (celebration, invite,
+   castle gate, tour, result, stamp, intro VS, race).
    ================================================================ */
-.char-wrap[data-char="heroine"]{scale:.88;transform-origin:50% 100%}
-.char-wrap[data-char="india"]{scale:1.08;transform-origin:50% 100%}
+/* standing pose */
+.char-wrap[data-char]{transform-origin:50% 100%}
+.char-wrap[data-char="heroine"]{scale:.805}
+.char-wrap[data-char="mofumaru"]{scale:.947}
+.char-wrap[data-char="mofumaru-sit"]{scale:1.003}
+.char-wrap[data-char="japan"]{scale:.945}
+.char-wrap[data-char="china"]{scale:.948}
+.char-wrap[data-char="thailand"]{scale:.945}
+.char-wrap[data-char="india"]{scale:1.016}
+.char-wrap[data-char="turkey"]{scale:.991}
+.char-wrap[data-char="italy"]{scale:.970}
+.char-wrap[data-char="france"]{scale:.945}
+.char-wrap[data-char="spain"]{scale:.945}
+.char-wrap[data-char="america"]{scale:.945}
+/* running poses (race, intro VS, tour) */
+.char-wrap[data-char="heroine"]:has(>.run-sprite){scale:.852}
+.char-wrap[data-char="mofumaru"]:has(>.run-sprite){scale:1.098}
+.char-wrap[data-char="japan"]:has(>.run-sprite){scale:.961}
+.char-wrap[data-char="china"]:has(>.run-sprite){scale:1.017}
+.char-wrap[data-char="thailand"]:has(>.run-sprite){scale:1.025}
+.char-wrap[data-char="india"]:has(>.run-sprite){scale:.975}
+.char-wrap[data-char="turkey"]:has(>.run-sprite){scale:.936}
+.char-wrap[data-char="italy"]:has(>.run-sprite){scale:.971}
+.char-wrap[data-char="france"]:has(>.run-sprite){scale:.936}
+.char-wrap[data-char="spain"]:has(>.run-sprite){scale:.992}
+.char-wrap[data-char="america"]:has(>.run-sprite){scale:.941}
+/* eating / waa / lose poses in the race */
+.char-wrap[data-char="heroine"]:has(>img[src*="-eat-"]){scale:.878}
+.char-wrap[data-char="mofumaru"]:has(>img[src*="-eat-"]){scale:1.127}
+.char-wrap[data-char="india"]:has(>img[src*="eat-india-"]){scale:1.074}
+.char-wrap[data-char="turkey"]:has(>img[src*="eat-turkey-"]){scale:.990}
+.char-wrap[data-char="japan"]:has(>img[src*="eat-japan-"]),
+.char-wrap[data-char="china"]:has(>img[src*="eat-china-"]),
+.char-wrap[data-char="thailand"]:has(>img[src*="eat-thailand-"]),
+.char-wrap[data-char="italy"]:has(>img[src*="eat-italy-"]),
+.char-wrap[data-char="france"]:has(>img[src*="eat-france-"]),
+.char-wrap[data-char="spain"]:has(>img[src*="eat-spain-"]),
+.char-wrap[data-char="america"]:has(>img[src*="eat-america-"]){scale:1}
+.char-wrap[data-char="heroine"]:has(>img[src*="-waa"]){scale:.856}
+.char-wrap[data-char="mofumaru"]:has(>img[src*="-waa"]){scale:1.116}
+.char-wrap[data-char="india"]:has(>img[src*="waa-india"]){scale:1.083}
+.char-wrap[data-char="turkey"]:has(>img[src*="waa-turkey"]){scale:1.116}
+.char-wrap[data-char="japan"]:has(>img[src*="waa-japan"]),
+.char-wrap[data-char="china"]:has(>img[src*="waa-china"]),
+.char-wrap[data-char="thailand"]:has(>img[src*="waa-thailand"]),
+.char-wrap[data-char="italy"]:has(>img[src*="waa-italy"]),
+.char-wrap[data-char="france"]:has(>img[src*="waa-france"]),
+.char-wrap[data-char="spain"]:has(>img[src*="waa-spain"]),
+.char-wrap[data-char="america"]:has(>img[src*="waa-america"]){scale:1.005}
+.char-wrap[data-char="heroine"]:has(>img[src*="-lose"]){scale:.914}
+.char-wrap[data-char="mofumaru"]:has(>img[src*="-lose"]){scale:1.055}
+/* paired scenes: both cats get the same slot, the per-cat
+   scales above supply the chart ratio */
 .celebration-actors .rival-cat,.celebration-actors .boss-cat{width:34cqh;height:34cqh}
 .celebration-actors .cat:not(.rival-cat):not(.boss-cat){width:34cqh;height:34cqh}
 .invite-actors .rival-cat{width:36cqh;height:36cqh}
 .invite-actors .cat:not(.rival-cat){width:36cqh;height:36cqh}
+.castle-actors .rival-cat{width:32cqh;height:32cqh}
+.castle-actors .cat:not(.rival-cat){width:32cqh;height:32cqh}
 .result-cats .rival-result{width:38cqh;height:38cqh}
 .result-cats .hero-result{width:38cqh;height:38cqh}
 .tour-actors .cat{width:30cqh;height:30cqh}

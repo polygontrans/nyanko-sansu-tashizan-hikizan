@@ -58,8 +58,11 @@ const COSTUME_CHAR = {kimono:"japan", kimono2:"japan", china:"china",
 const CHAR_FACE = {
   hero:    {ar:1.062, eyes:[[0.630,0.225],[0.780,0.225]], fur:"#f89e1a",
             runAr:1.114, runEyes:[[0.655,0.200],[0.780,0.200]], bdur:3.1, bdelay:-0.7},
+  /* みるくちゃん runs upright on her hind legs like everyone
+     else (2027-01-01: she alone was on all fours); new run
+     frames + waa pose, eyes re-measured on the paintings */
   heroine: {ar:.977,  eyes:[[0.280,0.270],[0.475,0.285]], fur:"#f8e7c8",
-            runAr:1.395, runEyes:[[0.705,0.290],[0.825,0.280]], bdur:3.4, bdelay:-1.5},
+            runAr:1.052, runEyes:[[0.618,0.245],[0.772,0.248]], bdur:3.4, bdelay:-1.5},
   /* もふまる: hat sits over the crown line, so the crown lands on
      the hat. Eye centres re-measured on the paintings (2027-01-01:
      the old seated centres sat right of the real eyes, and the
@@ -4935,7 +4938,7 @@ const rivalRunCat = c => charImg(c.id, false, false, true);
 const rivalFaceRight = c =>
   ["thailand","india","france","spain","america"].includes(c.id) ? " face-right" : "";
 const rivalCelebrateCat = c => c.id === "china"
-  ? `<span class="char-wrap" style="${faceVars({...CHAR_FACE.china,
+  ? `<span class="char-wrap" data-char="china" style="${faceVars({...CHAR_FACE.china,
       eyes:[[.570,.210],[.720,.210]]}, false)}"><img class="char-img" src="assets/char-china-right.webp" alt="${CHAR_ART.china[1]}" draggable="false">${blinkImg("china-right",false)}</span>`
   : charImg(c.id,false,false);
 (new Image()).src = "assets/char-china-right.webp";
@@ -5485,9 +5488,13 @@ function stampPage(c){
   const rx2 = (47.5-baseX).toFixed(2), ry2 = (31.3-baseY).toFixed(2);
   /* after pressing, the rival stops beside the hero at the left:
      visual centre 22.4cqw, feet at 86cqh (above the もどる paw),
-     scaled to .64 so the two cats stand side by side */
+     at the hero's 30cqh slot height so the approved height
+     chart ratio holds (the per-cat CSS scale does the rest):
+     final actor scale = 30*min(ar,1)/42, and ry3 puts the
+     painted feet on 86cqh at that scale */
+  const stampFinal = 30*Math.min(ar,1)/AW;
   const rx3 = (22.4-AW*9/32).toFixed(2);
-  const ry3 = (86-.9856*AH).toFixed(2);
+  const ry3 = (86-AH*(.5+.486*stampFinal)).toFixed(2);
   const ink = STAMP_INK[c.id] || c.color;
   const sparkles = [[5,12],[19,7],[94,13],[97,62],[9,54]]
     .map((p,i)=>`<span class="pc-spark" style="left:${p[0]}cqw;top:${p[1]}cqh;animation-delay:${i*0.19}s"></span>`).join("");
@@ -5513,7 +5520,7 @@ function stampPage(c){
         <span class="pp-spine"></span>
       </div>
       <div class="cat celebrate stamp-hero-cat" aria-hidden="true">${HERO()}</div>
-      <div class="rival-stamp-actor" aria-hidden="true" style="width:${AW}cqh;height:${AH.toFixed(2)}cqh;--rx1:${rx1}cqw;--ry1:${ry1}cqh;--rx2:${rx2}cqw;--ry2:${ry2}cqh;--rx3:${rx3}cqw;--ry3:${ry3}cqh">
+      <div class="rival-stamp-actor" aria-hidden="true" style="width:${AW}cqh;height:${AH.toFixed(2)}cqh;--rx1:${rx1}cqw;--ry1:${ry1}cqh;--rx2:${rx2}cqw;--ry2:${ry2}cqh;--rx3:${rx3}cqw;--ry3:${ry3}cqh;--stamp-final:${stampFinal.toFixed(3)}">
         <div class="cat">${charImg(c.id,false,false)}<div class="stamp-tool" style="--tool-left:${toolPos[0]}%;--tool-top:${toolPos[1]}%">${stampToolSVG(c)}</div></div>
       </div>
       ${pawBackHTML()}
