@@ -1351,6 +1351,50 @@ const EXTRA = {
          ["マカロニ＆チーズ","Macaroni & Cheese","マカロニ＆チーズ","donut","#e8a33d","#E86A92"],
          ["ポップコーン","Popcorn","ポップコーン","popcorn","#fff7e0","#D93A2B"]]}
 };
+/* sightseeing talk (2027-01-02, user-approved texts): the long
+   explanation shown in the tour caption and read aloud word for
+   word by tourtalk-<id>-<step> (spot name first, then this text;
+   numbers are spelled in kana in the recording so they sound as
+   displayed). The short tour[] line above stays on the memorial
+   card, read by the short tour-<id>-<step> clips. */
+const TOUR_TALK_TEXT = {
+ japan:[
+  "高さは3776メートルで、日本でいちばん高い山だよ。実は火山で、最後に噴火したのは1707年。昔から神さまの山として大切にされ、絵にもたくさん描かれてきたんだ。",
+  "日本のお花見は、奈良時代には梅を見ることが多かったんだ。平安時代に桜が主役になり、江戸時代には将軍が桜を植えさせたことで、町のみんなも楽しめるようになったよ。桜は短い間だけ咲くから、みんなで集まって春を祝うんだ。",
+  "お神輿は神さまの乗り物と考えられ、町を回ってみんなの暮らしを見守るよ。山車や山鉾は、神さまを迎えたり楽しませたりするための飾りとして発達したんだ。屋台や太鼓は、そのお祭りに人々の楽しみが加わったものだよ。"],
+ china:[
+  "敵が入ってこないように、長い年月をかけて作られた城壁だよ。枝分かれした部分まで全部合わせると、2万キロメートル以上もあるんだ。今見られる立派な部分の多くは明の時代に作られたよ。",
+  "野生のジャイアントパンダは、中国の山の竹林にしか住んでいないよ。食べ物のほとんどが竹で、1日に9キロから14キロも食べるんだ。",
+  "赤い提灯は、中国のお正月を祝う春節や、その最後の元宵節でよく飾られるよ。赤は幸運や喜びを表す色とされ、丸い湯圓を食べるのは家族が仲良く集まる願いからなんだ。"],
+ thailand:[
+  "アルンは『暁』、つまり夜明けという意味だよ。大きな塔は、近くで見ると色とりどりの陶器のかけらで飾られているんだ。チャオプラヤー川のそばに立っているよ。",
+  "お土産のエラワン、覚えているかな？タイでは象は国の象徴で、お寺の飾りにもよく使われるよ。本物の象は家族で暮らし、長い鼻でにおいをかいで食べ物を探すんだ。ワット・アルンの塔にもエラワンの姿があるよ。",
+  "バンコクのパーククローン市場はタイ最大の花市場で、夜明け前から全国の花が集まってくるよ。ジャスミンやマリーゴールドを糸でつないだプアンマーライは、お寺や祠にお供えしたり、大切な人へ贈ったりするんだ。"],
+ india:[
+  "これはお城ではなく、皇帝シャー・ジャハーンが亡くなった皇后のために建てたお墓だよ。白い大理石でできていて、朝や夕方には光の色でピンクや金色にも見えるんだ。完成まで約20年かかったよ。",
+  "インド南西部のケーララでは、昔から黒こしょうが育ち、船で遠い国へ運ばれていたよ。こしょうは金と交換されるほど貴重だった時代もあるんだ。今インド料理でよく使う唐辛子は、後にアメリカ大陸から伝わったものだよ。",
+  "インドでは象は知恵や幸運の象徴で、象の頭を持つ神さまガネーシャが広く親しまれているよ。新しいことを始めるときに、邪魔を取り除いてくれる神さまとして祈る人も多いんだ。南インドのお祭りでは、きれいに飾られた象が太鼓の音と一緒に行列するよ。"],
+ turkey:[
+  "正式な名前はスルタンアフメト・モスクだよ。中には青いイズニックタイルが2万枚以上使われているから、ブルーモスクと呼ばれるんだ。細い塔のミナレットが6本あるのも珍しいよ。",
+  "1455年に始まった、屋根のある大きな市場だよ。今では約60本の通りと4000以上のお店があるんだ。絨毯や陶器、ランプ、スパイスなど、トルコらしい品物がたくさん並んでいるよ。",
+  "この海峡の向こう側とこちら側で、アジアとヨーロッパに分かれているよ。黒海とマルマラ海をつないでいて、船に乗ると両側の町を一度に見られるんだ。"],
+ italy:[
+  "約2000年前の西暦80年に完成した、古代ローマの円形闘技場だよ。5万人以上の人が入れたと考えられていて、剣闘士の試合などが行われていたんだ。",
+  "これは大聖堂の鐘楼で、1173年に作り始めたよ。地面が柔らかかったため、作っている途中で傾き始めたんだ。今は倒れないように補強されて、約4度傾いたまま立っているよ。",
+  "ヴェネツィアは118の島と、たくさんの運河や橋でできている町だよ。建物の下には、干潟に打ち込まれた木の杭が何百万本もあるんだ。ゴンドラは、漕ぎやすいように左右が少し違う形をしているよ。"],
+ france:[
+  "1889年のパリ万国博覧会のために建てられた鉄の塔だよ。最初は一時的な建物の予定だったけれど、今ではパリの象徴になったんだ。高さは約330メートルあるよ。",
+  "ナポレオンが軍隊をたたえるために作るよう命じ、1836年に完成したよ。門の周りからは12本の大通りが星のように広がっているんだ。下には無名戦士のお墓もあるよ。",
+  "モン・サン・ミシェルは、海の島の上に修道院が建っている場所だよ。潮の満ち引きの差がとても大きく、満潮では海に囲まれるんだ。南のプロヴァンスでは、夏になると紫のラベンダー畑が広がるよ。"],
+ spain:[
+  "1882年に作り始めた教会で、建築家ガウディが設計を引き継いだよ。柱は木の幹のように枝分かれしていて、森の中にいるみたいなんだ。100年以上たった今も、まだ建設が続いているよ。",
+  "白い風車は、風の力で小麦などの穀物を粉にするために使われていたよ。物語『ドン・キホーテ』では、主人公が風車を巨人だと思って戦いを挑む場面が有名なんだ。",
+  "フラメンコは南スペインのアンダルシアで育った芸能だよ。歌、ギター、手拍子、踊りが一緒になって心の気持ちを表すんだ。2010年にはユネスコの無形文化遺産に登録されたよ。"],
+ america:[
+  "1886年に、アメリカ独立100年を祝ってフランスから贈られた像だよ。右手のたいまつは希望、左手の板には独立の日付が書かれているんだ。緑色なのは、銅の表面が空気と反応して色が変わったためだよ。",
+  "昔は階段で登れる高さが限界だったけれど、鉄の骨組みとエレベーターが発達して、空へ伸びるビルが建てられるようになったよ。ニューヨークのエンパイア・ステート・ビルは1931年に完成し、高さ381メートルもあるんだ。",
+  "コロラド川が長い年月をかけて岩を削り、大きな谷を作ったよ。長さは約445キロメートル、深さは約1500メートルもあるんだ。岩のしま模様は、地球の昔の姿を教えてくれるよ。"]
+};
 /* food-culture trivia per dish (54, two sentences: origin / famous
    place / custom), shown on the clear card and in the card
    collection, read aloud on tap (fooddesc) and on card-get
@@ -1405,7 +1449,7 @@ const FULL_PHRASE = {
 const SOUVENIR = {
   japan:{name:"まねきねこ", desc:"手を上げて、幸せを招くと言われている、日本の縁起物だよ。"},
   china:{name:"パンダの置物", desc:"中国に住むパンダは、竹の葉っぱをたくさん食べるよ。白と黒の模様が目印だね。"},
-  thailand:{name:"ゾウの置物", desc:"タイでは象は大切な動物で、昔から人と一緒に暮らしてきたよ。"},
+  thailand:{name:"エラワンの像", desc:"エラワンの像だよ。エラワンは、神さまインドラが乗る三つの頭の象として、タイのお寺の飾りにも使われているんだ。普通の象とは違う、神さまの世界の象だよ。"},
   india:{name:"サリー人形", desc:"サリーはインドの女性が着る、長い布を体に巻く服だよ。色がとってもきれいだね。"},
   turkey:{name:"ナザールボンジュウ", desc:"ナザールボンジュウは、悪いものから守ってくれると言われている、青いガラスのお守りだよ。"},
   italy:{name:"ピサの斜塔", desc:"ピサの斜塔は、イタリアで本当に斜めに立っている塔だよ。倒れないように工夫されているんだ。"},
@@ -1414,6 +1458,18 @@ const SOUVENIR = {
   america:{name:"自由の女神像", desc:"自由の女神は、フランスからアメリカへ贈られた大きな像だよ。たいまつを高く掲げているね。"}
 };
 COUNTRIES.forEach(c=>{ c.full = FULL_PHRASE[c.id]; c.souvenir = SOUVENIR[c.id]; });
+/* 2027-01-02: Thailand's souvenir changed from the plain elephant
+   figurine to the three-headed Erawan statue (user-approved
+   sample, green-screen cutout cleaned of fringe). The query
+   strings stop phones that cached the old elephant art / voice
+   from showing or playing it. souvenirtalk-thailand reads the
+   desc word for word; souvenirget-thailand announces the get
+   then the same explanation; tourtalk-thailand-2 (ぞうさんの
+   もり) now links back to the souvenir Erawan. */
+const souvenirImgSrc = c => "assets/souvenir-" + c.id + ".webp" +
+  (c.id === "thailand" ? "?v=erawan1" : "");
+const souvenirCutSrc = c => "assets/souvenir-" + c.id + "-cut.webp" +
+  (c.id === "thailand" ? "?v=erawan1" : "?v=clean3");
 const STAGES = 6;
 const stageFood = (c,stage)=>c.foods[Math.min(stage,STAGES)-1];
 let stageProgress = {};   // id -> cleared stages 0..6 (session only)
@@ -1770,19 +1826,26 @@ const BGM_TRACKS = {
   spain:    {src:"assets/bgm-spain.mp3?v=loop1", seconds:29.96},
   china:    {src:"assets/bgm-china.mp3?v=loop1", seconds:29.96}
 };
-const BGM_VOL = 0.34, BGM_DUCK_VOL = 0.13;
+/* 2027-01-02 user report: BGM was too loud to hear the narration
+   over. Normal level halved, ducked level (under narration) cut
+   to under a fifth of the voice, so the words stay in front. */
+const BGM_VOL = 0.18, BGM_DUCK_VOL = 0.06;
 let bgmTimer = null, bgmStep = 0;
 let bgmSource = null, bgmGain = null, bgmPlayingId = null, bgmWantedId = null;
 let bgmDucked = false;
 const bgmBuffers = {}, bgmLoading = {}, bgmData = {};
 /* iOS only lets an AudioContext actually run when it is created /
-   resumed inside a user gesture. Creating it at page load (the old
-   opening showScreen -> startBGM) left it suspended on the phone:
-   the source was started, bgmPlayingId was set, every later
-   startBGM no-opped, and the opening / user-select / map music
-   never sounded (2027-01-02 user report). So before the first tap
-   we only fetch the mp3 bytes; the context is created and the
-   track decoded + started inside that first gesture. */
+   resumed inside a user gesture, so on iPhone the opening music
+   cannot sound before the first tap no matter what (2027-01-02:
+   user asked for music from app-open; this is the browser's
+   autoplay restriction, not something the page can override).
+   What the page can do: fetch + decode the track ahead of time
+   and try to start it at open (browsers that allow autoplay do
+   play from the first screen), never mark a track "playing"
+   while the context is suspended (the old bug: source started on
+   a suspended context, bgmPlayingId set, every later startBGM
+   no-opped, music never sounded), and start it inside the very
+   first tap gesture. */
 let audioGestureSeen = false;
 const BGM_MELODY = [523,0,587,659, 0,784,659,587, 523,0,587,523, 440,0,392,0,
                     440,0,523,587, 659,0,587,523, 587,659,784,659, 587,0,523,0];
@@ -1814,16 +1877,31 @@ function ensureAudioCtx(){
   return audioCtx;
 }
 function preloadBgmData(id){
-  if(bgmData[id] || bgmLoading[id]) return;
+  if(bgmData[id] || bgmBuffers[id] || bgmLoading[id]) return;
   bgmLoading[id] = true;
   fetch(BGM_TRACKS[id].src)
     .then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
     .then(ab=>{ bgmData[id] = ab; bgmLoading[id] = false;
-      /* the first tap may have landed while fetching */
-      if(audioGestureSeen && bgmWantedId === id && soundOn &&
-         bgmPlayingId !== id) startFileBGM(id); })
+      /* decode ahead of any tap (decoding works while the context
+         is still suspended), so the first tap -- or, where the
+         browser allows autoplay, the page opening itself -- can
+         start the track immediately instead of after a decode
+         delay that outlives the gesture on iPhone */
+      decodeBgm(id); })
     .catch(()=>{ bgmLoading[id] = false;
       if(audioGestureSeen && bgmWantedId === id && soundOn) startSynthBGM(); });
+}
+function decodeBgm(id){
+  if(bgmBuffers[id] || !bgmData[id]) return;
+  let ctx;
+  try{ ctx = ensureAudioCtx(); }catch(e){ return; }
+  ctx.decodeAudioData(bgmData[id].slice(0))
+    .then(buf=>{ bgmBuffers[id] = buf;
+      if(bgmWantedId === id && soundOn && bgmPlayingId !== id &&
+         (audioGestureSeen || ctx.state === "running"))
+        startFileBGM(id); })
+    .catch(()=>{ if(audioGestureSeen && bgmWantedId === id && soundOn)
+                   startSynthBGM(); });
 }
 function duckBGM(on){
   bgmDucked = !!on;
@@ -1833,7 +1911,12 @@ function duckBGM(on){
 }
 function startFileBGM(id){
   bgmWantedId = id;
-  if(!audioGestureSeen){ preloadBgmData(id); return; }
+  /* No gesture gate any more (2027-01-02): try to play from the
+     moment the app opens. Browsers that allow autoplay start
+     right away; iPhone Safari keeps the context suspended until
+     the first tap, and begin() below refuses to mark the track
+     playing while suspended, so that first tap (audioGesture)
+     starts it for real. */
   if(bgmPlayingId === id && audioCtx && audioCtx.state === "running") return;
   stopFileBGM();
   let ctx;
@@ -1941,7 +2024,7 @@ function toggleBgmPreview(id){
   if(!bgmPreviewEl){
     bgmPreviewEl = new Audio();
     bgmPreviewEl.loop = true;
-    bgmPreviewEl.volume = 0.85;
+    bgmPreviewEl.volume = 0.35;
   }
   if(bgmPreviewId !== id){
     bgmPreviewEl.src = BGM_TRACKS[id].src;
@@ -2109,7 +2192,10 @@ const VOICE_RERECORDED_JAPAN = new Set([
    ジャック Kindly Bookend). */
 function voiceSrc(id){
   return "assets/voice/" + id + ".mp3" +
-    (id === "gift-japan" ? "?v=omiyage"
+    ((id === "tourtalk-thailand-2" || id === "souvenirget-thailand" ||
+     id === "souvenirtalk-thailand") ? "?v=erawan1"
+     : id.indexOf("tourtalk-") === 0 ? "?v=talk2"
+     : id === "gift-japan" ? "?v=omiyage"
      : id.indexOf("rival-invite-") === 0 ? "?v=aitai4"
      : (id === "souvenirget-italy" || id === "souvenirtalk-italy" ||
         id === "tour-italy-2") ? "?v=pisa"
@@ -2640,9 +2726,9 @@ function showScreen(id){
     msb.setAttribute("aria-pressed", String(soundOn));
     msb.setAttribute("aria-label", soundOn ? "おとを けす" : "おとを だす");
   }
-  /* menu music: before the first tap only the mp3 bytes are
-     fetched; the first gesture creates/resumes the context and
-     starts the track (see audioGestureSeen) */
+  /* menu music: fetched + decoded ahead and started at open
+     where autoplay is allowed; on iPhone the first tap starts
+     it (see audioGestureSeen) */
   if(MENU_BGM_SCREENS.includes(id)) startBGM();
 }
 function isRare(c, kind, stage){ return kind==="food" && hasRareCard(c, stage||STAGES); }
@@ -3873,7 +3959,7 @@ function renderSouvenirs(){
     return `<button class="souv-slot ${got ? "" : "locked"}" data-souv="${c.id}"
       aria-label="${c.name}の おみやげ${got ? " " + c.souvenir.name : " まだ ないよ"}">
       <span class="souv-country">${flagSVG(c.id)}<span>${c.name}</span></span>
-      <img src="assets/${got ? "souvenir-"+c.id : "gift-box"}.webp"
+      <img src="${got ? souvenirImgSrc(c) : "assets/gift-box.webp"}"
         alt="${got ? c.souvenir.name : "まだ あけていない プレゼントボックス"}" draggable="false">
       <b>${got ? c.souvenir.name : "？？？"}</b>
       ${got ? "" : `<small>${c.name}を クリアすると もらえるよ</small>`}
@@ -3894,7 +3980,7 @@ function showSouvenirDetail(id){
   <div class="souv-detail" id="souvDetailBox" role="button"
        aria-label="${c.souvenir.name}。文字の枠をタップでもういちどきけるよ">
     <div class="souv-detail-card">
-      <img src="assets/souvenir-${c.id}.webp" alt="${c.name}の おみやげ ${c.souvenir.name}" draggable="false">
+      <img src="${souvenirImgSrc(c)}" alt="${c.name}の おみやげ ${c.souvenir.name}" draggable="false">
       <b>${c.souvenir.name}</b>
     </div>
     <aside class="detail-caption">
@@ -5784,6 +5870,7 @@ function kingWelcome(c, bossPerfect){
 function bossGuide(c, step){
   if(step <= c.tour.length){
     const [spot, fact] = c.tour[step-1];
+    const talk = (TOUR_TALK_TEXT[c.id] || [])[step-1] || fact;
     const tourLand = (SCENERY[c.id]||[])[step-1] || LANDMARK[c.id];
     $("overlayRoot").innerHTML = `
     <div class="tour-screen tour-spot">
@@ -5792,7 +5879,7 @@ function bossGuide(c, step){
       <div class="tour-caption" id="tourCaption" role="button"
            aria-label="${spot}。おすと もういちど きけるよ">
         <h2><span class="tour-step">${step}</span><b>${spot}</b></h2>
-        <p>${fact}</p>
+        <p class="tour-talk">${talk}</p>
       </div>
       <div class="tour-actors">
         <div class="king-wrap"><span class="king-tag">${c.rivalName}</span>
@@ -5802,30 +5889,32 @@ function bossGuide(c, step){
       ${pawBackHTML()}
     <button class="big-btn tour-next king-next" id="tourNext">${step<c.tour.length?"つぎの ばしょへ ›":"つぎへ ›"}</button>
     </div>`;
-    /* long sightseeing talk (2027-01-02, user request): the
-       caption text stays exactly as before, but the voice now
-       goes on for ~20 seconds with researched culture facts
-       (tourtalk-<id>-<step>, narrator voice, opening line =
-       the caption). The short tour-<id>-<step> clips stay for
-       the memorial card, which reads all three spots in a row. */
-    speakClip("tourtalk-"+c.id+"-"+step);
-    sTap();
-    /* slim top caption only — no greeting explanation here (that is
-       explained once at the castle greeting). After a few seconds
-       the caption shrinks to the place name so the painting is
-       fully visible; tapping it restores the line + voice. */
+    /* long sightseeing talk (2027-01-02, user-approved texts):
+       the caption shows the full explanation and the voice reads
+       exactly that text (spot name first, then the caption;
+       tourtalk-<id>-<step>, narrator voice). The short
+       tour-<id>-<step> clips stay for the memorial card, which
+       reads all three spots in a row. When the narration ends
+       the caption shrinks to just the place name so the painting
+       is fully visible (the system the user praised); tapping
+       the caption brings the text back and replays the voice. */
     const caption = $("tourCaption");
     let shrinkTimer = null;
-    const armShrink = ()=>{
-      clearTimeout(shrinkTimer);
-      shrinkTimer = setTimeout(()=>caption.classList.add("mini"), 8000);
-    };
-    armShrink();
-    caption.addEventListener("click", ()=>{
+    const shrink = ()=>{ if(caption.isConnected) caption.classList.add("mini"); };
+    const playTalk = ()=>{
       caption.classList.remove("mini");
-      speakClip("tourtalk-"+c.id+"-"+step);
-      armShrink();
-    });
+      clearTimeout(shrinkTimer);
+      /* fallback if the voice never reports back (sound off, clip
+         refused): still shrink, after reading time */
+      shrinkTimer = setTimeout(shrink, soundOn ? 45000 : 14000);
+      speakClips(["tourtalk-"+c.id+"-"+step], null, ()=>{
+        clearTimeout(shrinkTimer);
+        shrinkTimer = setTimeout(shrink, 1200);
+      });
+    };
+    playTalk();
+    sTap();
+    caption.addEventListener("click", playTalk);
     bindPawBack(()=>{ clearTimeout(shrinkTimer);
     if(step > 1) bossGuide(c, step-1);
     else kingCardReward(c, {settled:true}); });
@@ -6058,7 +6147,7 @@ function fullScreen(c){
   preloadVoice(call.clips.concat("fullask-"+c.id, "full-"+c.id,
     "fullexplain-"+c.id, "gift-"+c.id, "souvenirget-"+c.id));
   const im = new Image(); im.src = "assets/gift-box-cut.webp";
-  const im2 = new Image(); im2.src = `assets/souvenir-${c.id}-cut.webp${c.id==="india"||c.id==="japan"||c.id==="france"?"?v=clean":c.id==="spain"?"?v=clean2":""}`;
+  const im2 = new Image(); im2.src = souvenirCutSrc(c);
   const fullClips = call.clips.concat("fullask-"+c.id, "full-"+c.id,
     "fullexplain-"+c.id);
   speakClips(fullClips, call.gap);
@@ -6103,7 +6192,7 @@ function openGiftZoom(host, innerHTML, clips, gap){
 }
 function souvenirZoom(c, host){
   openGiftZoom(host, `<div class="zoom-souvenir">
-      <img src="assets/souvenir-${c.id}-cut.webp${c.id==="india"||c.id==="japan"||c.id==="france"?"?v=clean":c.id==="spain"?"?v=clean2":""}"
+      <img src="${souvenirCutSrc(c)}"
         alt="${c.name}の おみやげ ${c.souvenir.name}" draggable="false">
       <aside class="zoom-caption">
         <b>${c.souvenir.name}</b>
@@ -6167,7 +6256,7 @@ function giftClimaxHTML(c, settled){
     </div>
     <div class="climax-gift souvenir-gift souvenir-${c.id}" id="souvenirGift">
       <span class="gift-glow" aria-hidden="true"></span>
-      <img src="assets/souvenir-${c.id}-cut.webp${c.id==="india"||c.id==="japan"||c.id==="france"?"?v=clean":c.id==="spain"?"?v=clean2":""}"
+      <img src="${souvenirCutSrc(c)}"
         alt="${c.name}の おみやげ ${c.souvenir.name}" draggable="false">
       <span class="gift-shadow" aria-hidden="true"></span>
       <div class="souvenir-caption">
@@ -6518,12 +6607,24 @@ const audioGesture = ()=>{
   audioGestureSeen = true;
   unlockVoice();
   if(!soundOn) return;
-  try{ ensureAudioCtx(); }catch(e){}
+  try{
+    const ctx = ensureAudioCtx();
+    /* classic iOS unlock: play one silent buffer inside the
+       gesture so the context really runs from this tap */
+    const src = ctx.createBufferSource();
+    src.buffer = ctx.createBuffer(1, 1, 22050);
+    src.connect(ctx.destination);
+    src.start(0);
+  }catch(e){}
   if((game && currentScreen==="game") ||
      MENU_BGM_SCREENS.includes(currentScreen)) startBGM();
 };
 document.addEventListener("pointerdown", audioGesture, {passive:true});
 document.addEventListener("touchend", audioGesture, {passive:true});
+/* click is the gesture iPhone Safari honours most reliably;
+   capture so the opening music starts on the very first tap,
+   before the tap navigates to user select */
+document.addEventListener("click", audioGesture, {capture:true, passive:true});
 document.addEventListener("visibilitychange", ()=>{
   if(document.hidden || !soundOn || !bgmWantedId) return;
   try{ ensureAudioCtx(); }catch(e){}

@@ -7392,3 +7392,31 @@ html,body,#wrap{background-color:#2FA8B0;
 .sound-toggle-btn svg{width:66%;height:66%;display:block}
 .sound-toggle-btn.off{opacity:.6;color:#8A6D5A}
 .sound-toggle-btn:active{transform:scale(.92)}
+
+/* ================================================================
+   TOUR CAPTION TEXT CENTRED (2027-01-02, user request:
+   「文字が白い枠の中でうえになりすぎてるから白い枠の中で
+   中揃えにして下さい」). The place name sat high in the white
+   caption bar -- most visible after the caption shrinks to just
+   the name -- because the number disc was an inline box pushed
+   down with vertical-align:-1.1cqh, which stretched the line box
+   below the glyphs and left empty white under the text. The
+   heading is now a flex row: disc and place name share one
+   centre line, and the caption column centres its contents, so
+   the text sits in the middle of the frame in both the full
+   (name + line) and shrunk (name only) states.
+   ================================================================ */
+.tour-caption{display:flex;flex-direction:column;justify-content:center}
+.tour-caption h2{display:flex;align-items:center}
+.tour-caption .tour-step{flex:none;vertical-align:baseline}
+
+/* ================================================================
+   TOUR TALK TEXT (2027-01-02): the caption now carries the full
+   sightseeing explanation (the same text the voice reads), so
+   the body text steps down a size and the bar widens a little;
+   three lines at most, then it shrinks to the place name when
+   the narration ends.
+   ================================================================ */
+.tour-caption{max-width:74cqw}
+.tour-caption p.tour-talk{font-size:min(3.05cqh,2.3cqw);line-height:1.5;
+  margin-top:.6cqh}
