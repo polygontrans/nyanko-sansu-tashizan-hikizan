@@ -51,10 +51,17 @@ const CHAR_FACE = {
             runAr:1.114, runEyes:[[.658,.204],[.788,.211]], bdur:3.1, bdelay:-0.7},
   heroine: {ar:.977,  eyes:[[.260,.295],[.450,.300]], fur:"#f8e7c8",
             runAr:1.395, runEyes:[[.695,.265],[.790,.260]], bdur:3.4, bdelay:-1.5},
-  /* もふまる: hat sits over the crown line, so the blink lids use
-     the grey cheek fur and the crown lands on the hat */
-  mofumaru:{ar:.884,  eyes:[[.375,.295],[.615,.295]], fur:"#b9b0a2",
-            runAr:1.156, runEyes:[[.700,.330],[.815,.330]], bdur:3.7, bdelay:-2.1},
+  /* もふまる: hat sits over the crown line, so the crown lands on
+     the hat. Eye centres re-measured on the paintings (2027-01-01:
+     the old seated centres sat right of the real eyes, and the
+     lid width derived from the wide manul eye spacing made huge
+     grey ovals -- "瞬きした時に目が変"), so the lids get their
+     own measured width and the warm grey fur around the eyes.
+     The three run frames now share one 661x572 canvas aligned on
+     the eyes, so runEyes fits every pose. */
+  mofumaru:{ar:.884,  eyes:[[.347,.295],[.550,.295]], fur:"#b3a08e", lidw:.105,
+            runAr:1.156, runEyes:[[.700,.318],[.814,.318]], runLidw:.072,
+            bdur:3.7, bdelay:-2.1},
   japan:   {ar:.886,  eyes:[[.468,.212],[.630,.208]], fur:"#f8c08d",
             runAr:1.053, runEyes:[[.670,.193],[.801,.195]], bdur:2.7, bdelay:-1.9},
   china:   {ar:.896,  eyes:[[.308,.193],[.466,.188]], fur:"#f7b274",
@@ -88,9 +95,10 @@ function faceVars(f, run){
   const ey = (eyes[0][1]+eyes[1][1])/2;
   /* crown base sunk onto the head between the ears */
   const cbase = ey - .68*dx*ar;
+  const lidw = (run ? f.runLidw : f.lidw) || dx*.72;
   return `--ar:${ar};--iar:${(1/ar).toFixed(4)};--fur:${f.fur}` +
     `;--ex1:${eyes[0][0]};--ey1:${eyes[0][1]};--ex2:${eyes[1][0]};--ey2:${eyes[1][1]}` +
-    `;--lidw:${(dx*.72).toFixed(4)};--ccx:${ccx.toFixed(4)};--cbase:${cbase.toFixed(4)}` +
+    `;--lidw:${lidw.toFixed(4)};--ccx:${ccx.toFixed(4)};--cbase:${cbase.toFixed(4)}` +
     `--cw:${(dx*1.55).toFixed(4)};--bdur:${f.bdur}s;--bdelay:${f.bdelay}s` +
     `;--emx:${ccx.toFixed(4)};--emy:${(ey+dx*ar*.72).toFixed(4)}`;
 }
@@ -942,6 +950,12 @@ function worldMapSVG(home){
     ["#FF5A76",[[129.8,32.6],[130.2,33.9],[131.7,33.9],[132.0,32.8],[131.9,31.4],[130.7,31.0],[129.9,32.0]],1.75,[138,37],"japan"], /* Kyushu */
     ["#FF5A76",[[132.0,33.4],[133.0,34.0],[134.7,34.2],[134.8,33.5],[133.6,33.4],[132.8,33.0]],1.75,[138,37],"japan"] /* Shikoku */
   ];
+  /* which game country each highlight belongs to, same order:
+     on the home map the coloured country shape itself is tappable
+     (single tap selects, double-tap departs, 2027-01-01) */
+  const HIGHLIGHT_IDS=["america","america","spain","france","italy",
+    "italy","italy","turkey","india","thailand","china",
+    "japan","japan","japan","japan"];
   const scaledPath=h=>{
     const pts=h[1], k=h[2]||1;
     if(k===1) return polyPath(pts);
@@ -1030,13 +1044,13 @@ function worldMapSVG(home){
         <path d="${polyPath(ISLANDS[0])}" fill="#FFF9EE" opacity=".92"/>
         <g fill="url(#leafPat-${u})">${landPaths}</g>
         <g stroke="#FFF9EE" stroke-width="3" stroke-linejoin="round">
-          ${HIGHLIGHTS.filter(h=>h[4]!=="japan").map(h=>`<path d="${scaledPath(h)}" fill="${h[0]}"/>`).join("")}
+          ${HIGHLIGHTS.map((h,i)=>h[4]==="japan"?"":`<path d="${scaledPath(h)}" fill="${h[0]}"${home?` data-country="${HIGHLIGHT_IDS[i]}" class="country-shape"`:""}/>`).join("")}
         </g>
         <g fill="none" stroke="#FFF9EE" stroke-width="9" stroke-linejoin="round">
           ${HIGHLIGHTS.filter(h=>h[4]==="japan").map(h=>`<path d="${scaledPath(h)}"/>`).join("")}
         </g>
         <g stroke="#0F3D4D" stroke-width="3.2" stroke-linejoin="round">
-          ${HIGHLIGHTS.filter(h=>h[4]==="japan").map(h=>`<path d="${scaledPath(h)}" fill="${h[0]}"/>`).join("")}
+          ${HIGHLIGHTS.map((h,i)=>h[4]==="japan"?`<path d="${scaledPath(h)}" fill="${h[0]}"${home?` data-country="japan" class="country-shape"`:""}/>`:"").join("")}
         </g>
         <g fill="${home?"url(#seaPat-${u})":"url(#oceanGrad-${u})"}">${SEAS.map(p=>`<path d="${polyPath(p)}"/>`).join("")}
           <ellipse cx="875" cy="219" rx="13" ry="9"/><ellipse cx="897" cy="226" rx="10" ry="7"/>
@@ -1988,19 +2002,15 @@ document.getElementById("app").addEventListener("click", e=>{
   const pinEl = t.closest && t.closest(".pin");
   if(pinEl && t.classList.contains("pin-clear-ribbon")){
     /* pressing クリア！ makes no sound at all (2026-12-31): it only
-       chooses that country, silently -- no voice, no tap sound */
+       chooses that country, silently -- no voice, no tap sound.
+       A second tap within 1.5s still departs (pinTap). */
     const c = countryById(pinEl.dataset.id);
-    if(c && c.id !== selected.id) selectCountry(c, null, {silent:true});
+    if(c) pinTap(c, {silent:true});
     return;
   }
   if(pinEl && t.classList.contains("pin-label")){
     const c = countryById(pinEl.dataset.id);
-    if(c){
-      if(c.id !== selected.id) selectCountry(c);
-      else speakClips(["country-"+c.id, "localname-"+c.id],
-                      60, null, {repeat:false});
-      return;
-    }
+    if(c){ pinTap(c, {readName:true}); return; }
   }
   speakClips(String(t.dataset.say||"").split(" ").filter(Boolean),
              60, null, {repeat:false});
@@ -2293,6 +2303,31 @@ function planeStyle(c){
      (Japan's, off Mt Fuji) carries the parking spot with it */
   return `left:calc(${c.x}% + ${o[0]+(c.dx||0)}cqh);top:calc(${homeTop(c.y)}% + ${o[1]+(c.dy||0)}cqh)`;
 }
+/* One tap on a country (flag, name label, dot, クリア！ ribbon or
+   the coloured country shape) selects it; a second tap on the same
+   country within 1.5s departs straight away. Every tap target must
+   go through here: the name label and ribbon are intercepted by the
+   tap-the-lettering handler, which used to swallow the tap without
+   recording it, so double-tapping the flag/name never departed
+   (2027-01-01 user report). opts.silent = クリア！ ribbon (no sound
+   on a single tap); opts.readName = name label (already-chosen
+   country just reads its name again instead of re-selecting). */
+function pinTap(c, opts){
+  const o = opts || {}, now = performance.now();
+  if(lastPinTap.id === c.id && now - lastPinTap.at < 1500){
+    lastPinTap = {id:null, at:0};
+    travelTo(c); return;
+  }
+  lastPinTap = {id:c.id, at:now};
+  if(o.silent){
+    if(c.id !== selected.id) selectCountry(c, null, {silent:true});
+  } else if(c.id !== selected.id || !o.readName){
+    selectCountry(c);
+  } else {
+    speakClips(["country-"+c.id, "localname-"+c.id],
+               60, null, {repeat:false});
+  }
+}
 function renderMap(){
   const area = $("mapArea");
   area.querySelectorAll("svg.world").forEach(e=>e.remove());
@@ -2322,19 +2357,10 @@ function renderMap(){
   }).join("") +
     `<div class="map-plane parked" id="parkedPlane" style="${planeStyle(planeCountry||selected)};visibility:${planeCountry?"visible":"hidden"}" aria-hidden="true">${catPlaneHTML()}</div>`;
   document.querySelectorAll(".pin").forEach(p=>
-    p.addEventListener("click", ()=>{
-      const c = countryById(p.dataset.id);
-      const now = performance.now();
-      /* double-tap a country to depart straight away
-         (2026-12-31 user request); a single tap only selects
-         it: the plane flies there and back to the button */
-      if(lastPinTap.id === c.id && now - lastPinTap.at < 1500){
-        lastPinTap = {id:null, at:0};
-        travelTo(c); return;
-      }
-      lastPinTap = {id:c.id, at:now};
-      selectCountry(c);
-    }));
+    p.addEventListener("click", ()=>pinTap(countryById(p.dataset.id))));
+  /* the coloured country shape on the map is a tap target too */
+  document.querySelectorAll("#mapStage .country-shape").forEach(p=>
+    p.addEventListener("click", ()=>pinTap(countryById(p.dataset.country))));
   renderChip();
 }
 function renderChip(){

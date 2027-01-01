@@ -6430,6 +6430,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .country-badge,.next-country-banner,.detail-caption,
 .souvenir-caption,.formula-board{cursor:pointer}
 #home svg.world text[data-say]{pointer-events:auto;cursor:pointer}
+/* coloured country shapes on the home map: tap to select,
+   double-tap to depart (same as the flag) */
+#home svg.world .country-shape{pointer-events:auto;cursor:pointer}
 /* clear bubble: foreign-word explanation + listen-again button */
 .king-praise .praise-explain{display:block;font-size:2.9cqh;font-weight:800;
   line-height:1.45;color:#35626E;margin-top:.9cqh}
