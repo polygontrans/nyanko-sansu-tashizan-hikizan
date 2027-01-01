@@ -3172,23 +3172,36 @@ img.food-img{display:block;width:100%;height:100%;object-fit:contain;
 /* blinking (2027-01-01 redo): the closed-eye painting sweeps down
    over the open-eye art and back up, ~0.2s in all, like a real
    eyelid; the rest of the painting is identical so only the eyes
-   change. No blink while the run cycle is playing: the head moves
-   between poses, so a frame-1 overlay would float off the eyes
-   (the old CSS ovals did exactly that). Standing/stopped cats
-   (frame 1) and every static pose blink as before. */
+   change. Every cat blinks in every scene, running included
+   (2027-01-01: disabling the run blink read as "nobody blinks any
+   more"). To keep the run poses from snapping to frame 1, the
+   overlay is clipped to a narrow band around the eyes
+   (--eym, from the measured eye centres), so only the closed
+   eyes sweep in while the body keeps cycling underneath. */
 .char-wrap>img.blink-img,.run-sprite>img.blink-img{position:absolute;inset:0;
   width:100%;height:100%;object-fit:contain;object-position:50% 100%;
   z-index:3;pointer-events:none;-webkit-user-drag:none;user-select:none;
-  opacity:0;clip-path:inset(0 0 100% 0);
+  opacity:0;
+  clip-path:inset(calc(var(--iy) + var(--ih)*(var(--eym,.25) - .09)) 0
+    calc(100cqh - var(--iy) - var(--ih)*(var(--eym,.25) - .09)) 0);
   animation:blinkclose var(--bdur,3.2s) linear infinite;
   animation-delay:var(--bdelay,0s)}
-.cat.run .run-sprite>img.blink-img{animation:none;opacity:0}
 @keyframes blinkclose{
-  0%,90.6%{opacity:0;clip-path:inset(0 0 88% 0)}
-  91%{opacity:1;clip-path:inset(0 0 88% 0)}
-  93.2%,95.4%{opacity:1;clip-path:inset(0 0 42% 0)}
-  97.6%{opacity:1;clip-path:inset(0 0 88% 0)}
-  98%,100%{opacity:0;clip-path:inset(0 0 88% 0)}}
+  0%,90.6%{opacity:0;
+    clip-path:inset(calc(var(--iy) + var(--ih)*(var(--eym,.25) - .09)) 0
+      calc(100cqh - var(--iy) - var(--ih)*(var(--eym,.25) - .09)) 0)}
+  91%{opacity:1;
+    clip-path:inset(calc(var(--iy) + var(--ih)*(var(--eym,.25) - .09)) 0
+      calc(100cqh - var(--iy) - var(--ih)*(var(--eym,.25) - .09)) 0)}
+  93.2%,95.4%{opacity:1;
+    clip-path:inset(calc(var(--iy) + var(--ih)*(var(--eym,.25) - .09)) 0
+      calc(100cqh - var(--iy) - var(--ih)*(var(--eym,.25) + .09)) 0)}
+  97.6%{opacity:1;
+    clip-path:inset(calc(var(--iy) + var(--ih)*(var(--eym,.25) - .09)) 0
+      calc(100cqh - var(--iy) - var(--ih)*(var(--eym,.25) - .09)) 0)}
+  98%,100%{opacity:0;
+    clip-path:inset(calc(var(--iy) + var(--ih)*(var(--eym,.25) - .09)) 0
+      calc(100cqh - var(--iy) - var(--ih)*(var(--eym,.25) - .09)) 0)}}
 /* crown: base sunk onto the head between the ears, slight tilt,
    anchored to the painted image box so it never floats */
 .char-wrap>svg.char-crown,.run-sprite>svg.char-crown{position:absolute;z-index:4;

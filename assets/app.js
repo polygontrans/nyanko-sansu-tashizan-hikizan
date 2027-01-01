@@ -11,6 +11,10 @@ const CHAR_ART = {
   hero:    ["assets/char-hero.webp",    "あおいケープとパスポートの ねこ"],
   heroine: ["assets/char-heroine.webp", "ピンクのケープとレースとパスポートの しろねこ"],
   mofumaru:["assets/char-mofumaru.webp","ちゃいろのケープと たんていぼうしの マヌルネコ もふまる"],
+  /* the sitting pose (2027-01-01): too cute to delete, so it stays
+     as the waiting pose on the map menu while every other scene
+     uses the standing char-mofumaru */
+  "mofumaru-sit":["assets/char-mofumaru-sit.webp","おすわりして まっている マヌルネコ もふまる"],
   japan:   ["assets/char-japan.webp",   "さくらもようのきものの ライバルねこ むぎ"],
   china:   ["assets/char-china.webp",   "あかいふくとちょうちんの ライバルねこ ランラン"],
   thailand:["assets/char-thailand.webp","むらさきのふくの シャムのライバルねこ マリ"],
@@ -31,6 +35,9 @@ function preloadRun(id){
   [1,2,3].forEach(n=>{ const i = new Image(); i.src = `assets/run-${id}-${n}.webp`; });
   [`assets/blink-${id}.webp`,`assets/blink-run-${id}.webp`]
     .forEach(src=>{ const i = new Image(); i.src = src; });
+  if(id === "mofumaru")
+    ["assets/char-mofumaru-sit.webp","assets/blink-mofumaru-sit.webp"]
+      .forEach(src=>{ const i = new Image(); i.src = src; });
   if(id === "hero" || id === "heroine" || id === "mofumaru")
     [`assets/${id}-eat-open.webp`,`assets/${id}-eat-chew.webp`,
      `assets/${id}-waa.webp`,`assets/${id}-lose.webp`]
@@ -61,7 +68,14 @@ const CHAR_FACE = {
      own measured width and the warm grey fur around the eyes.
      The three run frames now share one 661x572 canvas aligned on
      the eyes, so runEyes fits every pose. */
-  mofumaru:{ar:.884,  eyes:[[0.360,0.300],[0.550,0.300]], fur:"#b3a08e", lidw:.105,
+  /* standing pose (2027-01-01): in the clear/celebration scenes
+     every other cat stands, so the sitting cutout read as the odd
+     one out; char-mofumaru is now standing on his hind legs, and
+     the sitting painting lives on as mofumaru-sit (map menu) */
+  mofumaru:{ar:.825,  eyes:[[0.321,0.263],[0.512,0.268]], fur:"#b3a08e", lidw:.110,
+            runAr:1.156, runEyes:[[0.700,0.310],[0.820,0.310]], runLidw:.072,
+            bdur:3.7, bdelay:-2.1},
+  "mofumaru-sit":{ar:.884, eyes:[[0.360,0.300],[0.550,0.300]], fur:"#b3a08e", lidw:.105,
             runAr:1.156, runEyes:[[0.700,0.310],[0.820,0.310]], runLidw:.072,
             bdur:3.7, bdelay:-2.1},
   japan:   {ar:.886,  eyes:[[0.430,0.210],[0.605,0.210]], fur:"#f8c08d",
@@ -100,6 +114,7 @@ function faceVars(f, run){
   const lidw = (run ? f.runLidw : f.lidw) || dx*.72;
   return `--ar:${ar};--iar:${(1/ar).toFixed(4)};--fur:${f.fur}` +
     `;--ex1:${eyes[0][0]};--ey1:${eyes[0][1]};--ex2:${eyes[1][0]};--ey2:${eyes[1][1]}` +
+    `;--eym:${ey.toFixed(4)}` +
     `;--lidw:${lidw.toFixed(4)};--ccx:${ccx.toFixed(4)};--cbase:${cbase.toFixed(4)}` +
     `--cw:${(dx*1.55).toFixed(4)};--bdur:${f.bdur}s;--bdelay:${f.bdelay}s` +
     `;--emx:${ccx.toFixed(4)};--emy:${(ey+dx*ar*.72).toFixed(4)}`;
@@ -219,6 +234,10 @@ const curHeroId = () => { try{ return heroIdOf(curUser()); }catch(e){ return "he
 const heroMeta = id => HEROES.find(h=>h.id===id) || HEROES[0];
 function heroSVG(crown, cold, noPassport){ return charImg(curHeroId(), !!crown, false); }
 const HERO = c => heroSVG(false);
+/* map menu waiting pose: mofumaru sits there (his sitting painting
+   is kept for this scene); every other scene stands */
+const HERO_HOME = () => curHeroId() === "mofumaru"
+  ? charImg("mofumaru-sit", false, false) : HERO();
 const HERO_RUN = () => charImg(curHeroId(), false, false, true);
 /* correct answer eating, two frames of the same pose: sample
    No.4 "aan!" mouth wide open, then mouth shut chewing */
@@ -1747,7 +1766,28 @@ let voicePreloadActive = 0;
    plain kana/kanji takes slurred toward さとう/なとう in
    transcription), slower, and only takes transcribed back as
    ピサのシャトウ were kept. All other Italy clips were
-   transcribed and none of them says ピサの斜塔. */
+   transcribed and none of them says ピサの斜塔.
+   2027-01-01 the user flagged かった on the race-win screen
+   before the おめでとう scene: in every country the boss-clear
+   praise (the one clip that says かった) sounded like 買った
+   (pitch rising into た, transcribed back as 買った？すごい),
+   and the screen named the king (メディチニャンにかった！)
+   although the race opponent is the rival cat. Every other
+   clip that could say 勝った was transcribed and checked
+   (intro / praise / king-praise / rival-praise / result /
+   congrats / farewell / gift / stamp / depart / stage /
+   levelup / howto and friends, 210 clips): none of them says
+   勝った -- intro says 勝負, the praises say
+   きみ、なかなかやるね (rival-stamp says 楽しかったね, a
+   different word). The line is now per country in the
+   narrator's voice from kanji, naming the rival:
+   praise-boss-<id> 「むぎに勝った！すごい！」...
+   「オリーブに勝った！すごい！」 (か high, た falling; all
+   nine transcribed back as ○○に勝った！すごい！). Samples in
+   your_files: にゃんこ算数_勝った発音サンプル1-4.mp3 (1 勝った！
+   すごい！ / 2 やった！勝った！すごい！ / 3 オリーブに勝った！
+   すごい！ / 4 勝った！すごい！ at speed 95) plus one file per
+   country (にゃんこ算数_オリーブに勝った_イタリア.mp3 etc). */
 const VOICE_RERECORDED_JAPAN = new Set([
   "congrats-explain-japan","congrats-japan","delicious-japan",
   "explain-japan","farewell-japan","feast-call-japan",
@@ -2571,7 +2611,7 @@ function selectCountry(c, extraClips, opts){
   selected = c; if(!silent) sTap();
   const prompt = document.querySelector(".next-country-banner");
   if(prompt) prompt.remove();
-  $("heroCat").innerHTML = HERO(c);
+  $("heroCat").innerHTML = HERO_HOME();
   planeAt = {x:c.x, y:c.y};
   document.querySelectorAll(".pin").forEach(p=>p.classList.toggle("sel", p.dataset.id===c.id));
   /* selecting is not deciding: the plane flies from beside the
@@ -2592,7 +2632,7 @@ function renderHome(){
      button again, wherever it had parked for a departure */
   if(planeFlightCancel) planeFlightCancel();
   planeCountry = null;
-  $("heroCat").innerHTML = HERO(selected); renderBadges(); renderMap(); renderUserChip();
+  $("heroCat").innerHTML = HERO_HOME(); renderBadges(); renderMap(); renderUserChip();
 }
 
 /* ---------- settings screen (gear) ---------- */
@@ -4506,8 +4546,11 @@ function judge(el, isRight, fromCount){
     game.qIndex++;
     updateProgressHUD();
     let praise, praiseClip;
-    if(lastQ){ praise = boss ? kingName(game.country)+"に かった！" : "グルメ ゲット！";
-      praiseClip = boss ? "praise-boss" : "praise-gourmet"; }
+    /* stage 6 race opponent is the rival cat (the king is met at
+       the castle afterwards), so the win line names the rival --
+       オリーブに かった！, not メディチニャン (2027-01-01) */
+    if(lastQ){ praise = boss ? game.country.rivalName.replace("ライバルねこ ","")+"に かった！" : "グルメ ゲット！";
+      praiseClip = boss ? "praise-boss-"+game.country.id : "praise-gourmet"; }
     else if(game.combo===3){ praise = "フィーバー！"; praiseClip = "praise-fever"; }
     else if(game.combo>=2){ praise = `${game.combo}れんぞく！`;
       praiseClip = "combo-" + Math.min(game.combo,8); }
@@ -4515,7 +4558,9 @@ function judge(el, isRight, fromCount){
       praise = PRAISES[pi]; praiseClip = "praise-" + pi; }
     showPraise(praise);
     speakClip(praiseClip);
-    setTimeout(advance, lastQ ? 1420 : 1360); /* aan -> mogumogu chew lands, then on */
+    /* boss win line (○○に勝った！すごい！) runs ~2.5s; let it
+       finish before the おめでとう scene replaces it */
+    setTimeout(advance, lastQ ? (boss ? 2620 : 1420) : 1360); /* aan -> mogumogu chew lands, then on */
   } else {
     game.mistakes++;
     game.wrongCount = (game.wrongCount||0) + 1;
@@ -5810,7 +5855,7 @@ function finishCountry(c, ctx){
   $("mapBtn").addEventListener("click", ()=>{ sTap(); askNextCountryOnMap(); });
 }
 /* ---------- init ---------- */
-$("heroCat").innerHTML = HERO();
+$("heroCat").innerHTML = HERO_HOME();
 $("openPassport").innerHTML = passportIcon() + '<span data-say="say-passport">パスポート</span>';
 $("openCards").innerHTML = cardIcon() + '<span data-say="say-card">カード</span>';
 $("openSouvenirs").innerHTML =
@@ -5882,7 +5927,7 @@ setTimeout(()=>{
   const ids = ["op-add","op-sub","op-wa","last","answer-is","next-try","next",
     "itterasshai","map-guide","depart-call","hint-count","hint-count-slow","hint-ten","hint-again-count",
     "hint-again-think","hint-sub-uchi","hint-sub-eaten","retry","perfect","card-get","rare-card-get","rare-get",
-    "praise-boss","praise-gourmet","praise-fever","country-clear",
+    "praise-gourmet","praise-fever","country-clear",
     "next-country","result-clear","world-card",
     "say-title","say-clear","say-clear-zumi","say-shuppatsu","say-modoru",
     "say-hoshi","say-ko","say-hanko","say-kyuukakoku","say-ima-user",
@@ -5897,7 +5942,7 @@ setTimeout(()=>{
   for(let n=2;n<=8;n++) ids.push("combo-"+n);
   for(let s2=1;s2<=STAGES;s2++) ids.push("stage-"+s2);
   for(let s2=1;s2<STAGES;s2++) ids.push("stage-clear-"+s2);
-  COUNTRIES.forEach(c=>ids.push("country-"+c.id, "localname-"+c.id));
+  COUNTRIES.forEach(c=>ids.push("country-"+c.id, "localname-"+c.id, "praise-boss-"+c.id));
   preloadVoice(ids);
 }, 3000); /* deferred: keep the first seconds light on phones */
 /* Zoom guard (2026-12-31): on iPhone, rapid tapping / pinching
