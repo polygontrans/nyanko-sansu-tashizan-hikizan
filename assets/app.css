@@ -7148,9 +7148,15 @@ html,body,#wrap{background-color:#2FA8B0;
 .char-wrap[data-char="france"]{scale:.945}
 .char-wrap[data-char="spain"]{scale:.945}
 .char-wrap[data-char="america"]{scale:.945}
-/* running poses (race, intro VS, tour) */
+/* running poses (race, intro VS, tour). もふまる alone runs on
+   all fours while every other cat runs upright, so at the chart
+   height his long fluffy body read far bigger than the rival
+   (user, 2027-01-02: 四つ足で走ってるから身長が小さくなるはず).
+   His run scale therefore sits ~15% under the chart value: the
+   painted height comes out below the rival's, as a four-legged
+   runner's should. Standing poses keep the chart ratio. */
 .char-wrap[data-char="heroine"]:has(>.run-sprite){scale:.852}
-.char-wrap[data-char="mofumaru"]:has(>.run-sprite){scale:1.098}
+.char-wrap[data-char="mofumaru"]:has(>.run-sprite){scale:.93}
 .char-wrap[data-char="japan"]:has(>.run-sprite){scale:.961}
 .char-wrap[data-char="china"]:has(>.run-sprite){scale:1.017}
 .char-wrap[data-char="thailand"]:has(>.run-sprite){scale:1.025}
@@ -7335,14 +7341,16 @@ html,body,#wrap{background-color:#2FA8B0;
 #game .actor.hero{width:38cqh;height:41cqh;bottom:12.6cqh;--b:.72}
 @container (max-aspect-ratio:3/2){
   #game .actor.hero{width:34cqh;height:37cqh;bottom:14cqh}}
-#game .actor.hero .char-wrap[data-char="mofumaru"]:has(>.run-sprite){scale:1.098}
-/* hero eat/waa/lose at running height in the equal slot */
+#game .actor.hero .char-wrap[data-char="mofumaru"]:has(>.run-sprite){scale:.93}
+/* hero eat/waa/lose at running height in the equal slot
+   (もふまる's eat/waa are four-legged leaps too, so they come
+   down the same ~15% as his run pose, 2027-01-02) */
 #game .actor.hero .char-wrap[data-char="hero"]:has(>img[src*="-eat-"]){scale:1.01}
 #game .actor.hero .char-wrap[data-char="heroine"]:has(>img[src*="-eat-"]){scale:.845}
-#game .actor.hero .char-wrap[data-char="mofumaru"]:has(>img[src*="-eat-"]){scale:1.15}
+#game .actor.hero .char-wrap[data-char="mofumaru"]:has(>img[src*="-eat-"]){scale:.98}
 #game .actor.hero .char-wrap[data-char="hero"]:has(>img[src*="-waa"]){scale:1.087}
 #game .actor.hero .char-wrap[data-char="heroine"]:has(>img[src*="-waa"]){scale:.93}
-#game .actor.hero .char-wrap[data-char="mofumaru"]:has(>img[src*="-waa"]){scale:1.20}
+#game .actor.hero .char-wrap[data-char="mofumaru"]:has(>img[src*="-waa"]){scale:1.02}
 #game .actor.hero .char-wrap[data-char="hero"]:has(>img[src*="-lose"]){scale:.95}
 #game .actor.hero .char-wrap[data-char="heroine"]:has(>img[src*="-lose"]){scale:.945}
 #game .actor.hero .char-wrap[data-char="mofumaru"]:has(>img[src*="-lose"]){scale:1.003}
@@ -7352,11 +7360,16 @@ html,body,#wrap{background-color:#2FA8B0;
 #game .actor.rival .char-wrap[data-char="india"]:has(>img[src*="eat-"]),
 #game .actor.boss .char-wrap[data-char="india"]:has(>img[src*="eat-"]){scale:1.31}
 
-/* castle gate: the red なかへ いこう！ button centred on the
-   explanation bubble above it (2027-01-02, user request:
-   「赤いボタンを説明メニューに合わせて、中揃えに」) -- same
-   right edge and same width as .castle-bubble, text centred */
-.castle-screen .king-next{right:3cqw;width:36cqw;justify-content:center}
+/* castle gate: the red button centred on the explanation bubble
+   above it (2027-01-02, user request: 「赤いボタンを説明メニュー
+   に合わせて、中揃えに」) -- same right edge and same width as
+   .castle-bubble, text centred. The label is now the usual
+   「つぎへ🐾」 (2027-01-02: なかへ いこう！ wrapped onto two
+   lines inside the wide side padding and overlapped the bubble
+   text); nowrap + slim padding keep it on one line, clear of the
+   bubble, in all 9 countries. */
+.castle-screen .king-next{right:3cqw;width:36cqw;justify-content:center;
+  white-space:nowrap;padding-left:2cqw;padding-right:2cqw}
 
 /* もどるボタン重なり修正 (2027-01-02): overlay ceremony screens sit
    over the result/game screens, whose own もどる peeked out beside
@@ -7457,3 +7470,24 @@ html,body,#wrap{background-color:#2FA8B0;
   height:3.2cqh;border-radius:50%;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse at center,
     rgba(9,46,58,.38),rgba(9,46,58,0) 70%)}
+
+/* ================================================================
+   THAILAND TOUR ORDER + ERAWAN CLOSE-UP (2027-01-02, user
+   request): the elephant forest is visited first, then Wat Arun,
+   where the souvenir's Erawan statue stands -- shown as a framed
+   close-up painting beside the usual river view, labelled
+   エラワンの像, tappable to replay the narration. The caption
+   narrows on that scene so text and close-up never overlap.
+   ================================================================ */
+.tour-erawan{position:absolute;right:3cqw;top:15cqh;z-index:4;
+  width:30cqw;margin:0;cursor:pointer;
+  background:#FFF9EE;border:.65cqh solid #0F3D4D;border-radius:3cqh;
+  padding:1.2cqh 1cqw 1cqh;box-shadow:0 1cqh 0 rgba(15,61,77,.8),
+  0 2.4cqh 4cqh rgba(9,46,58,.35);
+  animation:boardpop .55s cubic-bezier(.2,1.5,.4,1) .3s both}
+.tour-erawan img{display:block;width:100%;height:auto;
+  border-radius:2.2cqh;pointer-events:none}
+.tour-erawan figcaption{text-align:center;font-size:3.4cqh;
+  font-weight:900;color:#6E1B2E;line-height:1.25;padding-top:.7cqh}
+.tour-screen:has(.tour-erawan) .tour-caption{max-width:56cqw}
+@media (prefers-reduced-motion:reduce){.tour-erawan{animation:none}}

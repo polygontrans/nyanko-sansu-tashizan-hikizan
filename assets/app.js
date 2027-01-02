@@ -1271,8 +1271,11 @@ const EXTRA = {
  thailand:{ rival:["ライバルねこ マリ","#F2E3C9","#4A2E1B","flower",{mask:"#4A2E1B",ears:"#4A2E1B",tail:"#4A2E1B",eye:"#1E7FB8",costume:"thai"}],
   hello:["สวัสดี","サワッディー"], thanks:["ขอบคุณ","コップン"], delicious:["อร่อย！","アロイ"], congrats:["ยินดีด้วย！","インディー・ドゥアイ"],
   culture:"おてらと ぞうと なんごくの はなの くに。ライバルは かおと みみが こげちゃいろの シャムねこだよ。",
-  tour:[["ワット・アルン","かわの そばに たつ きらきら かざりの おてらだよ。"],
-        ["ぞうさんの もり","おおきな ぞうが ゆっくり あるいてるよ。"],
+  /* order (2027-01-02, user request): elephant forest first, then
+     Wat Arun, where the souvenir Erawan statue stands -- shown
+     with a close-up painting beside the usual view */
+  tour:[["ぞうさんの もり","おおきな ぞうが ゆっくり あるいてるよ。"],
+        ["ワット・アルン","かわの そばに たつ きらきら かざりの おてら。エラワンの 像も あるよ。"],
         ["なんごくのはなの いちば","カラフルな はなと マンゴーが いっぱい！"]],
   foods:[["パッタイ","ผัดไทย","パッタイ","padthai","#ffd166","#EE7B21"],
          ["トムヤムクン","ต้มยำกุ้ง","トムヤムクン","tomyum","#EE7B21","#C1272D"],
@@ -1369,8 +1372,8 @@ const TOUR_TALK_TEXT = {
   "野生のジャイアントパンダは、中国の山の竹林にしか住んでいないよ。食べ物のほとんどが竹で、1日に9キロから14キロも食べるんだ。",
   "赤い提灯は、中国のお正月を祝う春節や、その最後の元宵節でよく飾られるよ。赤は幸運や喜びを表す色とされ、丸い湯圓を食べるのは家族が仲良く集まる願いからなんだ。"],
  thailand:[
-  "アルンは『暁』、つまり夜明けという意味だよ。大きな塔は、近くで見ると色とりどりの陶器のかけらで飾られているんだ。チャオプラヤー川のそばに立っているよ。",
-  "お土産のエラワン、覚えているかな？タイでは象は国の象徴で、お寺の飾りにもよく使われるよ。本物の象は家族で暮らし、長い鼻でにおいをかいで食べ物を探すんだ。ワット・アルンの塔にもエラワンの姿があるよ。",
+  "お土産のエラワン、覚えているかな？タイでは象は国の象徴で、お寺の飾りにもよく使われるよ。本物の象は家族で暮らし、長い鼻でにおいをかいで食べ物を探すんだ。次は、エラワンの姿が見えるお寺へ行ってみよう。",
+  "アルンは『暁』、つまり夜明けという意味だよ。大きな塔は、近くで見ると色とりどりの陶器のかけらで飾られているんだ。ほら、ここにお土産にあったエラワンの像があるよ。三つの頭の象、見つけられたかな？",
   "バンコクのパーククローン市場はタイ最大の花市場で、夜明け前から全国の花が集まってくるよ。ジャスミンやマリーゴールドを糸でつないだプアンマーライは、お寺や祠にお供えしたり、大切な人へ贈ったりするんだ。"],
  india:[
   "これはお城ではなく、皇帝シャー・ジャハーンが亡くなった皇后のために建てたお墓だよ。白い大理石でできていて、朝や夕方には光の色でピンクや金色にも見えるんだ。完成まで約20年かかったよ。",
@@ -2271,7 +2274,10 @@ const VOICE_RERECORDED_JAPAN = new Set([
    ジャック Kindly Bookend). */
 function voiceSrc(id){
   return "assets/voice/" + id + ".mp3" +
-    ((id === "tourtalk-thailand-2" || id === "souvenirget-thailand" ||
+    ((id === "tourtalk-thailand-1" || id === "tourtalk-thailand-2" ||
+      id === "tour-thailand-1" || id === "tour-thailand-2")
+       ? "?v=erawan2"
+     : (id === "souvenirget-thailand" ||
      id === "souvenirtalk-thailand") ? "?v=erawan1"
      : id.indexOf("tourtalk-") === 0 ? "?v=talk2"
      : id === "gift-japan" ? "?v=omiyage"
@@ -5557,7 +5563,12 @@ function tourBgHTML(c, step){
     const sc = .7 + (i%4)*.28;
     parts += `<i class="fx-${fx}" style="left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;transform:scale(${sc})"></i>`;
   }
-  const src = step>=1 && step<=3 ? `assets/tour-${c.id}-${step}.webp`
+  /* Thailand visits the elephant forest (painting 2) before Wat
+     Arun (painting 1) since 2027-01-02; the files keep their
+     names, only the visiting order swapped */
+  const pic = c.id === "thailand" && step === 1 ? 2
+    : c.id === "thailand" && step === 2 ? 1 : step;
+  const src = step>=1 && step<=3 ? `assets/tour-${c.id}-${pic}.webp`
     : `assets/bg-${c.id}.webp${c.id==="japan"?"?v=noroof":""}`;
   return `<div class="tour-bg spot-${step||0}" aria-hidden="true"><img src="${src}" alt="" draggable="false"></div><div class="tour-fx" aria-hidden="true">${parts}</div>`;
 }
@@ -5830,7 +5841,7 @@ function castleGate(c, bossPerfect){
       <div class="cat celebrate">${HERO()}</div>
     </div>
     ${pawBackHTML()}
-    <button class="big-btn tour-next king-next" id="castleNext">なかへ いこう！<span class="btn-paw">${pawSVG("#FFF9EE")}</span></button>
+    <button class="big-btn tour-next king-next" id="castleNext" aria-label="つぎへ">つぎへ<span class="btn-paw">${pawSVG("#FFF9EE")}</span></button>
   </div>`;
   speakClip("castle-"+c.id);
   bindTapReplay(".castle-actors,.castle-bubble,.castle-plate", ["castle-"+c.id]);
@@ -5972,6 +5983,13 @@ function bossGuide(c, step){
         <h2><span class="tour-step">${step}</span><b>${spot}</b></h2>
         <p class="tour-talk">${talk}</p>
       </div>
+      ${c.id === "thailand" && step === 2 ? `
+      <figure class="tour-erawan" role="button"
+              aria-label="エラワンの像の クローズアップ。おすと もういちど きけるよ">
+        <img src="assets/tour-thailand-erawan.webp"
+             alt="ワット・アルンの塔で 三つの頭の エラワンの像を ちかくで見た絵" draggable="false">
+        <figcaption>エラワンの像</figcaption>
+      </figure>` : ""}
       <div class="tour-actors">
         <div class="king-wrap"><span class="king-tag">${c.rivalName}</span>
           <div class="cat boss-cat run">${rivalRunCat(c)}</div></div>
@@ -6006,6 +6024,8 @@ function bossGuide(c, step){
     playTalk();
     sTap();
     caption.addEventListener("click", playTalk);
+    const erawanFig = document.querySelector(".tour-erawan");
+    if(erawanFig) erawanFig.addEventListener("click", playTalk);
     bindPawBack(()=>{ clearTimeout(shrinkTimer);
     if(step > 1) bossGuide(c, step-1);
     else kingCardReward(c, {settled:true}); });
