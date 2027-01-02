@@ -7478,9 +7478,14 @@ html,body,#wrap{background-color:#2FA8B0;
    close-up painting beside the usual river view, labelled
    エラワンの像, tappable to replay the narration. The caption
    narrows on that scene so text and close-up never overlap.
+   Same day, follow-up: the close-up moved from the right (where
+   it hid the temple tower) to the lower LEFT, above もどる, and
+   this scene alone shows no cats -- voice only (app.js omits
+   .tour-actors there) -- so nothing covers the temple or the
+   statue's eyes.
    ================================================================ */
-.tour-erawan{position:absolute;right:3cqw;top:15cqh;z-index:4;
-  width:30cqw;margin:0;cursor:pointer;
+.tour-erawan{position:absolute;left:4cqw;bottom:11.5cqh;z-index:4;
+  width:28cqw;margin:0;cursor:pointer;
   background:#FFF9EE;border:.65cqh solid #0F3D4D;border-radius:3cqh;
   padding:1.2cqh 1cqw 1cqh;box-shadow:0 1cqh 0 rgba(15,61,77,.8),
   0 2.4cqh 4cqh rgba(9,46,58,.35);

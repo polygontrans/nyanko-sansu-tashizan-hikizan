@@ -6000,8 +6000,15 @@ function bossGuide(c, step){
     const [spot, fact] = c.tour[step-1];
     const talk = (TOUR_TALK_TEXT[c.id] || [])[step-1] || fact;
     const tourLand = (SCENERY[c.id]||[])[step-1] || LANDMARK[c.id];
+    /* Wat Arun (Thailand step 2) is special (2027-01-02, user
+       request): the Erawan close-up sits at the lower LEFT so the
+       temple tower on the right stays fully visible, and the cats
+       are not shown at all in this scene -- voice only -- so they
+       never cover the statue's eyes or the temple. Every other
+       tour scene keeps hero + rival as usual. */
+    const erawanScene = c.id === "thailand" && step === 2;
     $("overlayRoot").innerHTML = `
-    <div class="tour-screen tour-spot">
+    <div class="tour-screen tour-spot${erawanScene ? " erawan-scene" : ""}">
       ${countryBadgeHTML(c,"corner-badge")}
       ${tourBgHTML(c,step)}
       <div class="tour-caption" id="tourCaption" role="button"
@@ -6009,18 +6016,18 @@ function bossGuide(c, step){
         <h2><span class="tour-step">${step}</span><b>${spot}</b></h2>
         <p class="tour-talk">${talk}</p>
       </div>
-      ${c.id === "thailand" && step === 2 ? `
+      ${erawanScene ? `
       <figure class="tour-erawan" role="button"
               aria-label="エラワンの像の クローズアップ。おすと もういちど きけるよ">
         <img src="assets/tour-thailand-erawan.webp"
              alt="ワット・アルンの塔で 三つの頭の エラワンの像を ちかくで見た絵" draggable="false">
         <figcaption>エラワンの像</figcaption>
-      </figure>` : ""}
+      </figure>` : `
       <div class="tour-actors">
         <div class="king-wrap"><span class="king-tag">${c.rivalName}</span>
           <div class="cat boss-cat run">${rivalRunCat(c)}</div></div>
         <div class="cat run">${HERO_RUN()}</div>
-      </div>
+      </div>`}
       ${pawBackHTML()}
     <button class="big-btn tour-next king-next" id="tourNext">${step<c.tour.length?"つぎの ばしょへ ›":"つぎへ ›"}</button>
     </div>`;
