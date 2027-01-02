@@ -7420,3 +7420,40 @@ html,body,#wrap{background-color:#2FA8B0;
 .tour-caption{max-width:74cqw}
 .tour-caption p.tour-talk{font-size:min(3.05cqh,2.3cqw);line-height:1.5;
   margin-top:.6cqh}
+
+/* ================================================================
+   HEIGHT CHART, NO PERSPECTIVE -- FINAL RECHECK (2027-01-02,
+   user report with the Italy clear photo: the hero read much
+   bigger than the rival, 「比較表みてかくにんしてあわせて」).
+   Measured against 全キャラクター身長一覧_確定: はーにゃん
+   1.00 / みるくちゃん 0.88 / もふまる 1.025 / チャイ 1.08 /
+   ナザル 0.99 / every other rival 1.00 (kings/queens 1.3,
+   untouched). The per-cat scales above already give those
+   painted heights; what broke the read was the staging: the
+   rival could sit inside background scenery (the Italy gondola)
+   with no shared ground, and flex could shrink a slot. Every
+   paired scene now pins both cats to the same slot size, the
+   same bottom line and flex:none, with the same soft ground
+   shadow under each, so nobody is foreground or background.
+   ================================================================ */
+.celebration-actors,.invite-actors,.castle-actors,.tour-actors,
+.result-cats{align-items:flex-end}
+.celebration-actors>.cat,.invite-actors>.cat,.castle-actors>.cat,
+.tour-actors>.cat,.tour-actors .king-wrap>.cat,.result-cats>.cat{
+  flex:none}
+.celebration-actors>.cat,.invite-actors>.cat{width:34cqh;height:34cqh}
+.castle-actors>.cat{width:32cqh;height:32cqh}
+.result-cats>.cat{width:38cqh;height:38cqh}
+.tour-actors>.cat,.tour-actors .king-wrap>.cat{width:30cqh;height:30cqh}
+.intro-vs>.cat,.banner-race>.cat{flex:none}
+#game .actor.hero,#game .actor.rival{width:38cqh;height:41cqh;bottom:12.6cqh}
+@container (max-aspect-ratio:3/2){
+  #game .actor.hero,#game .actor.rival{width:34cqh;height:37cqh;bottom:14cqh}}
+/* one shared ground line: the same shadow ellipse under both
+   cats in the scenic paired scenes (not kings, not the race) */
+.celebration-actors>.cat::after,.invite-actors>.cat::after,
+.castle-actors>.cat::after,.result-cats>.cat::after{
+  content:"";position:absolute;left:16%;right:16%;bottom:.4cqh;
+  height:3.2cqh;border-radius:50%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at center,
+    rgba(9,46,58,.38),rgba(9,46,58,0) 70%)}

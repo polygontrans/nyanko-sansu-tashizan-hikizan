@@ -33,8 +33,8 @@ function preloadRun(id){
   if(runPreloaded.has(id)) return;
   runPreloaded.add(id);
   [1,2,3].forEach(n=>{ const i = new Image(); i.src = `assets/run-${id}-${n}.webp`; });
-  [`assets/blink-${id}.webp${id==="mofumaru"?"?v=mofu3":"?v=blink3"}`,
-   `assets/blink-run-${id}.webp${id==="mofumaru"?"?v=mofu3":"?v=blink3"}`]
+  [`assets/blink-${id}.webp${id==="mofumaru"?"?v=mofu3":"?v=blink4"}`,
+   `assets/blink-run-${id}.webp${id==="mofumaru"?"?v=mofu3":"?v=blink4"}`]
     .forEach(src=>{ const i = new Image(); i.src = src; });
   if(id === "mofumaru")
     ["assets/char-mofumaru-sit.webp","assets/blink-mofumaru-sit.webp?v=mofu3"]
@@ -185,14 +185,16 @@ const crownSVG = `<svg class="char-crown" viewBox="0 0 140 92" aria-hidden="true
    and dark eye edge were too thick. New art keeps the natural
    fur with one thin, soft line; cache-busted ?v=mugi2 / ?v=mofu3
    so devices holding the old paintings fetch the new ones. */
-/* 2027-01-02: every remaining cat repainted the same way as
-   むぎ/もふまる -- natural fur lids with one thin, soft line
-   (the old thick black ∪ lines and grey-brown lid ovals are
-   gone); cache-busted ?v=blink2. Eye centres below were
-   re-measured on the paintings at the same time (heroine /
-   china / india / italy / france standing eyes sat off). */
+/* 2027-01-02 (blink4): every cat except もふまる (whose mofu3
+   art was already approved and is byte-unchanged) repainted
+   from its own open-eye painting -- the lid is cloned from the
+   fur beside each eye, with fur strokes, and one thin tapered
+   line that stays inside the measured eye shape. The blink3
+   art still had thick/wide lines, grey lid patches and ghost
+   muzzles on several cats. Cache-busted ?v=blink4 so devices
+   holding blink3 fetch the new paintings. */
 const blinkImg = (id, run) =>
-  `<img class="blink-img" src="assets/blink-${run ? "run-" : ""}${id}.webp${id.indexOf("mofumaru")===0?"?v=mofu3":"?v=blink3"}" alt="" aria-hidden="true" draggable="false">`;
+  `<img class="blink-img" src="assets/blink-${run ? "run-" : ""}${id}.webp${id.indexOf("mofumaru")===0?"?v=mofu3":"?v=blink4"}" alt="" aria-hidden="true" draggable="false">`;
 const sadFaceHTML = `<span class="sad-face" aria-hidden="true"><i class="brow b1"></i><i class="brow b2"></i><i class="sad-mouth"></i><i class="sad-tear"></i></span>`;
 /* rival "aa, taberarechatta!" painted sprites (assets/waa-<id>.webp):
    squeezed >< eyes, small round mouth, blush and sweat drops, leaning
@@ -6133,9 +6135,10 @@ function stampPage(c){
      visual centre 22.4cqw, feet at 86cqh (above the もどる paw),
      at the hero's 30cqh slot height so the approved height
      chart ratio holds (the per-cat CSS scale does the rest):
-     final actor scale = 30*min(ar,1)/42, and ry3 puts the
+     final actor scale = 30*ar/42, and ry3 puts the
      painted feet on 86cqh at that scale */
-  const stampFinal = 30*Math.min(ar,1)/AW;
+  const stampFinal = 30*ar/AW; /* ar>1 (turkey/italy) too: the
+     old min(ar,1) shrank those two below the chart ratio */
   const rx3 = (22.4-AW*9/32).toFixed(2);
   const ry3 = (86-AH*(.5+.486*stampFinal)).toFixed(2);
   const ink = STAMP_INK[c.id] || c.color;
