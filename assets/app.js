@@ -33,8 +33,8 @@ function preloadRun(id){
   if(runPreloaded.has(id)) return;
   runPreloaded.add(id);
   [1,2,3].forEach(n=>{ const i = new Image(); i.src = `assets/run-${id}-${n}.webp`; });
-  [`assets/blink-${id}.webp${id==="mofumaru"?"?v=mofu3":"?v=blink4"}`,
-   `assets/blink-run-${id}.webp${id==="mofumaru"?"?v=mofu3":"?v=blink4"}`]
+  [`assets/blink-${id}.webp${id==="mofumaru"?"?v=mofu3":id==="thailand"?"?v=mari1":"?v=blink4"}`,
+   `assets/blink-run-${id}.webp${id==="mofumaru"?"?v=mofu3":id==="thailand"?"?v=mari1":"?v=blink4"}`]
     .forEach(src=>{ const i = new Image(); i.src = src; });
   if(id === "mofumaru")
     ["assets/char-mofumaru-sit.webp","assets/blink-mofumaru-sit.webp?v=mofu3"]
@@ -193,8 +193,16 @@ const crownSVG = `<svg class="char-crown" viewBox="0 0 140 92" aria-hidden="true
    art still had thick/wide lines, grey lid patches and ghost
    muzzles on several cats. Cache-busted ?v=blink4 so devices
    holding blink3 fetch the new paintings. */
+/* 2027-01-02 (mari1): マリ (thailand) blink art repainted again --
+   her blink4 paintings had a shifted face with red marks and grey
+   lid patches ("このライバル猫の瞬きがおかしい"). Standing and
+   running blink art are now her own open-eye paintings with only
+   the eyes changed: the brown mask fur is filled in with matching
+   fur strokes and one thin tapered seam following each eye's
+   shape. Everything outside the eyes is pixel-identical, so the
+   face never jumps. Cache-busted ?v=mari1. */
 const blinkImg = (id, run) =>
-  `<img class="blink-img" src="assets/blink-${run ? "run-" : ""}${id}.webp${id.indexOf("mofumaru")===0?"?v=mofu3":"?v=blink4"}" alt="" aria-hidden="true" draggable="false">`;
+  `<img class="blink-img" src="assets/blink-${run ? "run-" : ""}${id}.webp${id.indexOf("mofumaru")===0?"?v=mofu3":id==="thailand"?"?v=mari1":"?v=blink4"}" alt="" aria-hidden="true" draggable="false">`;
 const sadFaceHTML = `<span class="sad-face" aria-hidden="true"><i class="brow b1"></i><i class="brow b2"></i><i class="sad-mouth"></i><i class="sad-tear"></i></span>`;
 /* rival "aa, taberarechatta!" painted sprites (assets/waa-<id>.webp):
    squeezed >< eyes, small round mouth, blush and sweat drops, leaning
