@@ -33,8 +33,8 @@ function preloadRun(id){
   if(runPreloaded.has(id)) return;
   runPreloaded.add(id);
   [1,2,3].forEach(n=>{ const i = new Image(); i.src = `assets/run-${id}-${n}.webp`; });
-  [`assets/blink-${id}.webp${id==="mofumaru"?"?v=mofu3":id==="thailand"?"?v=mari1":"?v=blink4"}`,
-   `assets/blink-run-${id}.webp${id==="mofumaru"?"?v=mofu3":id==="thailand"?"?v=mari1":"?v=blink4"}`]
+  [`assets/blink-${id}.webp${id==="mofumaru"?"?v=mofu3":id==="thailand"?"?v=mari1":(id==="heroine"||id==="italy")?"?v=blink5":"?v=blink4"}`,
+   `assets/blink-run-${id}.webp${id==="mofumaru"?"?v=mofu3":id==="thailand"?"?v=mari1":(id==="heroine"||id==="italy")?"?v=blink5":"?v=blink4"}`]
     .forEach(src=>{ const i = new Image(); i.src = src; });
   if(id === "mofumaru")
     ["assets/char-mofumaru-sit.webp","assets/blink-mofumaru-sit.webp?v=mofu3"]
@@ -201,8 +201,21 @@ const crownSVG = `<svg class="char-crown" viewBox="0 0 140 92" aria-hidden="true
    fur strokes and one thin tapered seam following each eye's
    shape. Everything outside the eyes is pixel-identical, so the
    face never jumps. Cache-busted ?v=mari1. */
+/* 2027-01-02 (blink5): みるくちゃん (heroine) and オリーブ
+   (italy) blink art repainted again -- their blink4 lids were
+   pale smooth ovals that did not match the fur around the eyes
+   or the shape of the eyes ("目の周りの毛になじんでません。
+   目の形と違う形です"). Standing and running blink art are
+   now each cat's own open-eye painting with only the eyes
+   changed: the lid is filled with the fur from around that
+   eye (みるくちゃん's cream fluff, オリーブ's orange tabby
+   continuing down from the forehead, white blaze kept at the
+   inner corner) with matching fur strokes, and one thin
+   tapered seam following each eye's own width and tilt.
+   Everything outside the eyes is the open-eye painting, so
+   the face never jumps. Cache-busted ?v=blink5. */
 const blinkImg = (id, run) =>
-  `<img class="blink-img" src="assets/blink-${run ? "run-" : ""}${id}.webp${id.indexOf("mofumaru")===0?"?v=mofu3":id==="thailand"?"?v=mari1":"?v=blink4"}" alt="" aria-hidden="true" draggable="false">`;
+  `<img class="blink-img" src="assets/blink-${run ? "run-" : ""}${id}.webp${id.indexOf("mofumaru")===0?"?v=mofu3":id==="thailand"?"?v=mari1":(id==="heroine"||id==="italy")?"?v=blink5":"?v=blink4"}" alt="" aria-hidden="true" draggable="false">`;
 const sadFaceHTML = `<span class="sad-face" aria-hidden="true"><i class="brow b1"></i><i class="brow b2"></i><i class="sad-mouth"></i><i class="sad-tear"></i></span>`;
 /* rival "aa, taberarechatta!" painted sprites (assets/waa-<id>.webp):
    squeezed >< eyes, small round mouth, blush and sweat drops, leaning

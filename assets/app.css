@@ -7528,3 +7528,26 @@ html,body,#wrap{background-color:#2FA8B0;
 @media (prefers-reduced-motion:reduce){
   .start-btn.shuppatsu.departing,
   .start-btn.shuppatsu.departing .shup-paw{animation:none}}
+
+/* ================================================================
+   みるくちゃん RACE SIZE (2027-01-02, user report with the Italy
+   race photo: 「戦いの時のミルクちゃんが大きいです。もふまると
+   おなじで四つ足ではしってるので一覧のひりつにするとそのぶん
+   おおきくなってるので、その分を小さくしてください。全世界文
+   修正お願いします」). Like もふまる, みるくちゃん races on
+   all fours (body horizontal, galloping), so at her chart height
+   (0.88, painted run height 30.0cqh against the rivals' 34.1 in
+   the shared race slot) her long fluffy body and big head read
+   bigger than the rival. Her race poses therefore come down the
+   same ~15% under the chart value as もふまる's run pose, in
+   every country's battle scene (the hero slot is shared, so this
+   one rule covers all 9): painted run height ~25.5cqh, as a
+   four-legged runner's should be. Eat/waa come down by the same
+   factor so she does not pop bigger mid-race (もふまる's eat/waa
+   treatment); the sitting lose pose keeps the chart height, also
+   like もふまる. Standing scenes (celebration, invite, castle,
+   tour, result) keep the approved chart ratio untouched.
+   ================================================================ */
+#game .actor.hero .char-wrap[data-char="heroine"]:has(>.run-sprite){scale:.724}
+#game .actor.hero .char-wrap[data-char="heroine"]:has(>img[src*="-eat-"]){scale:.718}
+#game .actor.hero .char-wrap[data-char="heroine"]:has(>img[src*="-waa"]){scale:.791}
