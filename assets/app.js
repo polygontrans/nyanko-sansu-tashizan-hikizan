@@ -3773,14 +3773,14 @@ const titleStyle = (t, cap) => `--tfs:${Math.min(cap||12, 86/Math.max(4,[...t].l
 function stageCardHTML(c, stage, extra, tag){
   const f = stageFood(c,stage), got = effectiveProg(c) >= stage;
   const t = tag || "button";
-  if(!got) return `<${t} class="gcard locked food-card cc-${c.id} ${extra||""}" data-card="${c.id}:food:${stage}" style="--acc:${c.color}">
+  if(!got) return `<${t} class="gcard locked food-card cc-${c.id} ${extra||""}" data-card="${c.id}:food:${stage}" style="--acc:${c.color}" aria-label="${c.name} ステージ${stage}の ごはんカード まだ ないよ">
       <span class="tc-country">${flagSVG(c.id)}<span class="tc-cname">${c.name}</span></span>
       <span class="tc-art art">？</span>
       <h4 class="tc-title" style="${titleStyle("まだ ないよ")}">まだ ないよ</h4>
       <p class="tc-desc">ステージ${stage}を クリアすると もらえるよ</p>
       <span class="tc-ribbon">${c.name}・ステージ${stage}</span></${t}>`;
   const rare = (extra||"").includes("rare");
-  return `<${t} class="gcard food-card cc-${c.id} ${extra||""}" data-card="${c.id}:food:${stage}" style="--acc:${c.color}">
+  return `<${t} class="gcard food-card cc-${c.id} ${extra||""}" data-card="${c.id}:food:${stage}" style="--acc:${c.color}" aria-label="${f.name}の カード。おすと せつめいが きけるよ">
     ${rare ? `<span class="rare-badge">レア！</span>` : ""}${sparklesHTML(rare?7:4)}
     <span class="tc-country">${flagSVG(c.id)}<span class="tc-cname">${c.name}</span></span>
     <span class="tc-art art">${foodSVG(f)}</span>
@@ -3867,7 +3867,7 @@ function cardHTML(c, kind, extra){
       <h4 class="tc-title" style="${titleStyle("まだ ないよ")}">まだ ないよ</h4>
       <p class="tc-desc">${c.name}を クリアすると もらえるよ</p>
       <span class="tc-ribbon">${c.name}・きねんカード</span></button>`;
-  return `<button class="gcard place-card special-kira cc-${c.id} ${extra||""}" data-card="${c.id}:${kind}" style="--acc:${c.color}">
+  return `<button class="gcard place-card special-kira cc-${c.id} ${extra||""}" data-card="${c.id}:${kind}" style="--acc:${c.color}" aria-label="${c.name}の きねんカード。おすと せつめいが きけるよ">
     ${sparklesHTML(12)}
     <span class="tc-country">${flagSVG(c.id)}<span class="tc-cname">${c.name}</span></span>
     <span class="special-badge"><i>◆</i>SPECIAL<i>◆</i></span>
@@ -4026,7 +4026,7 @@ function showCardDetail(key){
   }
   $("cardDetail").innerHTML = caption
     ? `<div class="card-detail with-caption" id="cardDetailBox"><div class="detail-layout">${inner}${caption}</div>${pawBackHTML()}</div>`
-    : `<div class="card-detail" id="cardDetailBox">${inner}${pawBackHTML()}</div>`;
+    : `<div class="card-detail" id="cardDetailBox">${inner}<div class="card-tap-hint zoom-hint">${SPEAKER_SVG}<span>カードを おすと せつめいが きけるよ</span></div>${pawBackHTML()}</div>`;
   /* tapping the card OR its square text frame replays the
      narration (2026-12-31); tapping outside them (or もどる)
      closes the detail */
@@ -5432,10 +5432,13 @@ function showStageClear(c, stage, perfect){
   <div class="clear-screen"><div class="nordic-band">${nordicBandHTML()}</div>
       ${countryBadgeHTML(c,"corner-badge")}
     <div class="clear-inner">
-      <div class="clear-card-flip"><div class="flip-inner">
+      <div class="clear-card-wrap">
+      <div class="clear-card-flip" id="clearCardFlip"><div class="flip-inner">
         <div class="flip-face flip-back cc-${c.id}">${pawSVG("#F2B705")}<b>ごはんカード</b></div>
         <div class="flip-face flip-front">${stageCardHTML(c,stage,perfect?"rare":"")}</div>
       </div></div>
+      <div class="card-tap-hint">${SPEAKER_SVG}<span>カードを おすと せつめいが きけるよ</span></div>
+      </div>
       <div class="clear-side">
         <div class="cat celebrate">${HERO()}</div>
         <h2>ステージ${stage} クリア！</h2>
@@ -5463,9 +5466,16 @@ function showStageClear(c, stage, perfect){
      A no-miss clear still gets its rare celebration line first. */
   speakClips(perfect ? ["rare-get", "foodget-"+c.id+"-"+stage]
                      : ["foodget-"+c.id+"-"+stage], 40);
-  const clearCard = document.querySelector(".clear-card-flip .gcard");
-  if(clearCard) clearCard.addEventListener("click", ()=>
-    speakClip("foodget-"+c.id+"-"+stage, {repeat:false}));
+  /* tapping the card itself replays its explanation from the
+     start, even while it is still playing (2027-01-02, user
+     request). The flip container is bound, not just the card
+     button, and the CSS no longer sets pointer-events:none on
+     the card -- that is why pressing it did nothing. */
+  const clearCard = $("clearCardFlip");
+  if(clearCard) clearCard.addEventListener("click", e=>{
+    e.stopPropagation();
+    speakClip("foodget-"+c.id+"-"+stage, {repeat:false});
+  });
   $("clearNextBtn").addEventListener("click", ()=>{
     sTap(); stopVoice();
     countryIntro(c, {stage:stage, perfect:perfect});
@@ -5762,6 +5772,7 @@ function cardGetCelebration(c, bossPerfect){
       ${spinCard(stageCardHTML(c,STAGES,rare?"rare":""), "ごはんカード", "tilt-r")}
     </div>
     ${pawBackHTML()}
+    <div class="card-tap-hint cardget-hint">${SPEAKER_SVG}<span>カードを おすと せつめいが きけるよ</span></div>
     <button class="big-btn tour-next king-next" id="cardGetNext" aria-label="つぎへ">つぎへ<span class="btn-paw">${pawSVG("#FFF9EE")}</span></button>
   </div>`;
   const stillHere = ()=>{ const b = $("cardGetNext"); return b && b.isConnected; };
@@ -5779,7 +5790,8 @@ function cardGetCelebration(c, bossPerfect){
       .concat(memorialCardTalk(c).clips, "foodget-"+c.id+"-"+STAGES,
               worldGet ? ["world-card"] : []), 70); }, 750);
   document.querySelectorAll(".spin-cards .gcard").forEach(b=>
-    b.addEventListener("click", ()=>{
+    b.addEventListener("click", e=>{
+      e.stopPropagation();
       const parts = (b.dataset.card||"").split(":");
       if(parts[0] === "golden") speakClip("world-card", {repeat:false});
       else if(parts[1] === "food") speakClip("foodget-"+c.id+"-"+STAGES, {repeat:false});
@@ -6332,6 +6344,7 @@ function openGiftZoom(host, innerHTML, clips, gap){
   const zoom = document.createElement("div");
   zoom.className = "gift-zoom";
   zoom.innerHTML = `<div class="gift-zoom-inner">${innerHTML}</div>
+    <div class="card-tap-hint zoom-hint">${SPEAKER_SVG}<span>タップで もういちど きけるよ</span></div>
     <button type="button" class="paw-back zoom-close" aria-label="もどる"><span class="btn-paw" aria-hidden="true">${pawSVG("#0E7C8C")}</span><span>もどる</span></button>`;
   host.appendChild(zoom);
   zoom.addEventListener("click", e=>{
@@ -6698,6 +6711,15 @@ function finishCountry(c, ctx){
       speakClip("world-card");
     };
     zone.addEventListener("click", openSuitcase);
+    /* once the golden card is out, tapping it replays its
+       explanation (2027-01-02); before that the tap opens the
+       suitcase via the zone handler above */
+    const worldCard = zone.querySelector(".get-cards .gcard");
+    if(worldCard) worldCard.addEventListener("click", e=>{
+      if(!opened) return;
+      e.stopPropagation();
+      speakClip("world-card", {repeat:false});
+    });
     /* タップしなくても自動で開く（2026-12-31）: 世界一周カードは
        カードゲット画面で既に渡しているが、最後のこの場面でも
        タップ待ちのまま終わらないようにする */

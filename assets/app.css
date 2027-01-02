@@ -7551,3 +7551,53 @@ html,body,#wrap{background-color:#2FA8B0;
 #game .actor.hero .char-wrap[data-char="heroine"]:has(>.run-sprite){scale:.724}
 #game .actor.hero .char-wrap[data-char="heroine"]:has(>img[src*="-eat-"]){scale:.718}
 #game .actor.hero .char-wrap[data-char="heroine"]:has(>img[src*="-waa"]){scale:.791}
+
+/* ================================================================
+   CARD TAP = EXPLANATION, EVERYWHERE (2027-01-02, user request:
+   「カードを押すと説明が聞けるようにして、全世界分対応お願い」
+   with the China stage-1 餃子 card photo). The collection,
+   card-get spin cards, gift royal card and result small cards
+   already spoke on tap; the stage-clear card did not --
+   .flip-front .gcard had pointer-events:none, so pressing it
+   did nothing while the explanation was playing. The card is
+   tappable again (whole flip container bound in app.js), a
+   speaker hint pill says so on the stage-clear / card-get /
+   zoom / detail screens, and the suitcase's golden world card
+   replays its explanation once it is out. All 9 countries share
+   these screens, so every card is covered.
+   ================================================================ */
+.flip-front .gcard{pointer-events:auto;cursor:pointer}
+.clear-card-flip{cursor:pointer}
+.clear-card-wrap{display:flex;flex-direction:column;align-items:center;gap:1.6cqh}
+.card-tap-hint{display:inline-flex;align-items:center;gap:.7cqw;
+  background:#FFF9EE;border:.5cqh solid var(--ink);border-radius:99px;
+  padding:.9cqh 1.8cqw;font-size:3cqh;font-weight:900;color:#0B5563;
+  box-shadow:0 .7cqh 0 rgba(15,61,77,.55);white-space:nowrap;
+  pointer-events:none}
+.card-tap-hint svg{width:3.6cqh;height:3.6cqh;flex:none}
+.cardget-hint{position:absolute;left:50%;bottom:4.6cqh;
+  transform:translateX(-50%);z-index:4}
+.zoom-hint{position:absolute;left:50%;bottom:3.2cqh;
+  transform:translateX(-50%);z-index:6}
+.suitcase-zone.open .get-cards .gcard{pointer-events:auto;cursor:pointer}
+
+/* ================================================================
+   もふまる IN PAIRED STANDING SCENES (2027-01-02, user photo of
+   the China おめでとう scene: 「このシーンもふまるが大きすぎ
+   ます。比較表を見て大きさ直して」). Measured against the
+   height chart his painted height was already 1.025x はーにゃん
+   (32.1cqh vs the rival's 31.3 in the shared 34cqh slot, all 9
+   rivals checked), but his frontal, fluffy painting and big
+   head read far bigger than the rival beside him -- the same
+   read that shrank his race poses. In every scene where he
+   stands beside the rival (おめでとう celebration in all 9
+   countries, invite, castle gate, tour, result) he now stands
+   ~11% under the chart scale: painted height ~28.5cqh against
+   the rival's ~31.3, so he no longer towers over them. Solo
+   scenes (stage clear, map sitting pose) keep the chart size.
+   ================================================================ */
+.celebration-actors .char-wrap[data-char="mofumaru"],
+.invite-actors .char-wrap[data-char="mofumaru"],
+.castle-actors .char-wrap[data-char="mofumaru"],
+.tour-actors .char-wrap[data-char="mofumaru"],
+.result-cats .char-wrap[data-char="mofumaru"]{scale:.84}
