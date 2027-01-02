@@ -7491,3 +7491,35 @@ html,body,#wrap{background-color:#2FA8B0;
   font-weight:900;color:#6E1B2E;line-height:1.25;padding-top:.7cqh}
 .tour-screen:has(.tour-erawan) .tour-caption{max-width:56cqw}
 @media (prefers-reduced-motion:reduce){.tour-erawan{animation:none}}
+
+/* ================================================================
+   DEPARTURE BUTTON SPAM LOCK (2027-01-02, user report): children
+   spam-tap しゅっぱつ！ when departure is not instant, and every
+   extra tap restarted the departure lines so the plane never
+   left. Now the first tap locks departure (departureInProgress
+   in app.js) and the button stays visibly pressed-in -- sunk
+   down, shadow squashed, speed stripes streaming across it and
+   the paw bouncing -- so it is obvious the tap worked and the
+   plane is on its way. Extra taps do nothing until the stage
+   starts.
+   ================================================================ */
+.start-btn.shuppatsu.departing{
+  animation:none;cursor:default;opacity:1;
+  /* the button is disabled while departing, and the browser's
+     disabled styling washes it pale -- keep it proudly red */
+  background-color:var(--red);color:#fff;-webkit-text-fill-color:#fff;
+  transform:translateY(.65cqh) scale(.975);
+  box-shadow:0 .25cqh 0 var(--ink);
+  background-image:repeating-linear-gradient(90deg,
+    rgba(255,255,255,.28) 0 1.6cqh,rgba(255,255,255,0) 1.6cqh 3.2cqh);
+  background-size:3.2cqh 100%;
+  animation:shupgo .45s linear infinite}
+@keyframes shupgo{from{background-position-x:0}
+  to{background-position-x:3.2cqh}}
+.start-btn.shuppatsu.departing .shup-paw{
+  animation:shuppaw .45s ease-in-out infinite alternate}
+@keyframes shuppaw{from{transform:translateY(.3cqh) rotate(-7deg)}
+  to{transform:translateY(-.45cqh) rotate(7deg)}}
+@media (prefers-reduced-motion:reduce){
+  .start-btn.shuppatsu.departing,
+  .start-btn.shuppatsu.departing .shup-paw{animation:none}}

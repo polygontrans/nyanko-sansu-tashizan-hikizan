@@ -1599,6 +1599,13 @@ let planeCountry = null; /* null = home beside the しゅっぱつ！ button (th
    default); a country only once departure is decided and the plane
    parks there. Returning to the map menu resets it to null. */
 let travelFrom = COUNTRIES[0]; /* flight departure: starts at Japan */
+let departureInProgress = false; /* true from the first しゅっぱつ！
+   tap until the stage actually starts: children spam-tap the
+   button when departure is not instant, and every extra tap used
+   to restart the departure lines from the top, so the plane
+   never left (2027-01-02 report). While set, the button is
+   disabled in its pressed "going!" look and map taps / lettering
+   taps / narration replay are ignored. */
 let game = null;           // active run state
 let timerId = null;
 
@@ -2496,6 +2503,7 @@ const BUBBLE_TAP = ".king-praise,.invite-bubble,.castle-bubble,.castle-plate,.sp
   ".clear-side,.result-side,.howto,.king-nameplate,.country-badge," +
   ".next-country-banner,.souvenir-caption,.formula-board";
 document.getElementById("app").addEventListener("click", e=>{
+  if(departureInProgress) return; /* departing: taps never replay lines */
   if(!soundOn || !lastNarration) return;
   if(lastNarration.ctx !== narrationContext()) return;
   if(e.target.closest('button,a,input,select,textarea,label,[role="button"],' +
@@ -2524,7 +2532,7 @@ document.getElementById("app").addEventListener("click", e=>{
    own name uses the recorded name call. These one-off readings
    never replace the screen narration remembered above. */
 document.getElementById("app").addEventListener("click", e=>{
-  if(currentScreen !== "home") return;
+  if(currentScreen !== "home" || departureInProgress) return;
   const t = e.target.closest && e.target.closest("[data-say],[data-say-name],[data-clear-ribbon]");
   if(!t) return;
   const home = document.getElementById("home");
@@ -2885,6 +2893,7 @@ function planeStyle(c){
    on a single tap); opts.readName = name label (already-chosen
    country just reads its name again instead of re-selecting). */
 function pinTap(c, opts){
+  if(departureInProgress) return; /* spam taps while departing: ignore */
   const o = opts || {}, now = performance.now();
   if(lastPinTap.id === c.id && now - lastPinTap.at < 1500){
     lastPinTap = {id:null, at:0};
@@ -2948,8 +2957,9 @@ function renderChip(){
     <span class="cc-main"><b><span data-say="country-${c.id} localname-${c.id}">${c.name}</span>${cleared[c.id]?`<span class="cc-clear">★ クリアずみ</span>`:""}</b>
     <span class="stage-row"><span class="stage-dots">${dots}</span>${res ? `<span class="cc-resume">ステージ${res.stage}・のこり${resLeft}もん</span>` : ""}</span></span>
     <button class="cc-plane-guide" id="planeGuideBtn" style="visibility:${planeCountry?"hidden":"visible"}" aria-label="アナウンスを もういちど きく">${catPlaneHTML()}</button>
-    <button class="start-btn shuppatsu${res?" resume":""}" id="startBtn" aria-label="${res ? c.name+" ステージ"+res.stage+"の つづきから！ のこり"+resLeft+"もん" : c.name+"へ しゅっぱつ！"}"><span class="shup-paw">${pawSVG("#FFFFFF")}</span><span>${res ? "つづきから！" : "しゅっぱつ！"}</span></button>`;
-  $("planeGuideBtn").addEventListener("click", ()=>speakClip("map-guide"));
+    <button class="start-btn shuppatsu${res?" resume":""}${departureInProgress?" departing":""}" id="startBtn"${departureInProgress?' disabled aria-disabled="true"':""} aria-label="${res ? c.name+" ステージ"+res.stage+"の つづきから！ のこり"+resLeft+"もん" : c.name+"へ しゅっぱつ！"}"><span class="shup-paw">${pawSVG("#FFFFFF")}</span><span>${res ? "つづきから！" : "しゅっぱつ！"}</span></button>`;
+  $("planeGuideBtn").addEventListener("click", ()=>{
+    if(!departureInProgress) speakClip("map-guide"); });
   $("startBtn").addEventListener("click", ()=>travelTo(c));
 }
 /* ---------- the one plane: beside しゅっぱつ！, flies to the country ----------
@@ -3154,6 +3164,7 @@ function renderHome(){
      button again, wherever it had parked for a departure */
   if(planeFlightCancel) planeFlightCancel();
   planeCountry = null;
+  departureInProgress = false; /* safety: never leave the button locked */
   $("heroCat").innerHTML = HERO_HOME(); renderBadges(); renderMap(); renderUserChip();
 }
 
@@ -4224,6 +4235,11 @@ function departStage(c){
   startStage(c, prog>=STAGES ? 1 : nextStageOf(c));
 }
 function travelTo(c){
+  /* one departure at a time: extra taps (button spam, double-tap
+     on a country) must not restart the flight or the departure
+     lines -- the first tap already set everything going */
+  if(departureInProgress) return;
+  departureInProgress = true;
   sTap(); selected = c;
   const prompt = document.querySelector(".next-country-banner");
   if(prompt) prompt.remove();
@@ -4243,6 +4259,7 @@ function travelTo(c){
   const maybeStartDepart = ()=>{
     if(departStarted || !flightDone || !voiceDone) return;
     departStarted = true;
+    departureInProgress = false;
     departStage(c);
   };
   const flew = flyPlaneTo(c, {
@@ -4304,6 +4321,7 @@ function travelTo(c){
   let fbVoiceDone = !soundOn, fbTimeDone = false, fbStarted = false;
   const fbGo = ()=>{ if(fbStarted || !fbVoiceDone || !fbTimeDone) return;
     fbStarted = true;
+    departureInProgress = false;
     $("overlayRoot").innerHTML="";
     departStage(c); };
   const fbClips = c.id==="japan" ? ["depart-call"]
