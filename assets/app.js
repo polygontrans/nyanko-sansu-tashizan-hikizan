@@ -1805,14 +1805,14 @@ function sApplause(){
    china:  the user's own track "Lantern Sprint (Kids) v3",
            made in another app and supplied 2027-01-02 as a
            30 s mp3. With this, all 9 countries have a track.
-   menu:   the user's own track "Whistle Ticket"
-           (opning2-Whistle-Ticket.mp3), supplied 2027-01-02
-           as a 30 s mp3, replacing "Opening-Sky-Atlas" as the
+   menu:   the user's own track "Paw Hop"
+           (opning3-Paw-Hop.mp3), supplied 2027-01-02
+           as a 30 s mp3, replacing "Whistle Ticket" as the
            opening / menu / map track. Same 40 ms wrap
            crossfade as the country tracks; loudness left as
-           supplied (a little quieter than the country tracks)
-           and the lowered BGM_VOL below kept as-is, per the
-           user's "BGM was too loud" report.
+           supplied (about the same level as the previous
+           menu track) and the lowered BGM_VOL below kept
+           as-is, per the user's "BGM was too loud" report.
    The supplied tracks already loop on the beat (30 s = exact
    bars, phrase returns to the head, no fade or silence), but
    the waveform was hard-cut mid-swing at the seam, which can
@@ -1821,7 +1821,7 @@ function sApplause(){
    each file is now 29.96 s with a continuous seam; the music
    itself is unchanged. Originals stay in user/files. */
 const BGM_TRACKS = {
-  menu:     {src:"assets/bgm-menu.mp3?v=loop2", seconds:29.96},
+  menu:     {src:"assets/bgm-menu.mp3?v=loop3", seconds:29.96},
   japan:    {src:"assets/bgm-japan.mp3",  seconds:34.2857},
   thailand: {src:"assets/bgm-thailand.mp3?v=loop1", seconds:29.96},
   turkey:   {src:"assets/bgm-turkey.mp3?v=loop1", seconds:29.96},
@@ -2024,7 +2024,7 @@ function startSynthBGM(){
   playBgmStep();
   bgmTimer = setInterval(playBgmStep, 285);
 }
-/* opening / menu screens play the supplied "Whistle Ticket"
+/* opening / menu screens play the supplied "Paw Hop"
    track (assets/bgm-menu.mp3, same 40 ms wrap-crossfade loop
    fix as the country tracks, 2027-01-02); a stage
    plays its country's track. Ceremony overlays (castle, tour,
