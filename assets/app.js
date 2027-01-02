@@ -1833,10 +1833,19 @@ const BGM_TRACKS = {
   spain:    {src:"assets/bgm-spain.mp3?v=loop1", seconds:29.96},
   china:    {src:"assets/bgm-china.mp3?v=loop1", seconds:29.96}
 };
-/* 2027-01-02 user report: BGM was too loud to hear the narration
-   over. Normal level halved, ducked level (under narration) cut
-   to under a fifth of the voice, so the words stay in front. */
+/* 2027-01-02 user reports: BGM was first too loud to hear the
+   narration over, so the menu level was halved; then the country
+   tracks during a stage were too quiet to hear. Keep the opening /
+   menu track at 0.18 (ducked 0.06 under narration), but play each
+   country's stage track a little louder at 0.28. Its ducked level
+   rises in the same proportion to 0.09, keeping the music at about
+   a third of its normal level while narration is speaking. */
 const BGM_VOL = 0.18, BGM_DUCK_VOL = 0.06;
+const COUNTRY_BGM_VOL = 0.28, COUNTRY_BGM_DUCK_VOL = 0.09;
+function bgmLevel(id, ducked){
+  if(id === "menu") return ducked ? BGM_DUCK_VOL : BGM_VOL;
+  return ducked ? COUNTRY_BGM_DUCK_VOL : COUNTRY_BGM_VOL;
+}
 let bgmTimer = null, bgmStep = 0;
 let bgmSource = null, bgmGain = null, bgmPlayingId = null, bgmWantedId = null;
 let bgmDucked = false;
@@ -1939,8 +1948,9 @@ function decodeBgm(id){
 function duckBGM(on){
   bgmDucked = !!on;
   if(bgmGain && audioCtx)
-    bgmGain.gain.setTargetAtTime(bgmDucked ? BGM_DUCK_VOL : BGM_VOL,
-                                 audioCtx.currentTime, 0.12);
+    bgmGain.gain.setTargetAtTime(
+      bgmLevel(bgmPlayingId || bgmWantedId, bgmDucked),
+      audioCtx.currentTime, 0.12);
 }
 /* Watchdog (2027-01-02): while a track is wanted but not yet
    sounding, keep nudging -- resume the context, decode, start.
@@ -2012,7 +2022,7 @@ function startFileBGM(id){
     bgmGain = ctx.createGain();
     bgmGain.gain.setValueAtTime(0.0001, ctx.currentTime);
     bgmGain.gain.exponentialRampToValueAtTime(
-      bgmDucked ? BGM_DUCK_VOL : BGM_VOL, ctx.currentTime + 0.5);
+      bgmLevel(id, bgmDucked), ctx.currentTime + 0.5);
     bgmGain.connect(ctx.destination);
     bgmSource = ctx.createBufferSource();
     bgmSource.buffer = buf;
