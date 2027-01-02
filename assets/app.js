@@ -1805,14 +1805,15 @@ function sApplause(){
    china:  the user's own track "Lantern Sprint (Kids) v3",
            made in another app and supplied 2027-01-02 as a
            30 s mp3. With this, all 9 countries have a track.
-   menu:   the user's own track "Paw Hop"
-           (opning3-Paw-Hop.mp3), supplied 2027-01-02
-           as a 30 s mp3, replacing "Whistle Ticket" as the
-           opening / menu / map track. Same 40 ms wrap
-           crossfade as the country tracks; loudness left as
-           supplied (about the same level as the previous
-           menu track) and the lowered BGM_VOL below kept
-           as-is, per the user's "BGM was too loud" report.
+   menu:   the user's own track "Whistle Ticket"
+           (opning2-Whistle-Ticket.mp3), supplied 2027-01-02
+           as a 30 s mp3. "Paw Hop" briefly replaced it the
+           same day, but the user asked to go back to this
+           one, so it is restored as the opening / menu / map
+           track with the same 40 ms wrap crossfade as the
+           country tracks; loudness left as supplied and the
+           lowered BGM_VOL below kept as-is, per the user's
+           "BGM was too loud" report.
    The supplied tracks already loop on the beat (30 s = exact
    bars, phrase returns to the head, no fade or silence), but
    the waveform was hard-cut mid-swing at the seam, which can
@@ -1821,7 +1822,7 @@ function sApplause(){
    each file is now 29.96 s with a continuous seam; the music
    itself is unchanged. Originals stay in user/files. */
 const BGM_TRACKS = {
-  menu:     {src:"assets/bgm-menu.mp3?v=loop3", seconds:29.96},
+  menu:     {src:"assets/bgm-menu.mp3?v=loop4", seconds:29.96},
   japan:    {src:"assets/bgm-japan.mp3",  seconds:34.2857},
   thailand: {src:"assets/bgm-thailand.mp3?v=loop1", seconds:29.96},
   turkey:   {src:"assets/bgm-turkey.mp3?v=loop1", seconds:29.96},
@@ -1839,7 +1840,7 @@ const BGM_VOL = 0.18, BGM_DUCK_VOL = 0.06;
 let bgmTimer = null, bgmStep = 0;
 let bgmSource = null, bgmGain = null, bgmPlayingId = null, bgmWantedId = null;
 let bgmDucked = false;
-const bgmBuffers = {}, bgmLoading = {}, bgmData = {};
+const bgmBuffers = {}, bgmLoading = {}, bgmData = {}, bgmDecoding = {};
 /* iOS only lets an AudioContext actually run when it is created /
    resumed inside a user gesture, so on iPhone the opening music
    cannot sound before the first tap no matter what (2027-01-02:
@@ -1898,26 +1899,42 @@ function preloadBgmData(id){
   fetch(BGM_TRACKS[id].src)
     .then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
     .then(ab=>{ bgmData[id] = ab; bgmLoading[id] = false;
-      /* bytes are ready ahead of the tap; decoding waits for the
-         context the first tap creates (see ensureAudioCtx), so
-         nothing here creates one at page-open */
-      if(audioCtx) decodeBgm(id);
-      else if(bgmWantedId === id) armBgmWatchdog(); })
+      /* decode ahead of the tap (offline, see decodeBgm) so the
+         はじめる tap can start the source synchronously inside
+         the gesture instead of after an async decode */
+      decodeBgm(id);
+      if(bgmWantedId === id) armBgmWatchdog(); })
     .catch(()=>{ bgmLoading[id] = false;
       if(audioGestureSeen && bgmWantedId === id && soundOn) startSynthBGM(); });
 }
 function decodeBgm(id){
-  if(bgmBuffers[id] || !bgmData[id] || !audioCtx) return;
-  let ctx;
-  try{ ctx = ensureAudioCtx(); }catch(e){ return; }
-  if(!ctx) return;
+  if(bgmBuffers[id] || !bgmData[id] || bgmDecoding[id]) return;
+  /* Before the first tap there is deliberately no realtime
+     AudioContext (see ensureAudioCtx), but an OfflineAudioContext
+     may decode without a gesture. Having the buffer ready means
+     the はじめる tap creates + resumes the context and starts
+     the source in the same gesture; decoding only after the tap
+     left the start to an async callback, and on iPhone the
+     opening track then stayed silent until the user-select tap
+     (2027-01-02 report). A buffer decoded offline plays fine on
+     the realtime context (the source resamples). */
+  let ctx = audioCtx;
+  if(!ctx){
+    try{
+      const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      if(!Offline) return;
+      ctx = new Offline(2, 48000, 48000);
+    }catch(e){ return; }
+  }
+  bgmDecoding[id] = true;
   ctx.decodeAudioData(bgmData[id].slice(0))
-    .then(buf=>{ bgmBuffers[id] = buf;
+    .then(buf=>{ bgmDecoding[id] = false; bgmBuffers[id] = buf;
       if(bgmWantedId === id && soundOn && bgmPlayingId !== id &&
-         (audioGestureSeen || ctx.state === "running"))
+         audioGestureSeen)
         startFileBGM(id); })
-    .catch(()=>{ if(audioGestureSeen && bgmWantedId === id && soundOn)
-                   startSynthBGM(); });
+    .catch(()=>{ bgmDecoding[id] = false;
+      if(audioGestureSeen && bgmWantedId === id && soundOn)
+        startSynthBGM(); });
 }
 function duckBGM(on){
   bgmDucked = !!on;
@@ -1952,7 +1969,13 @@ function startFileBGM(id){
      anything before that tap anyway; the tap itself (audioGesture
      + startFromOpening) starts the opening track. */
   if(!audioCtx && !audioGestureSeen){ preloadBgmData(id); return; }
-  if(bgmPlayingId === id && audioCtx && audioCtx.state === "running") return;
+  if(bgmPlayingId === id && bgmSource){
+    /* already scheduled (possibly on a still-suspended context):
+       just nudge the context -- restarting the source on every
+       retry tap / watchdog tick kept the opening track silent */
+    try{ ensureAudioCtx(); }catch(e){}
+    return;
+  }
   stopFileBGM();
   let ctx;
   try{ ctx = ensureAudioCtx(); }catch(e){ startSynthBGM(); return; }
@@ -1960,17 +1983,19 @@ function startFileBGM(id){
   armBgmWatchdog();
   const begin = buf=>{
     if(bgmWantedId !== id || !soundOn || bgmPlayingId === id) return;
-    if(ctx.state !== "running"){
-      /* never mark a track playing on a suspended context: resume
-         and begin again once it actually runs. Do not rely on the
-         resume() promise alone -- iPhone Safari may never settle
-         it even when the context does start; the watchdog and
-         onstatechange retry as well. */
-      const pr = ctx.resume();
-      if(pr && pr.then) pr.then(()=>begin(buf)).catch(()=>{});
-      armBgmWatchdog();
-      return;
-    }
+    /* Start the source right away, even if the context is still
+       suspended, and resume in the same breath: the source is
+       then scheduled inside the tap gesture and sounds the
+       moment the context runs. Waiting for state==="running"
+       first (the previous fix) meant the start happened in an
+       async resume/decode callback; on iPhone that callback
+       could be left with an interrupted context -- the muted
+       voice-unlock clip grabbing the audio session -- and the
+       opening track stayed silent until the next tap, while
+       the watchdog's resume() calls outside a gesture could
+       not revive it (2027-01-02 report). The watchdog and the
+       next tap now only resume; they never restart a scheduled
+       source (see the bgmPlayingId check above). */
     if(bgmTimer){ clearInterval(bgmTimer); bgmTimer = null; }
     /* trim mp3 encoder-delay silence at the head */
     let trim = 0;
@@ -1997,14 +2022,14 @@ function startFileBGM(id){
     bgmSource.connect(bgmGain);
     bgmSource.start(0, trim);
     bgmPlayingId = id;
+    if(ctx.state !== "running"){
+      const pr = ctx.resume();
+      if(pr && pr.catch) pr.catch(()=>{});
+      armBgmWatchdog();
+    }
   };
   if(bgmBuffers[id]){ begin(bgmBuffers[id]); return; }
-  if(bgmData[id]){
-    ctx.decodeAudioData(bgmData[id].slice(0))
-      .then(buf=>{ bgmBuffers[id] = buf; begin(buf); })
-      .catch(()=>{ if(bgmWantedId === id && soundOn) startSynthBGM(); });
-    return;
-  }
+  if(bgmData[id]){ decodeBgm(id); return; }
   preloadBgmData(id);
 }
 function stopFileBGM(){
@@ -2024,9 +2049,9 @@ function startSynthBGM(){
   playBgmStep();
   bgmTimer = setInterval(playBgmStep, 285);
 }
-/* opening / menu screens play the supplied "Paw Hop"
+/* opening / menu screens play the supplied "Whistle Ticket"
    track (assets/bgm-menu.mp3, same 40 ms wrap-crossfade loop
-   fix as the country tracks, 2027-01-02); a stage
+   fix as the country tracks, restored 2027-01-02); a stage
    plays its country's track. Ceremony overlays (castle, tour,
    gift) and the result screen stay music-free as before:
    finishStage/finishCountry stopBGM and showScreen only starts
@@ -2622,10 +2647,19 @@ function unlockVoice(){
   voiceUnlocked = true;
   try{
     const el = voiceAudio();
+    const tokenAtUnlock = voiceToken;
     el.muted = true;
     el.src = "assets/voice/next.mp3";
+    const srcAtUnlock = el.src;
     const pr = el.play();
-    const done = ()=>{ try{ el.pause(); el.currentTime = 0; }catch(e){} el.muted = false; };
+    /* only tidy up if nothing else took the element over in the
+       meantime (a name call on the same tap changes src/token;
+       pausing then would cut the narration off) */
+    const done = ()=>{
+      if(el.src !== srcAtUnlock || voiceToken !== tokenAtUnlock) return;
+      try{ el.pause(); el.currentTime = 0; }catch(e){}
+      el.muted = false;
+    };
     if(pr && pr.then) pr.then(done).catch(()=>{ el.muted = false; });
     else done();
   }catch(e){}
@@ -6648,7 +6682,17 @@ document.addEventListener("keydown", e=>{
   audioGestureSeen = true;
   if(e.key==="Escape") closeSettings();
 });
-const audioGesture = ()=>{
+let voiceUnlockTimer = null;
+const audioGesture = e=>{
+  /* pointerdown alone is not the activation iPhone Safari
+     honours for audio: creating/resuming the context there can
+     leave it suspended/interrupted, and the muted voice-unlock
+     clip played in the same breath grabs the audio session --
+     together they kept the opening track silent on the
+     はじめる tap and it only sounded from the user-select tap
+     (2027-01-02 report). touchend / click are the gestures
+     that count, and both follow every tap. */
+  if(e && e.type === "pointerdown") return;
   audioGestureSeen = true;
   if(soundOn){
     try{
@@ -6670,10 +6714,23 @@ const audioGesture = ()=>{
        MENU_BGM_SCREENS.includes(currentScreen)) startBGM();
     else if(bgmWantedId) startFileBGM(bgmWantedId);
   }
-  /* voice-element unlock last: playing the <audio> element first
-     can grab the iOS audio session and leave the WebAudio
-     context interrupted/silent */
-  unlockVoice();
+  /* Voice-element unlock only once the music is actually
+     running: playing the <audio> element while the context is
+     still starting can grab the iOS audio session and leave
+     WebAudio interrupted/silent -- on the はじめる tap that
+     meant no opening music until the next tap. The first
+     narration itself (the name call on user select) plays
+     inside its own tap gesture, so nothing is lost by waiting;
+     the timer is a fallback for paths where no music is
+     playing at all. */
+  if(bgmPlayingId && audioCtx && audioCtx.state === "running"){
+    unlockVoice();
+  }else if(!voiceUnlocked && !voiceUnlockTimer){
+    voiceUnlockTimer = setTimeout(()=>{
+      voiceUnlockTimer = null;
+      if(!bgmPlayingId && !voiceIsPlaying()) unlockVoice();
+    }, 3000);
+  }
 };
 document.addEventListener("pointerdown", audioGesture, {passive:true});
 document.addEventListener("touchend", audioGesture, {passive:true});
@@ -6692,9 +6749,19 @@ function startFromOpening(){
   if(openingStarting) return;
   openingStarting = true;
   setTimeout(()=>{ openingStarting = false; }, 600);
-  /* the opening track starts on this はじめる tap itself */
+  /* the opening track starts on this はじめる tap itself: the
+     buffer was decoded ahead of time, so this schedules the
+     source and resumes the context inside the tap gesture */
   audioGestureSeen = true;
+  try{ ensureAudioCtx(); }catch(e){}
   startBGM();
+  /* belt and braces: if the context was still settling, nudge
+     it again shortly after -- resume only, never a restart */
+  [150, 500].forEach(ms=>setTimeout(()=>{
+    if(soundOn && MENU_BGM_SCREENS.includes(currentScreen) &&
+       !(bgmPlayingId === "menu" && audioCtx &&
+         audioCtx.state === "running")) startBGM();
+  }, ms));
   sTap();
   if(users.length){ renderOpening(); showScreen("userselect"); }
   else openRegister();
