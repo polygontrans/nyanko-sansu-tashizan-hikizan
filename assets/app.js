@@ -1733,8 +1733,7 @@ function tone(freq, t0, dur, type, vol){
      leave it suspended and the BGM silent -- see audioGestureSeen) */
   if(!audioCtx && !audioGestureSeen) return;
   try{
-    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if(audioCtx.state === "suspended") audioCtx.resume();
+    if(!ensureAudioCtx()) return;
     const o = audioCtx.createOscillator(), g = audioCtx.createGain();
     o.type = type || "sine"; o.frequency.value = freq;
     const t = audioCtx.currentTime + t0;
@@ -1761,8 +1760,7 @@ const sStamp   = () => { tone(98,0,0.28,"sine",0.32); tone(196,0.02,0.2,"triangl
 function sApplause(){
   if(!soundOn || (!audioCtx && !audioGestureSeen)) return;
   try{
-    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if(audioCtx.state === "suspended") audioCtx.resume();
+    if(!ensureAudioCtx()) return;
     const dur = 0.09, buf = audioCtx.createBuffer(1, audioCtx.sampleRate*dur, audioCtx.sampleRate);
     const data = buf.getChannelData(0);
     for(let i=0;i<data.length;i++) data[i] = (Math.random()*2-1) * (1-i/data.length);
@@ -1868,6 +1866,16 @@ function playBgmStep(){
   bgmStep++;
 }
 function ensureAudioCtx(){
+  /* Never create the context before the first tap (2027-01-02
+     fix): a context created at page-open on iPhone Safari can
+     stay suspended/interrupted for good -- resume() inside the
+     later tap does not reliably revive it, so the opening music
+     stayed silent until the user-select tap and country tracks
+     never sounded in a stage. The mp3 bytes are still fetched
+     ahead; only the context (and decoding) waits for the tap,
+     which creates it inside the gesture where iOS lets it run.
+     Returns null while no gesture has happened yet. */
+  if(!audioCtx && !audioGestureSeen) return null;
   if(!audioCtx){
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     /* if iOS interrupts the context (voice element, backgrounding)
@@ -1890,19 +1898,19 @@ function preloadBgmData(id){
   fetch(BGM_TRACKS[id].src)
     .then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
     .then(ab=>{ bgmData[id] = ab; bgmLoading[id] = false;
-      /* decode ahead of any tap (decoding works while the context
-         is still suspended), so the first tap -- or, where the
-         browser allows autoplay, the page opening itself -- can
-         start the track immediately instead of after a decode
-         delay that outlives the gesture on iPhone */
-      decodeBgm(id); })
+      /* bytes are ready ahead of the tap; decoding waits for the
+         context the first tap creates (see ensureAudioCtx), so
+         nothing here creates one at page-open */
+      if(audioCtx) decodeBgm(id);
+      else if(bgmWantedId === id) armBgmWatchdog(); })
     .catch(()=>{ bgmLoading[id] = false;
       if(audioGestureSeen && bgmWantedId === id && soundOn) startSynthBGM(); });
 }
 function decodeBgm(id){
-  if(bgmBuffers[id] || !bgmData[id]) return;
+  if(bgmBuffers[id] || !bgmData[id] || !audioCtx) return;
   let ctx;
   try{ ctx = ensureAudioCtx(); }catch(e){ return; }
+  if(!ctx) return;
   ctx.decodeAudioData(bgmData[id].slice(0))
     .then(buf=>{ bgmBuffers[id] = buf;
       if(bgmWantedId === id && soundOn && bgmPlayingId !== id &&
@@ -1917,25 +1925,50 @@ function duckBGM(on){
     bgmGain.gain.setTargetAtTime(bgmDucked ? BGM_DUCK_VOL : BGM_VOL,
                                  audioCtx.currentTime, 0.12);
 }
+/* Watchdog (2027-01-02): while a track is wanted but not yet
+   sounding, keep nudging -- resume the context, decode, start.
+   Covers the first tap landing before the fetch/decode finished
+   and iOS interrupting the context mid-stage (narration element,
+   backgrounding); the next tap (audioGesture) also restarts it.
+   Stops by itself once the wanted track is playing. */
+let bgmWatchdog = null;
+function armBgmWatchdog(){
+  if(bgmWatchdog) return;
+  bgmWatchdog = setInterval(()=>{
+    if(!soundOn || !bgmWantedId ||
+       (bgmPlayingId === bgmWantedId && audioCtx &&
+        audioCtx.state === "running")){
+      clearInterval(bgmWatchdog); bgmWatchdog = null; return;
+    }
+    if(!audioGestureSeen) return; /* wait for the first tap */
+    startFileBGM(bgmWantedId);
+  }, 400);
+}
 function startFileBGM(id){
   bgmWantedId = id;
-  /* No gesture gate any more (2027-01-02): try to play from the
-     moment the app opens. Browsers that allow autoplay start
-     right away; iPhone Safari keeps the context suspended until
-     the first tap, and begin() below refuses to mark the track
-     playing while suspended, so that first tap (audioGesture)
-     starts it for real. */
+  /* Before the first tap there is deliberately no AudioContext
+     (see ensureAudioCtx): just fetch the bytes so the はじめる
+     tap can decode + start at once. iPhone Safari cannot sound
+     anything before that tap anyway; the tap itself (audioGesture
+     + startFromOpening) starts the opening track. */
+  if(!audioCtx && !audioGestureSeen){ preloadBgmData(id); return; }
   if(bgmPlayingId === id && audioCtx && audioCtx.state === "running") return;
   stopFileBGM();
   let ctx;
   try{ ctx = ensureAudioCtx(); }catch(e){ startSynthBGM(); return; }
+  if(!ctx){ preloadBgmData(id); return; }
+  armBgmWatchdog();
   const begin = buf=>{
     if(bgmWantedId !== id || !soundOn || bgmPlayingId === id) return;
     if(ctx.state !== "running"){
       /* never mark a track playing on a suspended context: resume
-         and begin again once it actually runs */
+         and begin again once it actually runs. Do not rely on the
+         resume() promise alone -- iPhone Safari may never settle
+         it even when the context does start; the watchdog and
+         onstatechange retry as well. */
       const pr = ctx.resume();
       if(pr && pr.then) pr.then(()=>begin(buf)).catch(()=>{});
+      armBgmWatchdog();
       return;
     }
     if(bgmTimer){ clearInterval(bgmTimer); bgmTimer = null; }
@@ -2015,6 +2048,7 @@ function startBGM(){
 }
 function stopBGM(){
   bgmWantedId = null;
+  if(bgmWatchdog){ clearInterval(bgmWatchdog); bgmWatchdog = null; }
   if(bgmTimer){ clearInterval(bgmTimer); bgmTimer = null; }
   stopFileBGM();
 }
@@ -2269,6 +2303,9 @@ function preloadCountryVoice(c){
   for(let i=1;i<=STAGES;i++) ids.push("food-"+c.id+"-"+i, "fooddesc-"+c.id+"-"+i,
                                       "foodget-"+c.id+"-"+i);
   preloadVoice(ids);
+  /* fetch the country's BGM bytes now too, so the stage tap can
+     decode + start it without a network wait */
+  preloadBgmData(c.id);
   /* race background panels for the chosen country only (decoding all
      9 countries' backgrounds at startup stalled/crashed phones) */
   const bgNames = c.id==="america" ? ["bg-america","bg-america-2","bg-america-3"]
@@ -6613,19 +6650,30 @@ document.addEventListener("keydown", e=>{
 });
 const audioGesture = ()=>{
   audioGestureSeen = true;
+  if(soundOn){
+    try{
+      const ctx = ensureAudioCtx();
+      if(ctx){
+        /* classic iOS unlock: play one silent buffer inside the
+           gesture so the context really runs from this tap */
+        const src = ctx.createBufferSource();
+        src.buffer = ctx.createBuffer(1, 1, 22050);
+        src.connect(ctx.destination);
+        src.start(0);
+      }
+    }catch(e){}
+    /* start (or revive) the wanted music inside this very tap --
+       on the opening screen that is the opening track, so it
+       sounds from the はじめる tap, not only after a user is
+       picked (2027-01-02 report) */
+    if((game && currentScreen==="game") ||
+       MENU_BGM_SCREENS.includes(currentScreen)) startBGM();
+    else if(bgmWantedId) startFileBGM(bgmWantedId);
+  }
+  /* voice-element unlock last: playing the <audio> element first
+     can grab the iOS audio session and leave the WebAudio
+     context interrupted/silent */
   unlockVoice();
-  if(!soundOn) return;
-  try{
-    const ctx = ensureAudioCtx();
-    /* classic iOS unlock: play one silent buffer inside the
-       gesture so the context really runs from this tap */
-    const src = ctx.createBufferSource();
-    src.buffer = ctx.createBuffer(1, 1, 22050);
-    src.connect(ctx.destination);
-    src.start(0);
-  }catch(e){}
-  if((game && currentScreen==="game") ||
-     MENU_BGM_SCREENS.includes(currentScreen)) startBGM();
 };
 document.addEventListener("pointerdown", audioGesture, {passive:true});
 document.addEventListener("touchend", audioGesture, {passive:true});
@@ -6644,6 +6692,9 @@ function startFromOpening(){
   if(openingStarting) return;
   openingStarting = true;
   setTimeout(()=>{ openingStarting = false; }, 600);
+  /* the opening track starts on this はじめる tap itself */
+  audioGestureSeen = true;
+  startBGM();
   sTap();
   if(users.length){ renderOpening(); showScreen("userselect"); }
   else openRegister();
